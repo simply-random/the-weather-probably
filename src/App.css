@@ -789,6 +789,7 @@ body,
   height: 14px;
   font-size: 10px;
   color: var(--muted);
+  overflow: hidden;
 }
 
 .air-chart-days span {

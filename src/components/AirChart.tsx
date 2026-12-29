@@ -10,6 +10,12 @@ type AirMetric = 'pm25' | 'pm10' | 'dust';
 const METRICS: AirMetric[] = ['pm25', 'pm10', 'dust'];
 const CHART_H = 74;
 const PAD_TOP = 10;
+/** Minimum horizontal distance (% of chart width) between day labels so they never collide. */
+const MIN_TICK_GAP_PCT = 15;
+/** Don't place a left-aligned day label too close to the right edge. */
+const MAX_TICK_PCT = 88;
+/** Minimum vertical distance (px) between horizontal EPA threshold labels. */
+const MIN_REF_GAP_PX = 12;
 const MIN_TOP: Record<AirMetric, number> = { pm25: 25, pm10: 80, dust: 50 };
 
 interface AirChartProps {
@@ -45,21 +51,39 @@ export function AirChart({ hours, timeMs, nowMs, zone, settings, onSelectTime }:
     }
   });
 
-  // Reference thresholds that fall inside the visible y-range
+  // Reference thresholds that fall inside the visible y-range without colliding vertically
   const limits = metric === 'pm25' ? PM25_LIMITS.slice(0, 3) : metric === 'pm10' ? PM10_LIMITS.slice(0, 3) : [];
-  const refs = limits.filter((v) => v < top * 0.94);
+  const refs: number[] = [];
+  for (const v of limits) {
+    if (v >= top * 0.94) continue;
+    const y = yOf(v);
+    if (refs.length && Math.abs(yOf(refs[refs.length - 1]) - y) < MIN_REF_GAP_PX) continue;
+    refs.push(v);
+  }
 
-  // Day boundary ticks along the x-axis
-  const dayTicks: Array<{ idx: number; label: string }> = [];
+  // Day boundary ticks along the x-axis, spaced so labels never overlap or clip at the right edge
+  const n = shown.length;
+  const dayTicks: Array<{ idx: number; pct: number; label: string }> = [];
   shown.forEach((h, i) => {
     const prev = i > 0 ? localTime(shown[i - 1].t, zone).day : '';
     const cur = localTime(h.t, zone).day;
-    if (i === 0 || cur !== prev) {
-      dayTicks.push({ idx: i, label: formatWeekday(h.t, zone) });
+    if (i > 0 && cur === prev) return;
+    const pct = (i / n) * 100;
+    if (pct > MAX_TICK_PCT) return;
+    const label = formatWeekday(h.t, zone);
+    if (!dayTicks.length) {
+      dayTicks.push({ idx: i, pct, label });
+      return;
     }
+    const last = dayTicks[dayTicks.length - 1];
+    if (pct - last.pct < MIN_TICK_GAP_PCT) {
+      // If today only has a tiny sliver before midnight, prefer labelling the full day starting next
+      if (dayTicks.length === 1 && last.idx === 0) dayTicks[0] = { idx: i, pct, label };
+      return;
+    }
+    dayTicks.push({ idx: i, pct, label });
   });
 
-  const n = shown.length;
   const barStep = 100 / n;
   const barW = Math.max(1.2, barStep * 0.72);
 
@@ -136,8 +160,8 @@ export function AirChart({ hours, timeMs, nowMs, zone, settings, onSelectTime }:
       </div>
 
       <div className="air-chart-days" aria-hidden>
-        {dayTicks.map(({ idx, label }) => (
-          <span key={idx} style={{ left: `${(idx / n) * 100}%` }}>
+        {dayTicks.map(({ idx, pct, label }) => (
+          <span key={idx} style={{ left: `${pct}%` }}>
             {label}
           </span>
         ))}
