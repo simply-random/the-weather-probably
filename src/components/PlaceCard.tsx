@@ -8,6 +8,7 @@ import { compass } from '../weather/ramps';
 import { conditionText } from '../weather/summary';
 import { formatBySettings, isNightAt, wxIcon, type UserSettings } from '../weather/units';
 import type { Agreement, DailyRow } from '../weather/daily';
+import { AIR_LEVEL_COLOURS, type AirSummary } from '../weather/extras';
 import type { DayOutlook } from '../weather/outlook';
 import type { StationObservation } from '../weather/stationObs';
 import { DailyRows, DayStrip } from './DailyRows';
@@ -116,6 +117,7 @@ interface PlaceCardProps {
   /** Chance (%) of rain or snow around the selected time, and the UV index then; NaN when unknown. */
   chance: number;
   uv: number;
+  air: AirSummary | null;
   activeDay: string;
   /** Room for a list of days; otherwise they are shown side by side. */
   roomy: boolean;
@@ -218,6 +220,12 @@ export function PlaceCard(props: PlaceCardProps) {
               )}
               {props.chance >= (props.mapLayer === 'pop' ? 0 : 5) && <span>{t('chanceValue', { n: props.chance })}</span>}
               {props.uv >= (props.mapLayer === 'uv' ? 0 : 0.5) && <span>{t('uvValue', { n: Math.round(props.uv) })}</span>}
+              {props.air?.level && (
+                <span className="pin-air">
+                  <i className="air-dot" style={{ background: AIR_LEVEL_COLOURS[props.air.level] }} aria-hidden />
+                  {t('airValue', { level: t(`air.${props.air.level}`) })}
+                </span>
+              )}
               {!SHOWN_LAYERS.has(layer) && Number.isFinite(layerValue) && (
                 <span>
                   {layerName(layer)} {fmt(layer, layerValue)}

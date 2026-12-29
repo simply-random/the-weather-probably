@@ -123,9 +123,18 @@ export function dayFrom<T extends { t: number }>(hours: T[], ms: number): T[] {
 export const AIR_LEVELS = ['good', 'moderate', 'sensitive', 'unhealthy', 'veryUnhealthy', 'hazardous'] as const;
 export type AirLevel = (typeof AIR_LEVELS)[number];
 
+export const AIR_LEVEL_COLOURS: Record<AirLevel, string> = {
+  good: '#5fb56f',
+  moderate: '#e3cf45',
+  sensitive: '#ee9a33',
+  unhealthy: '#dd3f3a',
+  veryUnhealthy: '#8f3f97',
+  hazardous: '#6b1527',
+};
+
 /** Upper ends of the US EPA's levels but the last (since 2024), for means over 24 hours in µg/m³. */
-const PM25_LIMITS = [9, 35.4, 55.4, 125.4, 225.4];
-const PM10_LIMITS = [54, 154, 254, 354, 424];
+export const PM25_LIMITS = [9, 35.4, 55.4, 125.4, 225.4];
+export const PM10_LIMITS = [54, 154, 254, 354, 424];
 
 /** The worse of the levels for fine and coarse particles over a day; null unless most of the day is covered. */
 export function airLevel(day: AirHour[]): AirLevel | null {
@@ -137,4 +146,21 @@ export function airLevel(day: AirHour[]): AirLevel | null {
     return i < 0 ? limits.length : i;
   };
   return AIR_LEVELS[Math.max(step(mean('pm25'), PM25_LIMITS), step(mean('pm10'), PM10_LIMITS))];
+}
+
+export interface AirSummary {
+  at: AirHour;
+  level: AirLevel | null;
+  /** True when the 24h level is unhealthy at least for sensitive groups. */
+  notable: boolean;
+}
+
+/** Snapshot and 24-hour EPA level for particle pollution around `timeMs`. */
+export function airSummary(air: AirHour[] | null, timeMs: number): AirSummary | null {
+  if (!air?.length) return null;
+  const at = hourNear(air, timeMs);
+  if (!at || !Number.isFinite(at.pm25)) return null;
+  const level = airLevel(dayFrom(air, timeMs));
+  const notable = level !== null && level !== 'good' && level !== 'moderate';
+  return { at, level, notable };
 }

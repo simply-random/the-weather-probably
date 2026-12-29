@@ -446,6 +446,8 @@ export const messages: Messages = {
   'ruleHit.tempAbove': 'La temperatura llega a {value} hacia las {time}',
   'ruleHit.windAbove': 'El viento llega a {value} hacia las {time}',
   'ruleHit.precipAbove': 'La lluvia o nieve llega a {value} hacia las {time}',
+  airValue: 'Aire: {level}',
+  airPeak: 'Máx. {value}',
   sources: 'Fuentes de datos y licencias',
   sourcesText:
     'Datos: NOAA GFS, GFS-Wave, GEFS-Aerosols, HRRR y NBM (dominio público); contiene datos abiertos del ECMWF modificados (CC BY 4.0; el ECMWF no respalda esta aplicación); datos modificados del Deutscher Wetterdienst (ICON-EU, CC BY 4.0) y de Environment and Climate Change Canada (HRDPS). Lista de ciudades: GeoNames (CC BY 4.0); búsqueda ampliada: Photon / © colaboradores de OpenStreetMap (ODbL). Mapa base: OpenFreeMap / © colaboradores de OpenStreetMap (ODbL). Radar en directo: RainViewer e Iowa Environmental Mesonet (IEM). Alertas: NOAA NWS / WPC. Imágenes de satélite: NASA Global Imagery Browse Services (GIBS), NASA Earth Science Data and Information System (ESDIS); contiene datos Meteosat de EUMETSAT modificados. Medias: contiene información modificada del Servicio de Cambio Climático de Copernicus (ERA5), a través de WeatherBench 2. Huracanes: NOAA NHC. Mareas: NOAA CO-OPS.',

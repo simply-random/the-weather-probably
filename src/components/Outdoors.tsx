@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { fixed, t } from '../i18n';
 import { useAir, useKp, useSea, useTides } from '../state/useOutdoors';
-import { MAX_SURF_KM, airLevel, dayFrom, hourNear } from '../weather/extras';
+import { MAX_SURF_KM, airLevel, dayFrom, hourNear, type AirHour } from '../weather/extras';
 import { compass } from '../weather/ramps';
 import { auroraChance, peakKp, skyTonight, type SkyTonight } from '../weather/sky';
 import { tideAt, type TideTurn } from '../weather/tides';
@@ -9,6 +9,7 @@ import type { WeatherManifest } from '../weather/types';
 import { localTime } from '../weather/zone';
 import { M_PER_FOOT, formatBySettings, formatClock, type UserSettings } from '../weather/units';
 import { formatPillTime } from './BottomDock';
+import { AirChart } from './AirChart';
 import { Icon, type IconName } from './Icon';
 import { SkyChart } from './SkyChart';
 
@@ -17,11 +18,14 @@ interface OutdoorsProps {
   lat: number;
   hourly: Array<{ t: number; cloud: number }>;
   runs: Record<string, WeatherManifest>;
+  /** Already-loaded particle forecast, when available. */
+  air?: AirHour[] | null;
   /** The selected time, which the sea and air sections follow. */
   timeMs: number;
   nowMs: number;
   zone?: string;
   settings: UserSettings;
+  onSelectTime?: (ms: number) => void;
 }
 
 /** What people going outside want to know beyond the weather: the night sky, the sea and particles in the air. */
@@ -242,13 +246,29 @@ function TideSection({ lon, lat, timeMs, zone, settings }: OutdoorsProps) {
   );
 }
 
-function AirSection({ lon, lat, runs, timeMs, settings }: OutdoorsProps) {
-  const air = useAir(runs.aero, lon, lat);
+function AirSection({ lon, lat, runs, air: providedAir, timeMs, nowMs, zone, settings, onSelectTime }: OutdoorsProps) {
+  const loadedAir = useAir(providedAir === undefined ? runs.aero : undefined, lon, lat);
+  const air = providedAir !== undefined ? providedAir : loadedAir;
   const at = air && hourNear(air, timeMs);
   if (!air || !at || !Number.isFinite(at.pm25)) return null;
   const level = airLevel(dayFrom(air, timeMs));
   return (
-    <Section icon="particles" title={t('air')} verdict={level ? t(`air.${level}`) : undefined} note={t('airNote')}>
+    <Section
+      icon="particles"
+      title={t('air')}
+      verdict={level ? t(`air.${level}`) : undefined}
+      note={t('airNote')}
+      chart={
+        <AirChart
+          hours={air}
+          timeMs={timeMs}
+          nowMs={nowMs}
+          zone={zone}
+          settings={settings}
+          onSelectTime={onSelectTime}
+        />
+      }
+    >
       {(['pm25', 'pm10', 'dust'] as const).map((id) => (
         <Tile key={id} label={t(`layer.${id}`)} value={formatBySettings(id, settings, at[id])} />
       ))}

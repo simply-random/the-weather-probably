@@ -438,6 +438,8 @@ export const messages: Messages = {
   'ruleHit.tempAbove': '{time}頃に気温が{value}に達する見込み',
   'ruleHit.windAbove': '{time}頃に風速が{value}に達する見込み',
   'ruleHit.precipAbove': '{time}頃に降水が{value}に達する見込み',
+  airValue: '空気: {level}',
+  airPeak: '最大 {value}',
   sources: 'データ提供元とライセンス',
   sourcesText:
     '格子データ：NOAA GFS・GFS-Wave・GEFS-Aerosols・HRRR・NBM（パブリックドメイン）。改変した ECMWF オープンデータを含みます（CC BY 4.0。ECMWF は本アプリを推奨するものではありません）。ドイツ気象局 Deutscher Wetterdienst（ICON-EU、CC BY 4.0）と Environment and Climate Change Canada（HRDPS）のデータを加工して使用。都市一覧：GeoNames（CC BY 4.0）。拡張検索：Photon / © OpenStreetMap contributors（ODbL）。背景地図：OpenFreeMap / © OpenStreetMap contributors（ODbL）。ライブレーダー：RainViewer、Iowa Environmental Mesonet (IEM)。警報：NOAA NWS / WPC。衛星画像：NASA Global Imagery Browse Services (GIBS), NASA Earth Science Data and Information System (ESDIS)。改変した EUMETSAT Meteosat データを含みます。平年値：コペルニクス気候変動サービスの情報（ERA5）を改変して含みます（WeatherBench 2 経由）。ハリケーン：NOAA NHC。潮汐：NOAA CO-OPS。',

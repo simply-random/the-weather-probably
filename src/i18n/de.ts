@@ -446,6 +446,8 @@ export const messages: Messages = {
   'ruleHit.tempAbove': 'Temperatur erreicht gegen {time} {value}',
   'ruleHit.windAbove': 'Wind erreicht gegen {time} {value}',
   'ruleHit.precipAbove': 'Niederschlag erreicht gegen {time} {value}',
+  airValue: 'Luft: {level}',
+  airPeak: 'Spitze {value}',
   sources: 'Datenquellen & Lizenzen',
   sourcesText:
     'Vorhersagedaten: NOAA GFS, GFS-Wave, GEFS-Aerosols, HRRR & NBM (gemeinfrei); enthält veränderte ECMWF Open Data (CC BY 4.0; ECMWF unterstützt diese App nicht); veränderte Daten des Deutschen Wetterdienstes (ICON-EU, CC BY 4.0) und von Environment and Climate Change Canada (HRDPS). Städteliste: GeoNames (CC BY 4.0); erweiterte Suche: Photon / © OpenStreetMap-Mitwirkende (ODbL). Grundkarte: OpenFreeMap / © OpenStreetMap-Mitwirkende (ODbL). Live-Radar: RainViewer & Iowa Environmental Mesonet (IEM). Warnungen: NOAA NWS / WPC. Satellitenbilder: NASA Global Imagery Browse Services (GIBS), NASA Earth Science Data and Information System (ESDIS); enthält veränderte EUMETSAT-Meteosat-Daten. Mittelwerte: enthält veränderte Informationen des Copernicus Climate Change Service (ERA5), über WeatherBench 2. Hurrikane: NOAA NHC. Gezeiten: NOAA CO-OPS.',

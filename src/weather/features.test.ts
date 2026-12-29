@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { messages as en } from '../i18n/en';
 import { dueRules, forgetOld, type Told } from '../../notify/checks';
 import { parseSubscriber, type Subscriber } from '../../notify/subscriber';
+import { airSummary } from './extras';
 import { savedPlaceUrls } from './offlineCache';
 import { attachModelSpread, type PointForecastHourly } from './pointForecast';
 import { parseMetarObservations, parseNwsObservation } from './stationObs';
@@ -201,5 +202,21 @@ describe('station observations', () => {
     expect(obs?.stationId).toBe('EGLL');
     expect(obs?.temp).toBe(7);
     expect(obs?.windSpeed).toBeCloseTo(12 * 0.514444, 3);
+  });
+});
+
+describe('airSummary', () => {
+  it('computes 24h EPA level and flags sensitive-or-worse as notable', () => {
+    const t0 = Date.UTC(2026, 11, 29, 0);
+    const makeDay = (pm25: number) =>
+      Array.from({ length: 9 }, (_, i) => ({ t: t0 + i * 3 * HOUR_MS, pm25, pm10: pm25 * 1.5, dust: 5 }));
+
+    const good = airSummary(makeDay(6), t0);
+    expect(good?.level).toBe('good');
+    expect(good?.notable).toBe(false);
+
+    const sensitive = airSummary(makeDay(42), t0);
+    expect(sensitive?.level).toBe('sensitive');
+    expect(sensitive?.notable).toBe(true);
   });
 });

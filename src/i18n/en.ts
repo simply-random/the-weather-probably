@@ -460,6 +460,8 @@ export const messages = {
   'ruleHit.tempAbove': 'Temp reaches {value} around {time}',
   'ruleHit.windAbove': 'Wind reaches {value} around {time}',
   'ruleHit.precipAbove': 'Rain or snow reaches {value} around {time}',
+  airValue: 'Air: {level}',
+  airPeak: 'Peak {value}',
   sources: 'Data Sources & Attribution',
   sourcesText:
     'Grids: NOAA GFS, GFS-Wave, GEFS-Aerosols, HRRR & NBM (Public Domain); contains modified ECMWF Open Data (CC BY 4.0; ECMWF does not endorse this app); modified data from Deutscher Wetterdienst (ICON-EU, CC BY 4.0) and Environment and Climate Change Canada (HRDPS). City list: GeoNames (CC BY 4.0); wider search: Photon / © OpenStreetMap contributors (ODbL). Basemap: OpenFreeMap / © OpenStreetMap contributors (ODbL). Live radar: RainViewer & Iowa Environmental Mesonet (IEM). Alerts: NOAA NWS / WPC. Satellite pictures: NASA Global Imagery Browse Services (GIBS), NASA Earth Science Data and Information System (ESDIS); contains modified EUMETSAT Meteosat data. Averages: contains modified Copernicus Climate Change Service information (ERA5), through WeatherBench 2. Hurricanes: NOAA NHC. Tides: NOAA CO-OPS.',

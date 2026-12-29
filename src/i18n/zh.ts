@@ -437,6 +437,8 @@ export const messages: Messages = {
   'ruleHit.tempAbove': '约 {time} 气温达到 {value}',
   'ruleHit.windAbove': '约 {time} 风速达到 {value}',
   'ruleHit.precipAbove': '约 {time} 降水达到 {value}',
+  airValue: '空气：{level}',
+  airPeak: '峰值 {value}',
   sources: '数据来源与许可',
   sourcesText:
     '格点数据：NOAA GFS、GFS-Wave、GEFS-Aerosols、HRRR 与 NBM（公有领域）；包含经修改的 ECMWF 开放数据（CC BY 4.0；ECMWF 不为本应用背书）；包含经修改的德国气象局 Deutscher Wetterdienst（ICON-EU，CC BY 4.0）和加拿大环境与气候变化部（HRDPS）数据。城市列表：GeoNames（CC BY 4.0）；扩展搜索：Photon / © OpenStreetMap 贡献者（ODbL）。底图：OpenFreeMap / © OpenStreetMap 贡献者（ODbL）。实时雷达：RainViewer 与 Iowa Environmental Mesonet (IEM)。预警：NOAA NWS / WPC。卫星图像：NASA Global Imagery Browse Services (GIBS), NASA Earth Science Data and Information System (ESDIS)；包含经修改的 EUMETSAT Meteosat 数据。平均值：包含经修改的哥白尼气候变化服务信息（ERA5），经由 WeatherBench 2。飓风：NOAA NHC。潮汐：NOAA CO-OPS。',

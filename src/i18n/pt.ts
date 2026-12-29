@@ -445,6 +445,8 @@ export const messages: Messages = {
   'ruleHit.tempAbove': 'Temperatura atinge {value} por volta das {time}',
   'ruleHit.windAbove': 'Vento atinge {value} por volta das {time}',
   'ruleHit.precipAbove': 'Chuva ou neve atinge {value} por volta das {time}',
+  airValue: 'Ar: {level}',
+  airPeak: 'Pico {value}',
   sources: 'Fontes de dados e licenças',
   sourcesText:
     'Dados: NOAA GFS, GFS-Wave, GEFS-Aerosols, HRRR e NBM (domínio público); contém dados abertos do ECMWF modificados (CC BY 4.0; o ECMWF não endossa este aplicativo); dados modificados do Deutscher Wetterdienst (ICON-EU, CC BY 4.0) e do Environment and Climate Change Canada (HRDPS). Lista de cidades: GeoNames (CC BY 4.0); busca ampliada: Photon / © colaboradores do OpenStreetMap (ODbL). Mapa base: OpenFreeMap / © colaboradores do OpenStreetMap (ODbL). Radar ao vivo: RainViewer e Iowa Environmental Mesonet (IEM). Alertas: NOAA NWS / WPC. Imagens de satélite: NASA Global Imagery Browse Services (GIBS), NASA Earth Science Data and Information System (ESDIS); contém dados Meteosat da EUMETSAT modificados. Médias: contém informações modificadas do serviço Copernicus de mudanças climáticas (ERA5), via WeatherBench 2. Furacões: NOAA NHC. Marés: NOAA CO-OPS.',

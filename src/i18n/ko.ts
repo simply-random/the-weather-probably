@@ -438,6 +438,8 @@ export const messages: Messages = {
   'ruleHit.tempAbove': '{time}경 기온이 {value}에 도달할 예정',
   'ruleHit.windAbove': '{time}경 풍속이 {value}에 도달할 예정',
   'ruleHit.precipAbove': '{time}경 강수가 {value}에 도달할 예정',
+  airValue: '대기: {level}',
+  airPeak: '최고 {value}',
   sources: '데이터 출처 및 라이선스',
   sourcesText:
     '격자 자료: NOAA GFS, GFS-Wave, GEFS-Aerosols, HRRR 및 NBM(퍼블릭 도메인). 수정된 ECMWF 공개 데이터 포함(CC BY 4.0, ECMWF는 이 앱을 보증하지 않음). Deutscher Wetterdienst(ICON-EU, CC BY 4.0) 및 Environment and Climate Change Canada(HRDPS)의 수정된 자료 포함. 도시 목록: GeoNames(CC BY 4.0). 확장 검색: Photon / © OpenStreetMap 기여자(ODbL). 배경 지도: OpenFreeMap / © OpenStreetMap 기여자(ODbL). 실시간 레이더: RainViewer 및 Iowa Environmental Mesonet (IEM). 특보: NOAA NWS / WPC. 위성 영상: NASA Global Imagery Browse Services (GIBS), NASA Earth Science Data and Information System (ESDIS). 수정된 EUMETSAT Meteosat 자료 포함. 평균값: 수정된 코페르니쿠스 기후변화 서비스 정보(ERA5) 포함, WeatherBench 2 제공. 허리케인: NOAA NHC. 조석: NOAA CO-OPS.',

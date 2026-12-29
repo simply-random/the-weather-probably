@@ -3,6 +3,7 @@ import { formatCoords, locale, t } from '../i18n';
 import { useDesktop } from '../state/useDesktop';
 import { useSwipe } from '../state/useSwipe';
 import type { Agreement, DailyRow } from '../weather/daily';
+import { AIR_LEVEL_COLOURS, type AirHour, type AirSummary } from '../weather/extras';
 import { localTime } from '../weather/zone';
 import { DailyRows } from './DailyRows';
 import { Icon, WeatherIcon } from './Icon';
@@ -84,6 +85,8 @@ interface ForecastModalProps {
   onSelectDay: (row: DailyRow) => void;
   currentSnapshot: CurrentSnapshot | null;
   observation: StationObservation | null;
+  air: AirHour[] | null;
+  airInfo: AirSummary | null;
   hourlyPoints: MeteogramPoint[];
   extension: { fromMs: number; source: string } | null;
   dailyRows: DailyRow[];
@@ -153,6 +156,8 @@ export function ForecastModal({
   onSelectDay,
   currentSnapshot,
   observation,
+  air,
+  airInfo,
   hourlyPoints,
   extension,
   dailyRows,
@@ -221,6 +226,20 @@ export function ForecastModal({
           <span>{t('layer.anomaly')}</span>
           <strong>{formatBySettings('anomaly', settings, day.unusual)}</strong>
           <small>{unusualWord(day.unusual)}</small>
+        </div>
+      )}
+      {airInfo && (
+        <div className="fm-tile">
+          <span>{t('air')}</span>
+          <strong className="fm-air-val">
+            {airInfo.level && (
+              <i className="air-dot" style={{ background: AIR_LEVEL_COLOURS[airInfo.level] }} aria-hidden />
+            )}
+            {airInfo.level ? t(`air.${airInfo.level}`) : formatBySettings('pm25', settings, airInfo.at.pm25)}
+          </strong>
+          <small>
+            {t('short.pm25')} {formatBySettings('pm25', settings, airInfo.at.pm25)}
+          </small>
         </div>
       )}
       <div className="fm-tile">
@@ -380,10 +399,12 @@ export function ForecastModal({
                 lat={lat}
                 hourly={placeHourly}
                 runs={runs}
+                air={air}
                 timeMs={activeTimeMs}
                 nowMs={nowMs}
                 zone={zone}
                 settings={settings}
+                onSelectTime={onSelectTime}
               />
             </div>
 

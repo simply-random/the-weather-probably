@@ -11,7 +11,7 @@ import { AlertsKey, Legend, LiveRadarKey } from './components/Legend';
 import { PlaceCard, WelcomeCard } from './components/PlaceCard';
 import { WET_RATE } from './components/RainSoon';
 import { StormToast, StormsKey } from './components/StormsKey';
-import { useOutlook, useQuarters } from './state/useOutdoors';
+import { useAir, useOutlook, useQuarters } from './state/useOutdoors';
 import { SavedPlaces } from './components/SavedPlaces';
 import { SettingsDrawer } from './components/SettingsDrawer';
 import { TopBar } from './components/TopBar';
@@ -31,6 +31,7 @@ import { loadChoices, saveChoices } from './weather/choices';
 import type { DailyRow } from './weather/daily';
 import { modelsFor, pickModel } from './weather/auto';
 import { indexInList, listPlaces } from './weather/savedList';
+import { airSummary } from './weather/extras';
 import { isFavorite, loadFavorites, mergeFavorites, moveFavorite, saveFavorites, toggleFavorite, type SavedLocation } from './weather/favorites';
 import { nearestHourIndex, sampleValue, validTime } from './weather/fieldData';
 import { loadHere, loadHome, saveHere, saveHome, type HomePlace, type Place } from './weather/home';
@@ -452,6 +453,8 @@ export function App() {
     ? precipHeadline(withQuarters(forecast.hourly, quarters ?? [], nowMs), nowMs, (ms) => formatHourTick(ms, settings.hour24, zone))
     : '';
   const outlook = useOutlook(allRuns.outlook, allRuns.nbm, place);
+  const air = useAir(place ? allRuns.aero : undefined, place?.lon ?? 0, place?.lat ?? 0);
+  const airInfo = useMemo(() => airSummary(air, timeMs), [air, timeMs]);
   const dayOutlook = useMemo(
     () => outlookDays(outlook, place?.lat ?? 0, place?.lon ?? 0, zone, nowMs),
     // Hours that are over drop out of today's chance, so now and then is enough
@@ -463,6 +466,7 @@ export function App() {
         soonText,
         tomorrowHeadline(daily, settings),
         unusualHeadline(dayOutlook.get(localTime(nowMs, zone).day)?.unusual, settings),
+        airInfo?.notable && airInfo.level ? t('airValue', { level: t(`air.${airInfo.level}`) }) : '',
       ]
     : [];
   const zoneName = place ? zoneNote(timeMs, zone) : '';
@@ -760,6 +764,7 @@ export function App() {
           outlook={dayOutlook}
           chance={roundChance(chanceAt(outlook, timeMs)?.pct ?? NaN)}
           uv={uvAt(outlook, place.lat, place.lon, timeMs)}
+          air={airInfo}
           activeDay={activeDay}
           roomy={desktop}
           zone={zone}
@@ -929,6 +934,8 @@ export function App() {
           onSelectDay={selectDay}
           currentSnapshot={snapshot}
           observation={stationObs}
+          air={air}
+          airInfo={airInfo}
           hourlyPoints={modalOpen ? strip(modalAnchor, MODAL_HOURS) : []}
           extension={forecast?.extension ?? null}
           dailyRows={daily}

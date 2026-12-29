@@ -446,6 +446,8 @@ export const messages: Messages = {
   'ruleHit.tempAbove': 'Température atteignant {value} vers {time}',
   'ruleHit.windAbove': 'Vent atteignant {value} vers {time}',
   'ruleHit.precipAbove': 'Pluie ou neige atteignant {value} vers {time}',
+  airValue: 'Air : {level}',
+  airPeak: 'Pic {value}',
   sources: 'Sources des données et licences',
   sourcesText:
     "Données : NOAA GFS, GFS-Wave, GEFS-Aerosols, HRRR et NBM (domaine public) ; contient des données ouvertes du CEPMMT (ECMWF) modifiées (CC BY 4.0 ; l'ECMWF ne cautionne pas cette application) ; données modifiées du Deutscher Wetterdienst (ICON-EU, CC BY 4.0) et d'Environnement et Changement climatique Canada (HRDPS). Liste des villes : GeoNames (CC BY 4.0) ; recherche étendue : Photon / © contributeurs OpenStreetMap (ODbL). Fond de carte : OpenFreeMap / © contributeurs OpenStreetMap (ODbL). Radar en direct : RainViewer et Iowa Environmental Mesonet (IEM). Alertes : NOAA NWS / WPC. Images satellite : NASA Global Imagery Browse Services (GIBS), NASA Earth Science Data and Information System (ESDIS) ; contient des données Meteosat d'EUMETSAT modifiées. Moyennes : contient des informations modifiées du service Copernicus sur le changement climatique (ERA5), via WeatherBench 2. Ouragans : NOAA NHC. Marées : NOAA CO-OPS.",
