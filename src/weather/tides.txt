@@ -1,0 +1,3502 @@
+1610367	21.87	-160.235	Nonopapa, Niihau Island
+1611347	21.903	-159.592	Port Allen, Hanapepe Bay
+1611400	21.954	-159.356	NAWILIWILI
+1611401	21.957	-159.673	Waimea Bay
+1611443	21.995	-159.335	Hanamaulu Bay
+1611683	22.215	-159.502	Hanalei Bay
+1612301	21.275	-157.697	Hanauma Bay
+1612340	21.303	-157.865	HONOLULU
+1612366	21.33	-157.967	Pearl Harbor Entrance, Bishop Point
+1612376	21.335	-157.693	Waimanalo
+1612401	21.368	-157.964	Ford Island, Pearl Harbor
+1612404	21.368	-157.94	Pearl Harbor, Ford Island Ferry
+1612480	21.433	-157.79	MOKU O LOE
+1612482	21.445	-158.192	Waianae
+1612668	21.598	-158.108	Haleiwa, Waialua Bay
+1613077	21.048	-156.877	Kamalo Harbor
+1613155	21.072	-156.8	Pukoo Harbor
+1613198	21.085	-157.032	Kaunakakai
+1613226	21.093	-157.197	Kolo
+1614465	20.79	-156.995	Kaumalapau, Lanai Island
+1615202	20.657	-156.445	Makena
+1615395	20.762	-155.987	Hana
+1615680	20.895	-156.469	KAHULUI
+1616696	20.595	-156.607	Kuheia Bay
+1617277	20.187	-155.903	Mahukona
+1617433	20.037	-155.829	Kawaihae
+1617760	19.73	-155.056	HILO
+1617846	19.643	-156	Kailua Kona
+1618021	19.477	-155.922	Napoopoo, Kealakekua Bay
+1618578	19.088	-155.553	Honuapo
+1619000	16.738	-169.53	JOHNSTON ATOLL
+1619222	23.783	-166.208	East Island, French Frigate Shoals
+1619645	25.767	-171.75	Laysan Island
+1619910	28.212	-177.36	SAND ISLAND, MIDWAY ISLANDS
+1630000	13.443	144.656	APRA HARBOR, GUAM
+1631428	13.428	144.799	Pago Bay, Guam
+1633227	15.227	145.737	Tanapag Harbor, Saipan Island
+1732417	-17.535	-149.572	Papeete Harbor, Fare Ute Point
+1770000	-14.28	-170.69	PAGO PAGO Harbor, Tutuila Island
+1778000	-13.808	-171.767	APIA (Observatory), Upolu Island
+1814060	1.985	-157.477	Christmas Island
+1820000	8.732	167.736	KWAJALEIN ATOLL (Kwajalein I.)
+1840000	7.447	151.847	CHUUK, Moen Island
+1841275	7.33	134.463	MALAKAL HARBOR
+1841281	7.35	134.483	Koror
+1841367	7.333	134.467	Malakal Harbor, Palau Island
+1890000	19.291	166.618	WAKE ISLAND (U.S.)
+1910000	-18.133	178.425	SUVA HARBOR, Viti Levu Island
+2431000	-7.29	72.393	Diego Garcia
+2695535	32.37	-64.696	Ferry Reach (Biological Station)
+2695540	32.373	-64.703	St. Georges Island
+6835001	-2.202	106.867	Djakarta, Java
+8218361	54.717	-130.217	Kumeon Bay, B.C.
+8218362	54.717	-130.617	Haystack Island, B.C.
+8218447	54.767	-130.55	Wales Island (Cannery), Pearse Canal
+8218617	55	-129.9	Mill Bay, Nass River, B.C.
+8410140	44.905	-66.983	EASTPORT
+8410714	44.87	-67.108	Coffins Point
+8410715	44.923	-67.13	Garnet Point, Pennamquan River
+8410834	45.128	-67.145	Pettegrove Point, Dochet Island
+8410864	44.823	-67.152	Gravelly Point, Whiting Bay
+8410875	44.875	-67.158	Birch Islands
+8411060	44.657	-67.21	Cutler, Little River
+8411250	44.642	-67.297	Cutler, Naval Radio Station
+8411411	44.603	-67.368	Stone Island, Machias Bay
+8411467	44.698	-67.393	Machiasport, Machias River
+8411696	44.615	-67.497	Shoppee Point, Englishman Bay
+8411801	44.493	-67.543	Steele Harbor Island
+8412568	44.372	-67.87	Green Island, Petit Manan Bar
+8412581	44.54	-67.875	Millbridge, Narraguagus River, Maine
+8412932	44.4	-68.022	Prospect Harbor
+8413079	44.388	-68.087	Winter Harbor, Frenchman Bay
+8413320	44.392	-68.204	BAR HARBOR
+8413564	44.275	-68.313	Southwest Harbor
+8413651	44.242	-68.353	Bass Harbor
+8413801	44.535	-68.422	Ellsworth, Union River
+8413825	44.17	-68.435	Mackerel Cove, Swans Island
+8413857	44.145	-68.45	Burnt Coat Harbor, Swans Island
+8414112	44.408	-68.563	Blue Hill Harbor
+8414168	44.263	-68.587	Center Harbor
+8414249	44.192	-68.621	Oceanville, Deer Isle
+8414288	44.073	-68.637	Isle Au Haut
+8414348	44.153	-68.662	Stonington, Deer Isle
+8414424	44.292	-68.693	Little Deer Isle
+8414581	44.537	-68.758	Gross Point, Eastern Channel
+8414612	44.785	-68.767	Bangor
+8414672	44.387	-68.797	Castine
+8414684	44.572	-68.802	Bucksport
+8414692	44.505	-68.805	Sandy Point
+8414721	44.472	-68.813	Fort Point, Penobscot River
+8414776	44.043	-68.84	Vinalhaven, Vinalhaven Island
+8414781	44.637	-68.842	Winterport
+8414856	44.127	-68.873	North Haven
+8414876	43.862	-68.882	Matinicus Harbor, Wheaton Island
+8414888	44.157	-68.887	Pulpit Harbor, North Haven Island
+8415191	44.427	-69.005	Belfast
+8415490	44.105	-69.102	Rockland
+8415709	44.072	-69.182	Thomaston
+8415809	43.965	-69.217	Tenants Harbor
+8415867	43.987	-69.237	Otis Cove
+8415933	43.925	-69.26	Port Clyde
+8416028	43.872	-69.295	Burnt Island, Georges Islands
+8416092	43.765	-69.322	Monhegan Island
+8416141	43.97	-69.342	Friendship Harbor
+8416224	44.093	-69.377	Waldoboro
+8416232	44.015	-69.38	Jones Neck
+8416381	43.967	-69.442	Muscongus Harbor, Muscongus Sound
+8416501	43.875	-69.492	New Harbor, Muscongus Bay
+8416581	43.877	-69.525	Pemaquid Harbor, Johns Bay
+8416608	44.033	-69.537	Newcastle
+8416721	43.865	-69.583	East Boothbay
+8416731	43.933	-69.58	Walpole
+8416796	43.758	-69.615	Damariscove Harbor, Damariscove Island
+8416804	44.05	-69.618	Sheepscot (below rapids)
+8416828	43.85	-69.628	Boothbay Harbor
+8416908	43.847	-69.662	Southport, Townsend Gut
+8416921	44	-69.667	Wiscasset
+8416928	43.925	-69.67	Cross River entrance
+8416961	43.958	-69.683	Back River
+8416968	43.86	-69.687	Isle of Springs
+8417067	43.853	-69.733	Robinhood, Sasanoa River
+8417127	43.887	-69.763	Mill Point, Sasanoa River
+8417134	44.233	-69.767	Gardiner
+8417177	43.755	-69.785	Fort Popham, Hunniwell Point
+8417208	44.088	-69.798	Richmond
+8417221	43.818	-69.81	Phippsburg
+8417227	43.925	-69.815	Bath
+8417271	43.982	-69.835	Sturgeon Island, Merrymeeting Bay
+8417367	43.89	-69.883	Howard Point, New Meadows River
+8417377	43.95	-69.888	Androscoggin River entrance
+8417387	43.788	-69.893	Cundy Harbor, New Meadows River
+8417391	44.008	-69.895	Bowdoinham, Cathance River
+8417527	43.922	-69.963	Brunswick, Androscoggin River
+8417553	43.825	-69.977	Wilson Cove, Middle Bay
+8417647	43.738	-70.023	South Harpswell, Potts Harbor
+8417801	43.82	-70.103	South Freeport
+8417821	43.695	-70.11	Cliff Island, Luckse Sound
+8417874	43.752	-70.14	Doyle Point
+8417881	43.722	-70.142	Great Chebeague Island
+8417911	43.677	-70.155	Vaill Island
+8417941	43.69	-70.17	Long Island
+8417948	43.762	-70.173	Prince Point
+8417988	43.67	-70.2	Great Diamond Island
+8417997	43.645	-70.198	Cushing Island
+8418001	43.655	-70.2	Peak Island
+8418009	43.69	-70.19	Cow Island
+8418015	43.732	-70.205	Falmouth Foreside
+8418031	43.623	-70.207	Portland Head Light
+8418137	43.687	-70.247	Presumpscot River Bridge
+8418150	43.658	-70.244	PORTLAND
+8418175	43.677	-70.255	Back Cove
+8418268	43.642	-70.285	Fore River
+8418445	43.545	-70.333	Pine Point, Scarborough River
+8418557	43.517	-70.367	Old Orchard Beach
+8418606	43.462	-70.382	Camp Ellis, Saco River Entrance
+8418772	43.367	-70.432	Cape Porpoise
+8418828	43.492	-70.447	Biddeford, Saco River
+8418911	43.358	-70.477	Kennebunkport
+8419317	43.32	-70.563	Wells, Webhannet River
+8419399	43.167	-70.593	Cape Neddick
+8419518	43.132	-70.642	York Harbor
+8419528	43.13	-70.638	Fort Point, York Harbor
+8419590	43.085	-70.662	Seapoint, Cutts Island
+8419688	43.067	-70.697	Gerrish Island
+8419807	43.082	-70.703	Kittery Point
+8419870	43.08	-70.741	Seavey Island
+8419997	43.192	-70.825	Salmon Falls River
+8420411	43.198	-70.868	Dover, Cocheco River
+8421897	43.122	-70.833	Dover Point
+8422687	43.053	-70.913	Squamscott River RR. Bridge
+8423635	43.09	-70.763	Atlantic Heights
+8423745	43.078	-70.752	Portsmouth
+8423898	43.072	-70.712	Fort Point
+8424601	43.057	-70.713	Jaffrey Point
+8427031	42.978	-70.615	Gosport Harbor, Isles of Shoals
+8429489	42.895	-70.817	Hampton Harbor
+8440273	42.838	-70.908	Salisbury Point
+8440369	42.825	-70.988	Merrimacport
+8440452	42.817	-70.82	Plum Island, Merrimack River Entrance
+8440466	42.815	-70.873	Newburyport
+8440889	42.764	-71.034	Riverside
+8441241	42.71	-70.789	Plum Island Sound (south end)
+8441551	42.658	-70.615	Rockport
+8441571	42.655	-70.677	Annisquam, Lobster Cove
+8441771	42.632	-70.777	Essex
+8441841	42.61	-70.66	Gloucester Harbor
+8442417	42.54	-70.887	Beverly, Beverly Harbor
+8442645	42.523	-70.877	Salem, Salem Harbor
+8443187	42.458	-70.943	Lynn, Lynn Harbor
+8443662	42.395	-71.077	Amelia Earhart Dam, Mystic River
+8443725	42.387	-71.023	Chelsea St. Bridge, Chelsea River
+8443838	42.372	-71.055	Charlestown, Charles River entrance
+8443970	42.354	-71.05	BOSTON
+8444012	42.348	-70.96	Deer Island (south end)
+8444162	42.328	-70.892	Boston Light
+8444312	42.308	-70.992	Moon Head
+8444351	42.303	-70.92	Hull
+8444488	42.285	-71.04	Neponset, Neponset River
+8444525	42.28	-70.953	Nut Island, Quincy Bay
+8444601	42.27	-70.86	Nantasket Beach, Weir River
+8444662	42.262	-70.893	Crow Point, Hingham Harbor entrance
+8444762	42.248	-70.785	Cohasset Harbor (White Head)
+8444775	42.247	-70.885	Hingham
+8444788	42.248	-70.967	Weymouth Fore River Bridge
+8445138	42.202	-70.727	Scituate, Scituate Harbor
+8445425	42.16	-70.733	Damons Point, North River
+8446009	42.083	-70.647	Brant Rock, Green Harbor River
+8446121	42.05	-70.182	Provincetown
+8446166	42.038	-70.67	Duxbury, Duxbury Harbor
+8446493	41.96	-70.662	Plymouth
+8446613	41.93	-70.042	Wellfleet
+8447173	41.775	-70.535	Cape Cod Canal, Sagamore
+8447180	41.772	-70.507	Sandwich Marina, Cape Cod Canal, east entrance
+8447191	41.77	-70.562	Cape Cod Canal, Bournedale
+8447241	41.752	-70.155	Sesuit Harbor, East Dennis
+8447259	41.745	-70.593	Cape Cod Canal, Bourne Bridge
+8447270	41.742	-70.617	Cape Cod Canal, RR. bridge
+8447277	41.742	-70.658	Onset Beach, Onset Bay
+8447281	41.74	-71.132	Steep Brook, Taunton River
+8447291	41.737	-69.982	Pleasant Bay
+8447295	41.735	-70.623	Gray Gables
+8447335	41.722	-70.285	Barnstable Harbor, Beach Point
+8447355	41.715	-70.617	Monument Beach
+8447368	41.712	-70.715	Great Hill
+8447385	41.705	-70.762	Marion, Sippican Harbor
+8447386	41.704	-71.164	Fall River, Massachusetts
+8447416	41.695	-70.72	Piney Point
+8447435	41.688	-69.951	Chatham Harbor, Aunt Lydias Cove
+8447436	41.688	-67.76	Georges Shoal, Texas Tower
+8447495	41.668	-70.057	Saquatucket Harbor
+8447504	41.665	-70.183	South Yarmouth, Bass River
+8447505	41.667	-69.967	Chatham, Stage Harbor
+8447506	41.665	-70.065	Wychmere Harbor
+8447525	41.658	-70.115	Dennisport
+8447531	41.657	-70.813	Mattapoisett, Mattapoisett Harbor
+8447605	41.632	-70.3	Hyannis Port
+8447636	41.621	-70.914	New Bedford Harbor, Marine Terminal
+8447675	41.608	-70.437	Cotuit Highlands
+8447685	41.605	-70.652	Chappaquoit Point, West Falmouth Harbor
+8447712	41.593	-70.9	Clarks Point
+8447742	41.587	-70.463	Poponesset Island, Poponesset Bay
+8447791	41.57	-71.073	Hix Bridge, East Branch
+8447842	41.538	-70.928	Round Hill Point
+8447865	41.545	-70.593	Falmouth Heights
+8447930	41.524	-70.671	OCEANOGRAPHIC INSTITUTION
+8447939	41.52	-70.665	Little Harbor
+8447941	41.52	-70.708	Uncatena Island (south side)
+8447975	41.508	-71.093	Westport Harbor
+8448157	41.458	-70.6	VINEYARD HAVEN, VINEYARD HVN HBR
+8448208	41.458	-70.555	Oak Bluffs
+8448248	41.45	-70.922	Penikese Island
+8448251	41.448	-70.857	Quicks Hole, North side
+8448325	41.435	-70.697	Cedar Tree Neck
+8448376	41.425	-70.917	Cuttyhunk
+8448558	41.388	-70.512	Edgartown
+8448566	41.387	-70.047	Great Point
+8448683	41.363	-70.45	Wasque Point, Chappaquiddick Island
+8448725	41.354	-70.768	Menemsha Harbor, MA
+8448733	41.353	-70.83	Gay Head
+8448817	41.337	-70.305	Muskeget Island, north side
+8448875	41.326	-70.59	Martha's Vineyard GPS Buoy
+8448942	41.312	-70.768	Squibnocket Point
+8449062	41.292	-70.208	Eel Point
+8449130	41.285	-70.097	NANTUCKET
+8449287	41.262	-70.818	Nomans Land
+8450768	41.465	-71.193	Sakonnet
+8450898	41.652	-71.21	North End, Bay Oil pier
+8450948	41.638	-71.212	Anthony Point
+8450954	41.618	-71.203	Nannaquaket Neck
+8451301	41.558	-71.237	The Glen
+8451351	41.487	-71.238	Sachuest, Flint Point
+8451552	41.637	-71.255	Bristol Ferry
+8451929	41.668	-71.28	Bristol, Bristol Harbor
+8452154	41.697	-71.293	Bristol Highlands
+8452555	41.58	-71.322	Prudence Island, (south end)
+8452660	41.504	-71.326	NEWPORT
+8452944	41.717	-71.343	Conimicut Light
+8453033	41.752	-71.352	Bay Spring, Bullock Cove
+8453201	41.463	-71.362	Castle Hill
+8453433	41.84	-71.373	Rumford, Seekonk River
+8453465	41.573	-71.372	Conanicut Point
+8453611	41.868	-71.38	Pawtucket, Seekonk River
+8453742	41.497	-71.387	West Jamestown, Dutch Island Harbor
+8453767	41.762	-71.388	Pawtuxet, Pawtuxet Cove
+8453999	41.452	-71.402	Beavertail Point
+8454000	41.807	-71.401	Providence, State Pier no.1
+8454049	41.587	-71.411	Quonset Point
+8454341	41.46	-71.428	Watson Pier, Boston Neck
+8454538	41.572	-71.445	Wickford
+8454578	41.665	-71.445	East Greenwich
+8454658	41.422	-71.455	Narragansett Pier
+8455083	41.363	-71.49	Point Judith, Harbor of Refuge
+8455137	41.708	-71.242	KICKAMUIT RIVER
+8455189	41.382	-71.832	Westerly, Pawcatuck River
+8458022	41.328	-71.762	Weekapaug Point, Block Island Sound
+8458694	41.305	-71.86	Watch Hill Point
+8459338	41.173	-71.557	Block Island (Old Harbor)
+8459681	41.163	-71.61	Southwest Point, Block Island
+8460751	41.343	-71.975	WEST MYSTIC, MYSTIC RIVER
+8461392	41.523	-72.078	Norwich
+8461467	41.43	-72.093	Yale boathouse
+8461490	41.372	-72.096	NEW LONDON, State Pier
+8461925	41.325	-72.187	Niantic, Niantic River
+8462723	41.263	-72.343	Saybrook Jetty
+8462752	41.283	-72.35	Saybrook Point
+8462764	41.322	-72.35	Lyme, highway bridge
+8462925	41.348	-72.385	Essex
+8463155	41.42	-72.428	Hadlyme
+8463348	41.452	-72.465	Tylerville
+8463409	41.273	-72.475	Westbrook, Duck Island Roads
+8463582	41.482	-72.507	Haddam
+8463701	41.268	-72.532	Clinton Harbor
+8463827	41.542	-72.552	Maromas
+8463836	41.503	-72.553	Higganum Creek
+8464041	41.27	-72.59	Madison
+8464255	41.663	-72.63	Rocky Hill
+8464336	41.56	-72.645	Middletown
+8464418	41.755	-72.658	South Hartford
+8464445	41.272	-72.667	Guilford Harbor
+8464464	41.77	-72.668	Hartford
+8464687	41.245	-72.708	Sachem Head
+8465233	41.262	-72.818	Branford, Branford River
+8465692	41.252	-72.905	Lighthouse Point, New Haven Harbor
+8465705	41.283	-72.908	New Haven Harbor, New Haven Reach
+8466375	41.205	-73.042	Gulf Beach
+8466442	41.218	-73.055	Milford Harbor
+8466573	41.302	-73.072	Shelton
+8466664	41.275	-73.088	Long Hill
+8466791	41.187	-73.113	Sniffens Point
+8466797	41.203	-73.112	Stratford, I-95 bridge
+8467150	41.176	-73.184	BRIDGEPORT
+8467373	41.157	-73.213	Black Rock Harbor
+8467726	41.133	-73.283	Southport, Southport Harbor
+8468191	41.12	-73.368	SAUGATUCK, SAUGATUCK RIVER
+8468448	41.097	-73.415	South Norwalk
+8468609	41.065	-73.445	Rowayton, Fivemile River
+8468799	41.038	-73.48	Long Neck Point
+8469198	41.038	-73.547	Stamford
+8469549	41.017	-73.597	Cos Cob Harbor
+8510448	41.073	-71.935	Lake Montauk
+8510502	41.075	-71.937	Montauk Harbor entrance
+8510560	41.048	-71.959	Montauk, Fort Pond Bay
+8510719	41.257	-72.03	Silver Eel Pond, Fishers Island, N.Y.
+8510884	41.207	-72.102	Little Gull Island
+8511171	41.035	-72.19	Threemile Harbor entrance, Gardiners Bay
+8511236	41.172	-72.205	Plum Gut Harbor, Plum Island
+8511629	41.003	-72.297	Sag Harbor
+8511671	41.137	-72.307	Orient
+8511779	40.995	-72.332	Noyack Bay
+8511907	41.101	-72.361	Greenport
+8512053	41.095	-72.398	Hashamomuck Beach
+8512114	41.06	-72.413	Southold
+8512328	40.992	-72.472	New Suffolk
+8512354	40.837	-72.48	Shinnecock Inlet (ocean)
+8512451	40.85	-72.503	Ponquoque Point
+8512668	41.015	-72.562	Mattituck Inlet
+8512671	40.82	-72.562	Shinnecock Bay entrance
+8512735	40.935	-72.582	South Jamesport
+8512769	40.819	-72.587	Shinnecock Yacht Club, Penniman Creek
+8512987	40.982	-72.645	Northville
+8513388	40.787	-72.75	Moriches Coast Guard Station
+8513398	40.764	-72.756	Moriches Inlet
+8513825	40.738	-72.868	Smith Point Bridge, Narrow Bay
+8514322	40.75	-73.018	Patchogue
+8514421	40.963	-73.04	Mount Sinai Harbor
+8514422	40.965	-73.043	Cedar Beach
+8514560	40.95	-73.077	Port Jefferson
+8514594	40.972	-73.092	Port Jefferson Harbor entrance
+8514779	40.649	-73.151	Seaview Ferry Dock
+8514783	40.723	-73.152	Great River, Connetquot River
+8514961	40.657	-73.205	West Fire Island
+8515014	40.635	-73.22	Fire Island Light
+8515102	40.717	-73.24	Bay Shore, Watchogue Creek Entrance
+8515186	40.627	-73.26	Fire Island Coast Guard Station
+8515228	40.633	-73.293	Democrat Point, Fire Island Inlet
+8515336	40.64	-73.295	Oak Beach
+8515421	40.685	-73.315	Babylon
+8515586	40.9	-73.353	Northport, Northport Bay
+8515764	40.62	-73.395	Gilgo Heading
+8515786	40.953	-73.4	Eatons Neck Point
+8515864	40.655	-73.418	Amityville
+8515921	40.91	-73.432	Lloyd Harbor, Huntington Bay
+8516055	40.667	-73.468	Biltmore Shores, South Oyster Bay
+8516061	40.873	-73.47	Cold Spring Harbor
+8516155	40.623	-73.502	Green Island
+8516201	40.867	-73.517	Oyster Bay Harbor
+8516211	40.663	-73.52	Bellmore, Bellmore Creek
+8516221	40.62	-73.523	Cuba Island
+8516225	40.603	-73.525	Deep Creek Meadow
+8516299	40.903	-73.55	Bayville Bridge
+8516315	40.623	-73.555	Neds Creek
+8516385	40.587	-73.578	Jones Inlet (Point Lookout)
+8516402	40.594	-73.584	Point Lookout (marina), Jones Inlet
+8516411	40.633	-73.587	Freeport, Baldwin Bay
+8516501	40.633	-73.617	Baldwin, Parsonage Cove, Hempstead Bay
+8516601	40.6	-73.65	Long Beach (Inside)
+8516607	40.835	-73.652	Harry Tappen Marina, Hempstead Harbor
+8516614	40.863	-73.655	Glen Cove, Hempstead Harbor
+8516661	40.63	-73.67	Bay Park, Hewlett Bay
+8516663	40.596	-73.655	Long Beach, Bridgewater Yacht Club, New York
+8516745	40.62	-73.698	Woodmere, Brosewere Bay
+8516761	40.832	-73.703	Port Washington, Manhasset Bay
+8516881	40.595	-73.743	East Rockaway Inlet, Atlantic Beach
+8516891	40.635	-73.747	Norton Point, Head of Bay
+8516925	40.617	-73.758	Motts Basin
+8516945	40.81	-73.765	Kings Point
+8516990	40.793	-73.782	Willets Point
+8516999	40.623	-73.783	J.F.K. International Airport
+8517125	40.798	-73.813	Whitestone
+8517137	40.588	-73.82	Beach Channel (bridge)
+8517201	40.645	-73.837	North Channel Bridge, Grassy Bay
+8517251	40.761	-73.85	Worlds Fair Marina, Flushing Bay
+8517276	40.783	-73.857	College Point, Flushing Bay
+8517381	40.63	-73.885	Canarsie
+8517394	40.578	-73.888	Barren Island, Rockaway Inlet
+8517401	40.787	-73.922	Hell Gate, Wards Island
+8517519	40.608	-73.922	Mill Basin
+8517531	40.585	-73.925	Plumb Beach Channel
+8517673	40.74	-73.962	Hunters Point, Newtown Creek
+8517732	40.707	-73.975	Wallabout Bay, Brooklyn Navy Yard
+8517741	40.57	-73.983	Coney Island
+8517756	40.581	-73.934	Kingsborough, Sheepshead Bay
+8517811	40.59	-73.998	Norton Point, Gravesend Bay
+8517847	40.703	-73.995	Brooklyn Bridge
+8517921	40.665	-74.013	Gowanus Bay
+8517942	40.608	-74.035	Fort Hamilton, The Narrows
+8518091	40.962	-73.672	Rye Beach
+8518490	40.893	-73.782	New Rochelle
+8518526	40.805	-73.795	Throgs Neck, Fort Schuyler
+8518621	40.8	-73.873	Hunts Point
+8518635	40.798	-73.898	North Brother Island
+8518639	40.802	-73.907	Port Morris (Stony Point)
+8518643	40.8	-73.928	Harlem River, Randalls Island
+8518668	40.777	-73.942	Horns Hook, East 90th Street
+8518687	40.758	-73.958	Queensboro Bridge
+8518695	40.747	-73.968	East 41st Street, New York City
+8518699	40.712	-73.968	Williamsburg Bridge
+8518750	40.701	-74.014	NEW YORK (The Battery)
+8518902	40.868	-73.933	Dyckman Street, Ferry Slip
+8518903	40.878	-73.925	Spuyten Duyvil Creek ent., N.Y.
+8518905	40.903	-73.917	Riverdale, N.Y.
+8518919	41.078	-73.87	Tarrytown
+8518924	41.218	-73.963	Haverstraw
+8518934	41.5	-73.983	Beacon, Flushkill
+8518935	41.5	-74.007	Newburgh
+8518939	41.583	-73.95	New Hamburg
+8518945	41.7	-73.933	Poughkeepsie
+8518949	41.288	-73.932	Peekskill
+8518951	41.783	-73.95	Hyde Park
+8518962	42.014	-73.939	TURKEY POINT, HUDSON RIVER
+8518964	42.058	-73.917	Tivoli
+8518974	42.25	-73.8	Hudson
+8518979	42.353	-73.795	Coxsackie, Hudson River
+8518989	42.533	-73.767	Castleton
+8518993	41.918	-73.983	Kingston
+8518995	42.65	-73.747	ALBANY
+8519050	40.612	-74.06	USCG Station NY
+8519112	40.643	-74.073	St. George, Staten Island
+8519200	40.645	-74.18	Port Ivory, Howland Hook, N.Y.
+8519436	40.543	-74.14	Great Kills Harbor
+8519483	40.639	-74.146	Bayonne Bridge, Bergen Point
+8519726	40.512	-74.2	Princes Bay
+8519789	40.557	-74.223	Rossville, N.Y.
+8530095	40.945	-73.918	Alpine, N.J.
+8530186	40.935	-74.03	New Millford
+8530278	40.88	-74.04	Hackensack
+8530398	40.85	-74.03	Ridgefield Park
+8530403	40.847	-74.12	East Rutherford
+8530505	40.813	-73.978	Edgewater, N.J.
+8530528	40.807	-74.06	Carlstadt, Garretts Reach
+8530531	40.805	-74.053	North Secaucus, Garretts Reach
+8530586	40.793	-74.092	Fish Creek, Berrys Creek
+8530591	40.787	-74.147	Belleville
+8530645	40.765	-74.018	Weehawken, Union City, N.J.
+8530696	40.752	-74.097	Amtrak RR. swing bridge
+8530743	40.732	-74.117	Point No Point
+8530772	40.728	-74.103	Kearny Point
+8530882	40.673	-74.14	Port Elizabeth
+8530884	40.69	-74.133	Port Newark Terminal
+8530985	40.655	-74.085	Constable Hook
+8531077	40.598	-74.232	Rahway River, RR. Bridge
+8531095	40.587	-74.21	Carteret
+8531142	40.555	-74.245	Port Reading, Arthur Kill
+8531156	40.545	-74.265	Woodbridge Creek, 0.8 n.mi. above entrance
+8531223	40.453	-74.273	Cheesequake Creek, Garden State Parkway
+8531232	40.492	-74.282	South Amboy
+8531262	40.508	-74.312	Keasbey
+8531369	40.417	-74.363	Old Bridge, South River
+8531390	40.478	-74.357	Sayreville
+8531463	40.488	-74.435	New Brunswick
+8531526	40.433	-74.218	Matawan Creek, Route 35 bridge
+8531545	40.44	-74.198	Keyport
+8531592	40.448	-74.143	Waackaack Creek
+8531662	40.418	-74.035	Atlantic Highlands
+8531680	40.467	-74.009	Sandy Hook, Fort Hancock
+8531712	40.397	-73.982	Highlands, Route 36 bridge
+8531753	40.377	-74.015	Oceanic Bridge, Navesink River
+8531804	40.365	-73.975	Sea Bright
+8531833	40.355	-74.065	Red Bank, Navesink River
+8531925	40.327	-74.017	Gooseneck Point, bridge
+8531942	40.325	-73.997	Long Branch Reach
+8531991	40.303	-73.977	Long Branch (fishing pier)
+8532322	40.192	-74.038	Shark River Hills
+8532337	40.185	-74.008	Belmar, Atlantic Ocean
+8532339	40.187	-74.027	Shark River Island, fixed RR. bridge
+8532371	40.178	-74.047	New Bedford
+8532585	40.105	-74.055	Brielle, Route 35 bridge
+8532591	40.102	-74.035	Manasquan Inlet, USCG Station
+8532611	40.097	-74.087	Riviera Beach
+8532703	40.065	-74.135	Forge Pond
+8532715	40.062	-74.062	Beaverdam Creek entrance
+8532716	40.062	-74.073	Beaverdam Creek, inside
+8532721	40.058	-74.117	Tall Pines Camp
+8532786	40.037	-74.053	Mantoloking
+8532835	40.013	-74.113	Kettle Creek, Green Island
+8532885	39.988	-74.068	Ocean Beach
+8532921	39.997	-74.148	Silver Bay, Silver Bay Marina
+8533005	39.963	-74.115	Goose Creek entrance
+8533051	39.95	-74.198	Toms River (town), Toms River
+8533055	39.948	-74.115	Coates Point
+8533071	39.943	-74.035	Seaside Heights, ocean
+8533135	39.922	-74.083	Seaside Park
+8533141	39.918	-74.11	Barnegat Pier
+8533185	39.905	-74.133	Sloop Creek
+8533295	39.87	-74.155	Cedar Creek
+8533345	39.852	-74.088	Island Beach
+8533365	39.845	-74.152	Stouts Creek
+8533391	39.825	-74.173	Forked River
+8533465	39.808	-74.188	Oyster Creek
+8533535	39.788	-74.098	Island Beach, Sedge Islands
+8533541	39.792	-74.182	Waretown
+8533615	39.762	-74.112	Barnegat Inlet, USCG Station
+8533631	39.757	-74.128	High Bar
+8533665	39.745	-74.202	Double Creek
+8533738	39.725	-74.137	Loveladies Harbor
+8533780	39.707	-74.192	Flat Creek
+8533862	39.675	-74.16	North Beach
+8533905	39.665	-74.232	Mill Creek, 1 n.mi. above entrance
+8533909	39.667	-74.215	Manahawkin Creek
+8533935	39.653	-74.185	Manahawkin Drawbridge
+8533941	39.653	-74.257	Cedar Run
+8533982	39.657	-74.27	Dinner Point Creek, upper end
+8533987	39.632	-74.297	West Creek, Westecunk Creek
+8534002	39.625	-74.642	Sweetwater, Mullica River Marina
+8534043	39.618	-74.497	Wading River (town), Wading River
+8534044	39.613	-74.263	Westecunk Creek entrance
+8534048	39.613	-74.21	Beach Haven Crest
+8534049	39.617	-74.31	Parker Run, upper end
+8534080	39.602	-74.342	Tuckerton, Tuckerton Creek
+8534104	39.592	-74.442	New Gretna, Bass River
+8534117	39.612	-74.59	Green Bank
+8534139	39.577	-74.332	Tuckerton Creek entrance
+8534208	39.548	-74.257	Beach Haven Coast Guard Station
+8534212	39.548	-74.462	Chestnut Neck Boat Yard
+8534244	39.54	-74.387	Graveling Point
+8534256	39.535	-74.463	Nacote Creek, U.S. Highway 9 bridge
+8534287	39.522	-74.32	Little Sheepshead Creek
+8534296	39.517	-74.337	Seven Island, Newmans Thorofare
+8534319	39.508	-74.325	Tuckerton, Shooting Thorofare, Little Egg Inlet
+8534393	39.478	-74.383	Main Marsh Thorofare
+8534468	39.448	-74.728	Mays Landing, Great Egg Harbor River
+8534496	39.435	-74.363	Brigantine Channel @ Hoffman Thorofare
+8534540	39.423	-74.5	Absecon, Absecon Creek, U.S. Hwy. 30 bridge
+8534638	39.385	-74.425	Absecon Channel, State Route 87 bridge
+8534657	39.382	-74.518	Pleasantville, Lakes Bay, Great Egg Harbor Inlet
+8534691	39.368	-74.717	River Bend Marina, Great Egg Harbor River
+8534720	39.357	-74.418	Atlantic City (Ocean)
+8534739	39.352	-74.54	Dock Thorofare, Risley Channel
+8534770	39.335	-74.477	Ventnor City, ocean pier
+8534778	39.335	-74.597	Steelmanville, Patcong Ck., 2.5 nm above ent.
+8534836	39.308	-74.533	Longport (inside), Great Egg Harbor Inlet
+8534883	39.295	-74.748	Tuckahoe, Tuckahoe River
+8534975	39.288	-74.628	Beesleys Point
+8535001	39.247	-74.718	Cedar Swamp Creek, Tuckahoe River
+8535055	39.232	-75.033	Bivalve, Maurice River
+8535101	39.215	-74.648	Middle Thorofare, Ocean Drive bridge
+8535163	39.2	-74.657	Strathmere, Strathmere Bay
+8535221	39.177	-74.71	Ludlam Bay, west side
+8535309	39.147	-74.75	Townsend Sound
+8535357	39.12	-74.755	Stites Sound
+8535375	39.122	-74.717	Ocean Drive bridge
+8535419	39.11	-74.738	Ingram Thorofare
+8535451	39.102	-74.755	Long Reach, Ingram Thorofare
+8535581	39.057	-74.765	Stone Harbor, Great Channel
+8535661	39.028	-74.802	Nummy Island, Grassy Sound Channel
+8535695	39.018	-74.842	Old Turtle Thorofare, RR. bridge
+8535726	39.005	-74.827	West Wildwood, Grassy Sound
+8535805	38.98	-74.863	Swain Channel, Taylor Sound
+8535835	38.975	-74.823	Wildwood Crest, ocean pier
+8535838	38.978	-74.837	Wildwood Crest, Sunset Lake
+8535901	38.948	-74.892	Cape May Harbor
+8535902	38.947	-74.913	Cape Island Creek, Cape May
+8535962	38.93	-74.935	Cape May, Atlantic Ocean
+8536021	38.947	-74.972	Cape May Point, Sunset Beach
+8536110	38.968	-74.96	Cape May, ferry terminal
+8536271	39.018	-74.953	North Highlands Beach
+8536449	39.083	-74.887	Dias Creek, Route 47 bridge
+8536551	39.118	-74.868	Bidwell Creek, Route 47 bridge
+8536581	39.128	-74.892	Bidwell Creek entrance
+8536687	39.162	-74.832	Sluice Creek, Route 47 bridge, Dennis Creek
+8536736	39.178	-74.852	Dennis Creek, 2.5 n.mi. above entrance
+8536752	39.183	-74.822	Dennis Creek, Route 47 bridge
+8536764	39.188	-74.915	West Creek, 0.7 n.mi. above entrance
+8536780	39.2	-75.02	East Point, Maurice River Cove
+8536801	39.2	-74.97	Riggins Ditch, 0.5 n.mi. above entrance
+8536823	39.208	-74.902	East Creek, Route 47 bridge
+8536848	39.217	-75.158	Fishing Creek entrance
+8536849	39.217	-75.103	Dividing Creek entrance
+8536851	39.217	-74.925	West Creek, Route 47 bridge
+8536855	39.218	-74.98	Riggins Ditch, Heislerville
+8536931	39.238	-75.175	Fortescue Creek
+8536935	39.25	-75.128	Weir Creek bridge, Dividing Creek
+8537026	39.275	-75.142	Hollywood Beach, The Glades
+8537052	39.285	-75.238	Money Island, Nantuxent Creek entrance
+8537059	39.285	-74.992	Mauricetown
+8537079	39.292	-75.198	Newport Landing, Nantuxent Creek
+8537101	39.298	-75.247	Cedar Creek entrance, Nantuxent Cove
+8537116	39.305	-75.278	Back Creek entrance, Nantuxent Cove
+8537121	39.305	-75.377	Ship John Shoal
+8537147	39.313	-74.985	Port Elizabeth, Manumuskin River
+8537242	39.343	-75.008	Menantico Creek entrance
+8537353	39.378	-75.235	Tindalls Wharf, Cohansey River
+8537359	39.392	-75.042	Millville
+8537374	39.383	-75.35	Greenwich Pier, Cohansey River
+8537416	39.407	-75.405	Stathems Neck, Stow Creek, N.J.
+8537488	39.422	-75.428	Pine Island, Malapartis Creek, N.J.
+8537489	39.422	-75.382	Raccoon Ditch, Newport Meadows, Stow Creek, N.J.
+8537535	39.432	-75.447	1 n.mi. above entrance, N.J.
+8537562	39.462	-75.403	Canton, Stow Creek, N.J.
+8537614	39.46	-75.532	Artificial Island, Salem Nuclear Plant, N.J.
+8537667	39.458	-75.495	Hope Creek, 0.6 n.mi. above entrance, N.J.
+8537731	39.497	-75.517	0.8 n.mi. above entrance
+8537753	39.505	-75.483	2.5 n.mi. above entrance
+8537774	39.512	-75.493	Abbots Meadow
+8537779	39.513	-75.447	Coopers Creek bridge
+8537889	39.548	-75.415	Quinton
+8537961	39.57	-75.498	Sinnickson Landing
+8537979	39.577	-75.477	Salem
+8538231	39.683	-75.51	Salem Canal entrance, N.J.
+8538274	39.715	-75.36	Auburn, Oldmans Creek, N.J.
+8538369	39.762	-75.403	Pedricktown, Oldmans Creek, N.J.
+8538438	39.795	-75.177	Mantua, Mantua Creek, N.J.
+8538449	39.807	-75.355	Bridgeport, Raccoon Creek, N.J.
+8538512	39.835	-75.238	Paulsboro, Mantua Creek, N.J.
+8538548	39.86	-75.187	Woodbury Creek, N.J.
+8538552	39.85	-75.25	Billingsport, N.J.
+8538601	39.873	-75.123	Westville, Rt. 47 bridge, Big Timber Creek, N.J.
+8538752	39.947	-75.105	Pavonia, Cooper River, RR. bridge, N.J.
+8538824	39.978	-74.823	Hainesport, South Branch
+8538848	39.998	-74.818	North Branch
+8538853	39.993	-75.028	Palmyra, Pennsauken Creek, Route 73 bridge, N.J.
+8538875	40.013	-75.008	Pompeston Creek, N.J.
+8538886	40.012	-75.043	Tacony-Palmyra Bridge
+8538921	40.028	-74.932	Bridgeboro
+8539058	40.073	-74.848	Assiscunk Creek, Route 130 bridge, N.J.
+8539094	40.082	-74.87	Burlington, N.J.
+8539487	40.137	-74.737	Fieldsboro, N.J.
+8539993	40.188	-74.755	Trenton, N.J.
+8540433	39.812	-75.409	Marcus Hook, Pa.
+8542425	39.877	-75.305	Wanamaker Bridge
+8542699	39.88	-75.29	Norwood City
+8542885	39.878	-75.277	Tinicum National Wildlife Refuge
+8543024	39.887	-75.265	Tinicum National Wildlife Refuge
+8543925	39.898	-75.212	Penrose Avenue Bridge
+8545120	39.955	-75.18	Market Street Bridge
+8545240	39.933	-75.142	PHILADELPHIA, US Coast Guard Station, Pa.
+8545530	39.953	-75.138	Philadelphia, Municipal Pier 11, Pa.
+8546252	39.98	-75.079	Bridesburg, Philadelphia, Pa.
+8547333	40.068	-74.938	Cornwells Heights, Pa.
+8548989	40.137	-74.752	Newbold, Pa.
+8549424	40.128	-74.823	Edgely, Pa.
+8550438	39.75	-75.493	Edgemoor, Del.
+8550658	39.725	-75.56	Millside, RR. bridge
+8550714	39.718	-75.52	Wilmington Marine Terminal
+8551201	39.657	-75.562	New Castle, Delaware
+8551702	39.583	-75.573	Pea Patch Island, Bulkhead Shoal Channel, Del.
+8551762	39.582	-75.589	Delaware City
+8551851	39.57	-75.59	Delaware City Branch Channel bridge
+8551910	39.558	-75.572	REEDY POINT
+8551973	39.555	-75.648	St. Georges, Delaware
+8552125	39.533	-75.733	Summit Bridge, Delaware
+8553069	39.405	-75.598	Taylors Bridge, Blackbird Creek, Del.
+8553501	39.333	-75.467	Woodland Beach, Del.
+8554038	39.245	-75.518	Leipsic, Leipsic River
+8554399	39.185	-75.4	Mahon River entrance
+8555388	39.058	-75.397	Murderkill River entrance
+8555889	38.987	-75.113	Brandywine Shoal Light
+8556198	38.945	-75.313	Mispillion River entrance
+8557380	38.783	-75.119	LEWES (BREAKWATER HARBOR)
+8557863	38.72	-75.083	Rehoboth Beach
+8558690	38.61	-75.07	Indian River Inlet (Coast Guard Station)
+8558814	38.591	-75.212	Rosedale Beach, Indian River
+8559957	38.455	-75.058	Little Assawoman Bay
+8570255	38.342	-75.085	Keydash, Isle of Wight Bay
+8570280	38.327	-75.083	OCEAN CITY (FISHING PIER)
+8570282	38.332	-75.09	Ocean City (Isle of Wight Bay)
+8570283	38.328	-75.092	Ocean City Inlet
+8570536	38.215	-75.192	South Point, Sinepuxent Neck
+8570649	38.148	-75.285	Public Landing
+8570691	38.139	-75.184	Buntings Bridge
+8571072	37.962	-75.822	Ape Hole Creek, Pocomoke Sound
+8571091	37.977	-75.863	Crisfield, Little Annemessex River
+8571097	37.98	-75.638	Shelltown
+8571117	37.995	-76.032	Ewell, Smith Island
+8571181	38.048	-75.803	Colburn Creek, Big Annemessex River
+8571201	38.057	-75.803	Long Point, Big Annemessex River
+8571214	38.068	-76.097	Holland Island Bar Light
+8571269	38.108	-75.838	Teague Creek, Manokin River
+8571351	38.172	-75.945	Chance
+8571359	38.178	-75.397	Snowhill, city park
+8571396	38.202	-75.987	Sharkfin Shoal Light
+8571402	38.227	-76.077	Hooper Strait Light
+8571416	38.217	-75.883	Great Shoals Light, Monie Bay
+8571421	38.22	-76.038	Bishops Head, Hooper Strait
+8571476	38.262	-75.92	Roaring Point
+8571485	38.268	-75.788	Whitehaven
+8571519	38.297	-76.205	Middle Hooper Island
+8571559	38.3	-76.005	McCready's Creek, Fishing Bay
+8571579	38.342	-76.265	Barren Island
+8571616	38.365	-75.607	Salisbury, Wicomico River
+8571702	38.428	-76.237	Smithville Road Bridge, Beaverdam Creek
+8571752	38.467	-76.295	Taylors Island, Slaughter Creek
+8571773	38.483	-75.818	Vienna
+8571807	38.507	-76.173	Woolford, Church Creek
+8571858	38.545	-75.723	Sharptown
+8571881	38.562	-76.208	Cherry Island, Beckwiths Creek
+8571892	38.572	-76.062	Cambridge
+8571901	38.71	-76.335	Avalon, Dogwood Harbor
+8571944	38.757	-75.998	Dover Bridge
+8571979	38.765	-76.328	Tilghman Island, Ferry Cove, Eastern Bay
+8572108	38.693	-76.173	Oxford
+8572204	38.732	-76.235	Deep Neck Point, Broad Creek
+8572271	38.758	-76.375	Poplar Island
+8572296	38.768	-76.095	Easton Point
+8572313	38.775	-76.233	St. Michaels, San Domingo Creek
+8572342	38.787	-76.222	St. Michaels, Miles River
+8572467	38.837	-76.373	Kent Point Marina
+8572468	38.837	-76.28	Claiborne, Eastern Bay
+8572669	38.917	-75.945	Hillsboro, Tuckahoe Creek
+8572770	38.957	-76.355	Matapeake, Kent Island
+8572792	38.967	-76.243	Kent Island Narrows
+8572867	38.997	-76.158	Queenstown
+8572955	39.032	-76.302	Love Point
+8573006	39.053	-76.075	Centreville Landing, Corsica River
+8573125	39.107	-76.142	Cliffs Point
+8573137	39.11	-76.138	Cliffs Wharf
+8573211	39.145	-76.26	Deep Landing, Swan Creek
+8573343	39.207	-76.063	Chestertown
+8573349	39.245	-75.925	Crumpton
+8573364	39.213	-76.245	Tolchester Beach
+8573442	39.297	-76.172	Worton Creek entrance
+8573704	39.372	-76.063	Sassafras River, Betterton
+8573777	37.922	-75.728	Saxis, Starling Creek, Pocomoke Sound
+8573903	39.503	-75.917	Town Point Wharf
+8573927	39.527	-75.81	Chesapeake City, Maryland
+8573968	39.573	-75.97	Charlestown, Northeast River
+8573969	39.575	-75.843	Old Frenchtown Wharf
+8574008	39.603	-76.113	Port Deposit
+8574070	39.537	-76.09	Havre de Grace
+8574459	39.388	-76.255	Pond Point, Bush River
+8574680	39.267	-76.578	Baltimore, Fort McHenry
+8574683	39.262	-76.585	Fort McHenry Marsh
+8574821	39.208	-76.533	Hawkins Point
+8574857	39.197	-76.445	North Point
+8574931	39.163	-76.527	Stony Creek
+8575109	39.1	-76.445	Cornfield Creek, Magothy River
+8575229	39.062	-76.433	Mountain Point, Magothy River
+8575331	39.027	-76.533	Brewer Point
+8575512	38.984	-76.48	Annapolis (US Naval Academy)
+8575550	38.958	-76.555	Gingerville Creek, South River
+8575579	38.95	-76.55	Edgewater, South River
+8575737	38.9	-76.433	Thomas Point Shoal Light
+8575787	38.887	-76.54	Rhode River (County Wharf)
+8575923	38.842	-76.54	Galesville, West River
+8576256	38.725	-76.542	Rose Haven
+8576363	38.7	-76.533	Chesapeake Beach
+8577004	38.465	-76.473	Long Beach
+8577123	38.415	-76.545	Broomes Island
+8577188	38.392	-76.398	Cove Point
+8577330	38.317	-76.452	Solomons Island
+8577940	38.06	-76.362	Cornfield Harbor, Md.
+8578002	38.04	-76.323	Point Lookout
+8578240	38.133	-76.533	Piney Point, Md.
+8578465	38.223	-76.748	Colton Point, Md.
+8578551	38.327	-76.833	Mills Point (south of), Wicomico Riv., Md.
+8578693	38.342	-76.977	Lower Cedar Point, Md.
+8578769	38.453	-77.053	Goose Creek, Port Tobacco River, Md.
+8578853	38.387	-77.145	Riverside, Md.
+8578931	38.413	-77.267	Clifton Beach, Smith Point, Md.
+8578984	38.46	-77.27	Liverpool Point, Md.
+8579135	38.513	-76.67	Benedict
+8579381	38.602	-77.185	Indian Head, Md.
+8579542	38.655	-76.683	Lower Marlboro
+8579629	38.687	-77.102	Marshall Hall, Md.
+8579997	38.933	-76.938	Bladensburg, Md.
+8590111	38.827	-77.027	Bellevue, D.C.
+8593005	38.872	-76.995	Washington Naval Yard
+8593545	38.895	-76.968	Kingman Lake
+8593909	38.91	-76.955	Kenilworth Aquatic Garden
+8594900	38.873	-77.022	WASHINGTON, Washington Channel, D.C.
+8630055	38.007	-75.382	Franklin City
+8630111	37.982	-75.302	Jesters Island
+8630194	37.952	-75.355	Chincoteague Island, Blake Cove
+8630225	37.942	-75.347	Chincoteague Island, Oyster Bay
+8630229	37.938	-75.373	Chincoteague Island, Lewis Creek
+8630249	37.932	-75.383	Chincoteague Island, USCG Station
+8630308	37.907	-75.405	Chincoteague Channel (south end)
+8630315	37.902	-75.408	Southern Chincoteague Island
+8630371	37.882	-75.492	Wishart Point, Bogues Bay
+8630413	37.865	-75.368	Assateague Beach, Toms Cove
+8630440	37.842	-75.478	Wallops Island
+8630637	37.777	-75.562	Gargathy Neck
+8630839	37.697	-75.635	Folly Creek, Metompkin Inlet
+8630901	37.672	-75.595	Metompkin Inlet
+8631044	37.608	-75.686	Wachapreague, Wachapreague Channel
+8631234	37.497	-75.683	Revel Creek, Revel Island
+8631287	37.467	-75.8	Upshur Neck, south end
+8631411	37.393	-75.713	Great Machipongo Inlet (inside)
+8631542	37.302	-75.778	Sand Shoal Inlet (Coast Guard Station)
+8631591	37.288	-75.925	Oyster Harbor
+8631874	37.123	-75.912	Smith Island (Coast Guard Station)
+8632085	37.097	-75.983	Fishermans Island
+8632200	37.165	-75.988	Kiptopeke Beach
+8632314	37.233	-76.05	Old Plantation Light
+8632366	37.263	-76.02	Cape Charles Harbor
+8632837	37.538	-76.015	Rappahannock Light
+8632869	37.557	-75.917	Gaskins Point, Occohannock Creek
+8633091	37.667	-75.833	Harborton, Pungoteague Creek
+8633214	37.712	-75.757	Onancock, Onancock Creek
+8633362	37.763	-75.773	Chesconessex Creek, Schooner Bay
+8633451	37.798	-75.897	Watts Island
+8633532	37.828	-75.993	Tangier Island
+8633596	37.85	-75.7	Guard Shore
+8633604	37.855	-75.675	Muddy Creek Entrance
+8633777	37.922	-75.728	Saxis, Starling Creek
+8634214	38.805	-77.038	Alexandria, Va.
+8634689	38.52	-77.287	Quantico, Va.
+8634858	38.418	-77.353	Aquia Creek, Va.
+8634892	38.398	-77.053	Mathias Point, Va.
+8635027	38.32	-77.037	Dahlgren, Upper Machodoc Creek, Va.
+8635150	38.252	-76.96	Colonial Beach, Va.
+8635154	38.255	-77.41	Massaponax
+8635171	38.243	-77.227	Hopyard Landing
+8635257	38.213	-77.243	Park Turn
+8635299	38.173	-77.19	Port Royal
+8635409	38.098	-76.735	Mount Holly, Nomini Creek, Va.
+8635485	38.142	-76.613	Ragged Point, Coles Neck, Va.
+8635554	38.09	-77.033	Saunders Wharf
+8635671	38.032	-76.577	Kinsale, Yeocomico River, Va.
+8635750	37.996	-76.464	Lewisetta, Va.
+8635762	37.997	-76.467	Travis Point, Coan River, Va.
+8635881	37.93	-76.857	Tappahannock
+8635959	37.887	-76.267	Sunnybank, Little Wicomico River
+8635985	37.873	-76.783	Wares Wharf
+8636046	37.847	-76.368	Glebe Point, Great Wicomico River
+8636128	37.813	-76.275	Fleeton Point
+8636142	37.805	-76.268	Great Wicomico River Light
+8636261	37.755	-76.673	Bayport
+8636458	37.668	-76.487	Millenbeck, Corrotoman River
+8636499	37.65	-76.9	Wakema (Fraziers Ferry), Mattaponi River
+8636522	37.65	-76.575	Urbanna
+8636558	37.625	-77.122	Northbury
+8636580	37.615	-76.29	Windmill Point
+8636623	37.597	-76.237	Windmill Point Light
+8636653	37.583	-76.99	Lester Manor
+8636654	37.583	-76.418	Mill Creek (Grey Point)
+8636735	37.548	-76.332	Jackson Creek, Deltaville
+8636769	37.535	-76.793	West Point
+8636831	37.507	-76.417	Dixie
+8636941	37.46	-77.421	Richmond Deepwater Terminal, James River
+8636969	37.447	-76.708	Roane Point
+8637072	37.412	-76.438	Belleville
+8637144	37.39	-76.19	Wolf Trap Light
+8637199	37.373	-76.347	Mobjack, East River
+8637444	37.3	-76.4	Browns Bay
+8637472	37.292	-76.587	Cheatham Annex
+8637624	37.247	-76.5	Gloucester Point
+8637663	37.235	-76.385	Tue Marshes Light
+8637686	37.23	-76.437	Yorktown, Goodwin Neck
+8637689	37.227	-76.479	Yorktown, USCG Training Center
+8637712	37.22	-76.791	Jamestown
+8638017	37.138	-76.623	Fort Eustis (MARAD)
+8638051	37.108	-76.318	Messick Point, Back River
+8638288	37.003	-76.315	Old Point Comfort
+8638339	36.823	-76.399	Western Branch
+8638379	36.973	-76.433	Newport News
+8638401	37.013	-76.458	Huntington Park
+8638406	36.883	-76.508	Town Point
+8638407	37.082	-76.525	Menchville
+8638409	36.838	-76.55	Hollidays Point (Kings Highway bridge)
+8638418	36.983	-76.63	Smithfield, Pagan River
+8638421	37.057	-76.668	Burwell Bay
+8638424	37.22	-76.663	Kingsmill
+8638433	37.185	-76.783	Scotland
+8638441	37.345	-76.875	Wright Island Landing
+8638442	37.263	-76.877	Ferry Point (bridge)
+8638445	37.403	-76.912	Lanexa, Chicahomny River
+8638449	37.232	-76.948	Claremont
+8638450	37.24	-76.943	Tettington, James River
+8638455	37.307	-77.007	Sturgeon Point
+8638464	37.315	-77.098	Willcox Wharf, Charles City
+8638476	37.313	-77.223	Jordan Point
+8638478	37.373	-77.243	Haxall
+8638481	37.313	-77.27	City Point, Hopewell
+8638486	37.378	-77.323	Meadowville
+8638489	37.267	-77.372	Puddledock, Appomattox River
+8638491	37.383	-77.378	Chester
+8638495	37.525	-77.42	Richmond (river locks)
+8638514	36.917	-76.435	Pig Point
+8638596	36.892	-76.338	Craney Island Light
+8638610	36.943	-76.329	HAMPTON ROADS (Sewells Point)
+8638654	36.852	-76.298	Norfolk
+8638660	36.822	-76.293	Portsmouth, Naval Shipyard
+8638671	36.884	-76.276	Lafayette River
+8638776	36.912	-76.175	Little Creek, NAB
+8638854	36.862	-76.115	Buchanan Creek entrance
+8638863	36.967	-76.113	CHESAPEAKE BAY BRIDGE TUNNEL
+8638867	36.893	-76.105	Bayville
+8638888	36.907	-76.09	Lynnhaven Inlet, Virginia Pilots Dock
+8638901	37.033	-76.083	CBBT, CHESAPEAKE CHANNEL
+8638916	36.903	-76.07	Long Creek
+8638922	36.875	-76.062	Brown Cove
+8638923	36.902	-76.062	Broad Bay Canal
+8638999	36.93	-76.007	Cape Henry
+8639168	36.843	-75.972	Virginia Beach
+8639207	36.832	-75.973	Rudee Inlet, interior channel
+8639208	36.832	-75.968	Rudee Inlet entrance
+8639214	36.825	-75.975	Rudee Heights, Lake Wesley
+8639219	36.825	-75.982	Lake Rudee, south end
+8639348	36.778	-76.302	Money Point
+8639414	36.755	-76.293	Deep Creek Entrance
+8639428	36.692	-75.92	Sandbridge
+8651370	36.183	-75.747	DUCK PIER
+8651605	36.102	-75.71	Kitty Hawk (ocean)
+8652226	35.91	-75.592	Jennettes Pier, Nags Head (ocean)
+8652247	35.903	-75.77	Manns Harbor, Croatan Sound
+8652437	35.845	-75.655	Oyster Creek, Croatan Sound
+8652547	35.812	-75.7	Roanoke Marshes Light, Croatan Sound
+8652587	35.796	-75.548	OREGON INLET MARINA
+8652591	35.798	-75.583	Roanoke Sound Channel
+8652648	35.777	-75.585	Old House Channel
+8652657	35.773	-75.558	Oregon Inlet Channel
+8652659	35.773	-75.538	Oregon Inlet Bridge
+8652678	35.768	-75.527	Oregon Inlet (USCG Station)
+8652737	35.748	-75.553	Davis Slough
+8653215	35.595	-75.472	Rodanthe, Pamlico Sound
+8653244	35.585	-76.486	Pungo River, Route 45, NC
+8653471	35.509	-75.989	Engelhard
+8653951	35.35	-75.512	Peter's Ditch
+8654400	35.223	-75.635	CAPE HATTERAS FISHING PIER
+8654467	35.209	-75.704	Hatteras (ocean)
+8654769	35.116	-75.987	Ocracoke, Pamlico Sound
+8655133	35.025	-76.692	Oriental, Neuse River
+8655151	35.019	-76.314	Cedar Island
+8655875	34.875	-76.343	Sea Level
+8656084	34.825	-76.69	Core Creek Bridge
+8656201	34.797	-76.455	Davis, Core Sound
+8656225	34.792	-76.608	North River Bridge
+8656306	34.768	-76.672	Newport River (Yacht Club)
+8656451	34.728	-76.668	Gallant Channel
+8656467	34.725	-76.803	SpoonersCreek
+8656483	34.717	-76.671	Beaufort, Duke Marine Lab
+8656496	34.718	-76.695	Morehead City
+8656499	34.718	-76.737	Atlantic Beach Bridge
+8656502	34.72	-76.711	Morehead City Harbor
+8656503	34.715	-76.578	Harkers Island Bridge
+8656518	34.712	-76.645	Beaufort, Taylor Creek
+8656539	34.708	-76.62	Lenoxville Point
+8656554	34.703	-76.62	Channel Marker Lt. 59
+8656566	34.7	-76.768	Coral Bay, Atlantic Beach
+8656569	34.698	-76.665	Beaufort Inlet Channel Range
+8656571	34.698	-76.682	Fort Macon, USCG Station
+8656590	34.693	-76.712	Atlantic Beach
+8656613	34.687	-77.118	Swansboro, East Corbett Ave. Bridge
+8656841	34.613	-76.538	Cape Lookout Bight
+8656937	34.608	-76.528	Cape Lookout (ocean)
+8657002	34.576	-77.395	Sneads Ferry, New River
+8657167	34.533	-77.342	New River Inlet
+8657419	34.452	-77.495	Ocean City Beach (fishing pier)
+8657813	34.339	-77.706	Hampstead
+8658120	34.227	-77.953	Wilmington
+8658145	34.218	-77.812	Shinn Point, ICWW
+8658163	34.213	-77.787	Wrightsville Beach
+8658501	34.057	-77.94	Orton Point
+8658559	34.032	-77.893	Wilmington Beach
+8658579	34.023	-77.947	Sunny Point Army Base, Wharf no.3
+8658622	34.003	-77.955	Reaves Point
+8658654	33.99	-77.957	Sunny Point Army Base, Wharf no.1
+8658715	33.962	-77.94	Federal Point
+8658741	33.95	-77.952	Zekes Island
+8658901	33.88	-78.002	Bald Head
+8659084	33.915	-78.018	Southport
+8659086	33.897	-78.017	Fort Caswell
+8659182	33.902	-78.082	Oak Island, Yaupon Beach
+8659414	33.933	-78.219	Varnamtown, Lockwoods Folly River
+8659665	33.915	-78.373	Bowen Point, Shallotte Inlet
+8659897	33.865	-78.507	Sunset Beach Pier
+8659899	33.882	-78.51	Sunset Beach Bridge
+8660098	33.87	-78.573	Little River Neck, north end
+8660121	33.87	-78.608	Little River (town)
+8660147	33.86	-78.58	Dunn Sound, north end
+8660148	33.858	-78.57	Dunn Sound, Little River Inlet
+8660166	33.855	-78.648	Nixon Crossroads
+8660195	33.852	-78.588	Dunn Sound, west end
+8660265	33.835	-78.633	Cherry Grove (inside)
+8660266	33.837	-78.607	Hog Inlet Pier
+8660275	33.835	-79.042	Conway, RR. bridge
+8660315	33.83	-78.953	Grahamville
+8660401	33.82	-78.718	Myrtle Beach Airport
+8660475	33.8	-79.055	Pitch Landing
+8660642	33.767	-78.815	North Myrtle Beach, ICWW
+8660754	33.735	-78.883	Carolina Forest, ICWW
+8660831	33.745	-79.065	Keysfield
+8660854	33.713	-78.922	Myrtle Beach, Combination Bridge
+8660983	33.687	-79.005	Socastee Bridge
+8661067	33.667	-79.063	Enterprise Landing
+8661070	33.655	-78.918	Springmaid Pier, Myrtle beach
+8661093	33.66	-79.155	Yauhannah Bridge
+8661119	33.602	-79.118	Little Bull Creek entrance, Bull Creek
+8661139	33.647	-79.095	Bucksport
+8661299	33.608	-79.152	Lower Topsaw Landing
+8661347	33.597	-79.098	Bull Creek entrance
+8661367	33.603	-79.427	Rhems, Black Mingo Creek, Black River
+8661419	33.578	-79.003	Garden City Bridge, Main Creek
+8661437	33.575	-78.997	Garden City Pier (ocean)
+8661493	33.56	-79.085	Wachesaw Landing, Waccamaw River
+8661529	33.552	-79.037	Captain Alex's Marina, Parsonage Creek
+8661558	33.552	-79.177	Holly Grove Plantation
+8661559	33.545	-79.045	Smith's Dock
+8661582	33.542	-79.028	Divine's Dock
+8661593	33.535	-79.388	Winea Plantation, Black River
+8661608	33.532	-79.053	Allston Creek
+8661609	33.53	-79.043	Oaks Creek, 0.5 mi. above entrance
+8661684	33.512	-79.068	Oaks Creek, upper end
+8661686	33.512	-79.342	Black River (south of Dunbar)
+8661703	33.507	-79.145	Thoroughfare Creek entrance
+8661734	33.495	-79.462	Mt. Pleasant Plantation, Black River
+8661741	33.483	-79.178	Arundel Plantation
+8661866	33.468	-79.188	South of Sam Worth Game Management Area
+8661867	33.472	-79.102	Litchfield Beach bridge
+8661873	33.465	-79.187	Carr Creek, 1 mile above entrance
+8661913	33.455	-79.205	Weymouth Plantation
+8661947	33.448	-79.112	Midway Inlet North, Pawleys Island
+8661989	33.435	-79.127	Bennet's Dock, Pawleys Island Creek
+8661991	33.435	-79.182	Hagley Landing
+8662006	33.432	-79.117	Pawleys Island Pier (ocean)
+8662071	33.412	-79.135	Ward's Dock, Pawleys Inlet
+8662216	33.37	-79.433	Cumberland
+8662237	33.363	-79.355	Jacobs Wharf
+8662245	33.352	-79.187	Oyster Landing (N. Inlet Estuary)
+8662299	33.333	-79.193	Clambank Creek, Goat Island, North Inlet
+8662405	33.305	-79.678	Jamestown Bridge, Santee River
+8662549	33.252	-79.268	South Island Ferry, Intracoastal Waterway
+8662670	33.245	-79.522	Pleasant Hill Landing, Santee River
+8662746	33.235	-79.203	South Island Plantation (C.G. Station)
+8662747	33.223	-79.185	Georgetown Lighthouse
+8662793	33.21	-79.385	North Santee Bridge
+8662796	33.195	-79.275	Minim Creek ent., ICWW, North Santee Bay
+8662799	33.185	-79.407	U.S. Highway 17 bridge, South Santee River
+8662926	33.362	-79.28	Georgetown, Sampit River Ent.
+8662931	33.367	-79.255	Waccamaw River Entrance
+8662953	33.415	-79.25	Windsor Plantation, Black River
+8663101	33.025	-79.348	Cape Romain
+8663219	33.154	-79.354	South Santee River, ICWW, 4 Mi Canal Creek
+8663261	33.14	-79.245	Cedar Island, North Santee Bay
+8663381	33.12	-79.27	Cedar Island Point, South Santee River
+8663461	33.108	-79.393	Casino Creek, ICWW
+8663535	33.095	-79.808	Quinby Creek bridge, East Branch
+8663539	33.095	-79.953	Pimlico, West Branch
+8663618	33.078	-79.46	McClellanville, Jeremy Creek
+8663631	33.078	-79.925	Old Rice Mill, West Branch
+8663665	33.077	-79.855	Richmond Plantation, East Branch
+8663731	33.072	-79.883	Bonneau Ferry, East Branch
+8663757	33.058	-79.937	Dupont, Dean Hall
+8663781	33.055	-79.88	Blessing Plantation, East Branch
+8663858	33.04	-79.56	Buck Hall, Awendaw Creek
+8663899	33.033	-79.535	Harbor River entrance
+8664022	33.008	-79.923	General Dynamics Pier
+8664099	33	-79.497	Five Fathom Creek entrance
+8664131	32.995	-79.937	Back River Reservoir, West Branch
+8664442	32.937	-79.655	Moores Landing, ICWW, Sewee Bay
+8664515	32.948	-79.932	Snow Point, 0.4 mi. North of
+8664531	32.958	-80.203	Bacon Bridge
+8664532	32.932	-80.157	Greggs Landing, Mateeba Gardens
+8664541	32.925	-79.987	Yeamans Hall, Goose Creek
+8664545	32.927	-79.83	Cainhoy
+8664582	32.92	-79.733	Woodville
+8664589	32.918	-80.012	Hanahan, Turkey Creek, Goose Creek
+8664611	32.915	-79.747	Big Paradise Island
+8664621	32.913	-79.617	Wharf Creek entrance
+8664662	32.91	-79.952	Goose Creek entrance
+8664688	32.907	-79.935	Clouter Creek, north entrance
+8664699	32.9	-80.118	North Charleston, Ashley river
+8664701	32.9	-79.9	Nowell Creek
+8664782	32.885	-79.845	Parker Island, Horlbeck Creek
+8664801	32.882	-79.658	Price Creek, North Capers Island
+8664841	32.877	-80.083	Magnolia Gardens
+8664878	32.87	-79.687	Old Capers Landing, Santee Pass, Capers Island
+8664941	32.857	-79.707	Capers Creek, South Capers Island
+8664945	32.86	-79.938	Clouter Creek, south entrance
+8664992	32.85	-79.703	North Dewees Island, Capers Inlet
+8665002	32.848	-80.052	Drayton, Bee's Ferry
+8665099	32.837	-80.022	I-526 bridge
+8665101	32.835	-79.987	Cosgrove Bridge
+8665111	32.833	-79.727	South Dewees Island, Dewees Inlet
+8665145	32.83	-79.967	Duck Island
+8665167	32.827	-79.787	Hamlin Sound
+8665192	32.822	-79.9	Hobcaw Point
+8665257	32.813	-80.407	Canaday Landing, south of, Edisto River
+8665387	32.787	-79.792	Hamlin Creek, Isle of Palms
+8665424	32.675	-79.952	Folly Creek, Hwy. 171 bridge
+8665426	32.793	-79.882	Shem Creek
+8665475	32.787	-80.105	Limehouse Bridge
+8665494	32.783	-79.785	Isle of Palms Pier
+8665495	32.783	-79.957	South Ashley Bridge
+8665530	32.781	-79.924	CHARLESTON (Customhouse Wharf)
+8665552	32.777	-79.812	Breach Inlet, Isle of Palms
+8665567	32.773	-79.842	Ben Sawyer Bridge, ICWW
+8665589	32.77	-80.063	Sandblasters, Pennys Creek
+8665599	32.768	-80.07	Pennys Creek, west entrance
+8665613	32.767	-79.973	Wappoo Creek, highway bridge
+8665637	32.763	-79.857	The Cove, Fort Moultrie
+8665641	32.763	-80.002	Elliott Cut entrance
+8665726	32.752	-79.898	Fort Johnson
+8665728	32.753	-79.877	Fort Sumter
+8665737	32.753	-80.45	Jacksonboro Camp
+8665763	32.747	-80.165	Hollywood, Wadmalaw River
+8665775	32.745	-79.948	James Island Creek, 1 mi. above ent.
+8665814	32.743	-80.557	Ashepoo
+8666017	32.715	-80.437	Penny Creek, south of, Edisto River
+8666029	32.715	-80.092	Church Creek bridge
+8666101	32.707	-80.157	Johns Island, Church Creek
+8666131	32.703	-80.278	Lower Toogoodoo Creek, 2 mi. above entrance
+8666166	32.713	-80.695	Cuckolds Creek
+8666167	32.7	-80.427	Hope Creek, Edisto River
+8666217	32.695	-80.223	Yonges Island
+8666282	32.683	-80.097	Oak Branch, Bohicket Creek
+8666283	32.677	-80.007	Abbapoola Creek entrance
+8666359	32.683	-80.738	Bluff Plantation
+8666367	32.682	-80.417	Willtown Bluff, Edisto River
+8666433	32.668	-80.293	Toogoodoo Creek, 2 mi. above entrance
+8666467	32.67	-79.917	Folly River, north, Folly Island
+8666552	32.665	-80.317	Park Island, Tom Point Creek
+8666616	32.657	-80.392	Dawho River
+8666652	32.662	-79.945	Folly River Bridge, Folly Island
+8666659	32.652	-80.683	U.S. 17 Bridge
+8666699	32.647	-80.257	Bluff Point
+8666749	32.632	-80.472	Airy Hall Plantation
+8666767	32.64	-80.015	Snake Island
+8666775	32.637	-80.202	Leadenwah Creek, 3 mi. above entrance
+8666799	32.637	-80.342	Dawho Bridge, Dawho River
+8666918	32.625	-80.167	Ho-Non-Wah Boy Scout Camp, Bohicket Creek
+8667017	32.613	-80.482	Brickyard Ferry, swing bridge
+8667062	32.603	-80.132	Kiawah River Bridge
+8667067	32.603	-80.388	Pine Landing
+8667074	32.602	-80.542	Wiggins, Chehaw River
+8667075	32.603	-80.287	Steamboat Landing, Steamboat Creek
+8667076	32.602	-80.903	Tulifiny River, I-95 bridge
+8667089	32.598	-80.195	Rockville, Bohicket Creek
+8667101	32.598	-80.345	Windsor Plantation, Russel Creek
+8667146	32.562	-80.91	North Dawson Landing, Coosawhatchie River
+8667172	32.583	-80.783	Sheldon, Huspa Creek, Whale Branch
+8667178	32.585	-80.228	Point of Pines
+8667199	32.578	-80.67	Briars Creek ent., Wimbee Creek, Bull River
+8667201	32.578	-80.493	Bluff Islands
+8667209	32.578	-80.448	Musselboro Island, Mosquito Creek
+8667259	32.568	-80.553	Fields Point
+8667272	32.565	-80.517	Bowles Island, New Chehaw River
+8667281	32.562	-80.238	Ocella Creek, 2 mi. above entrance
+8667295	32.559	-80.454	White House Woods, Mosquito Creek
+8667309	32.56	-80.418	Fenwick Island
+8667351	32.552	-80.482	Hutchinson Island
+8667411	32.573	-80.745	Lobeco, Whale Branch
+8667425	32.54	-80.34	Peters Point, St. Pierre Creek
+8667482	32.525	-80.452	Ashepoo-Coosaw Cutoff, ICWW
+8667491	32.525	-80.675	Whale Branch entrance
+8667493	32.527	-80.573	Summerhouse Point, Bull River
+8667508	32.522	-80.838	RR. Bridge, Hall Island
+8667524	32.523	-80.407	Seabrook
+8667591	32.505	-80.863	Pilot Island, West Branch Boyds Creek
+8667612	32.502	-80.685	Air Station Beaufort, McCalleys creek
+8667624	32.493	-80.685	Brickyard Point, Brickyard Creek
+8667630	32.502	-80.297	Edisto Beach, Edisto Island
+8667633	32.502	-80.784	Corning Landing, Whale Branch
+8667676	32.493	-80.34	Edisto Marina, Big Bay Creek entrance
+8667679	32.493	-80.327	Carters Dock, Big Bay Creek
+8667733	32.483	-80.6	Sams Point, Lucy Point Creek
+8667783	32.477	-80.42	Otter Island
+8667864	32.465	-80.692	Marine Corps Air Station, Brickyard Creek
+8667901	32.452	-80.61	Lucy Point Creek entrance
+8667909	32.45	-80.732	Albergottie Creek, Rt. 21 bridge
+8667927	32.445	-80.503	Village Creek Entrance
+8667972	32.447	-80.533	Edding Point, Edding Creek
+8667982	32.44	-80.553	Jenkins Creek, 1 mi. above entrance
+8667999	32.43	-80.675	Beaufort
+8668077	32.417	-80.52	Village Creek Cemetery
+8668091	32.42	-80.577	Jenkins Creek, Polawana Island
+8668092	32.413	-80.7	Battery Creek, 4 mi. above entrance
+8668109	32.41	-80.885	Broughton Point, Hazzard Creek
+8668146	32.403	-80.453	Harbor River Bridge
+8668155	32.402	-80.653	Distant Island Creek, upper end, Cowen Creek
+8668173	32.398	-80.617	Cowen Creek, Rt. 21 bridge
+8668223	32.387	-80.777	Hwy. 170 bridge
+8668227	32.392	-80.438	Johnson Creek Bridge, Hunting Island
+8668255	32.372	-80.605	Capers Creek, Cowen Creek, St. Helena Island
+8668282	32.378	-80.633	Distant Island, Cowen Creek
+8668301	32.373	-80.837	Chechessee Bluff, Chechessee River
+8668445	32.35	-80.668	Parris Island, Marine Corps Recruit Depot
+8668482	32.347	-80.89	Baileys Landing, Okatee River, Colleton River
+8668498	32.34	-80.465	Fripps Inlet, Hunting Island Bridge
+8668511	32.342	-80.857	Callawassie Island Bridge, Colleton River
+8668529	32.335	-80.542	Club Bridge Creek ent., Trenchards Inlet
+8668601	32.325	-80.602	Station Creek, County Landing
+8668619	32.322	-80.792	Colleton River Entrance
+8668636	32.317	-80.842	Callawassie Creek, Colleton River
+8668655	32.313	-80.86	Callawassie Island, south, Colleton River
+8668686	32.307	-80.645	Fort Fremont
+8668701	32.303	-81.122	Purrysburg Landing, S.C.
+8668836	32.28	-80.638	Station Creek, west end
+8668837	32.273	-80.585	Capers Island, Trenchards Inlet
+8668918	32.267	-80.737	Skull Creek, north entrance, Hilton Head Island
+8668944	32.26	-80.767	Pinckney Island, Mackay Creek, Chechessee River
+8669072	32.237	-81.012	Rt. 170 bridge
+8669103	32.23	-80.862	Bluffton
+8669133	32.223	-80.772	Skull Creek, south entrance, Hilton Head Island
+8669167	32.22	-80.668	Port Royal Plantation, Hilton Head Island
+8669246	32.214	-80.846	Brighton Beach. May River
+8669262	32.2	-80.815	Bull Island North
+8669277	32.195	-81	Cook Landing Cemetery
+8669323	32.185	-80.86	Savage I., Savage Creek, Bull Creek
+8669338	32.185	-80.753	Broad Creek, Hilton Head Island
+8669346	32.177	-80.967	Good Hope Landing, south of
+8669369	32.175	-80.892	Moreland Cemetery
+8669414	32.165	-80.857	Bull Creek, Bull Island South, Cooper River
+8669415	32.165	-81.13	Little Back River, Hwy. 17, Back River, S.C.
+8669464	32.153	-80.795	Calibogue Cay, Broad Creek, Hilton Head Island
+8669493	32.147	-80.837	Haig Point, Daufuskie Island, Cooper River
+8669531	32.138	-80.932	Doughboy Island
+8669575	32.128	-81.012	Turnbridge Landing, Salt Water Creek
+8669601	32.122	-80.898	Pine Island, Ramshorn Creek, Cooper River
+8669625	32.113	-80.83	Braddock Point, Hilton Head Island
+8669691	32.103	-80.895	Daufuskie Landing, Daufuskie Island
+8669722	32.098	-80.898	Hargray Pier, Daufuskie Island
+8669801	32.082	-80.878	Bloody Point, Daufuskie Island
+8669815	32.087	-80.933	Fields Cut, Wright River
+8670073	32.232	-81.145	S.C.L. RR. bridge
+8670424	32.143	-81.142	Port Wentworth
+8670678	32.082	-81.037	Fort Jackson
+8670681	32.082	-81.092	SAVANNAH
+8670870	32.035	-80.903	Fort Pulaski, Savannah River Entrance
+8670892	32.028	-80.855	Tybee Light
+8671086	31.99	-81.023	Skidaway Institute, Skidaway River
+8671314	31.963	-80.943	Halfmoon Reef, Halfmoon River
+8671315	31.963	-81.012	Priest Landing, Wilmington River
+8671489	31.943	-81.29	Richmond Hill, Ogeechee River
+8671642	31.927	-81.098	Vernon View, Burnside River
+8671946	31.89	-81.062	Little Wassaw Island, Green Island Sound
+8672219	31.853	-81.147	Florida Passage, Ogeechee River
+8672455	31.822	-81.05	Bradley Point, Bradley River
+8672462	31.822	-81.298	Belfast, Belfast River
+8672667	31.793	-81.182	Bear River, (Range 'A' Light)
+8672696	31.788	-81.203	Kilkenny Club, Kilkenny Creek
+8672875	31.767	-81.278	Sunbury, Medway River
+8673171	31.723	-81.142	Bear River Entrance
+8673381	31.695	-81.272	Halfmoon, Timmons River
+8673437	31.69	-81.155	Walburg Creek entrance
+8673499	31.682	-81.192	North Newport River (Daymark 119)
+8673812	31.643	-81.257	Thomas Landing, S. Newport River
+8673875	31.65	-81.305	Eagle Neck, South Newport River
+8673962	31.623	-81.263	Harris Neck, Barbour Island River
+8674251	31.578	-81.24	Barbour Island, Barbour Island River
+8674301	31.575	-81.19	South Newport River (Daymark 135)
+8674512	31.548	-81.372	Pine Harbor, Sapelo River
+8674623	31.532	-81.27	Dog Hammock, Sapelo River
+8674638	31.532	-81.36	Bellville Point, Sapelo River
+8674801	31.51	-81.278	Eagle Creek, Mud River
+8674875	31.498	-81.325	Creighton Narrows Entrance, Crescent River
+8674962	31.488	-81.21	Blackbeard Creek, Blackbeard Island
+8674975	31.487	-81.32	Daymark #156, Head of Mud River
+8675245	31.447	-81.343	Hudson Creek entrance
+8675365	31.432	-81.307	Old Tea Kettle Creek (Daymark 173)
+8675622	31.39	-81.288	Old Tower, Sapelo Island
+8675761	31.374	-81.334	Rockdedundy River (Daymark 185)
+8675779	31.368	-81.435	Darien, Darien River
+8675843	31.357	-81.377	Threemile Cut entrance, Darien River
+8676012	31.332	-81.46	Champney Island, South Altamaha River
+8676329	31.285	-81.385	Mackay River (ICWW), Buttermilk Sound
+8676722	31.225	-81.572	Dillard Creek
+8676743	31.222	-81.393	Frederica River
+8676766	31.21	-81.425	Mackay River (Daymark 239)
+8676787	31.215	-81.583	Buffalo River entrance
+8676808	31.213	-81.55	Crispen Island
+8677045	31.168	-81.413	Frederica River Bridge
+8677344	31.132	-81.397	St. Simons Light
+8677406	31.145	-81.497	Howe Street Pier, Brunswick
+8677566	31.098	-81.573	8 miles above mouth
+8677576	31.095	-81.505	Jointer Island, Jointer Creek
+8677832	31.057	-81.423	Jekyll Island Marina, Jekyll Creek
+8677833	31.058	-81.493	2.5 miles above mouth
+8678111	31.017	-81.528	Dover Bluff, Dover Creek
+8678124	31.015	-81.456	Raccoon Key Spit
+8678322	30.985	-81.592	Bailey Cut, 0.8 mile west of
+8678412	30.972	-81.52	Todd Creek entrance
+8678466	30.963	-81.655	Ceylon
+8678642	30.937	-81.507	Floyd Creek, 2.8 miles above entrance
+8678688	30.93	-81.447	Cumberland Wharf, Cumberland River
+8679083	30.87	-81.585	Harrietts Bluff, Crooked River
+8679242	30.843	-81.487	Crooked River, Cumberland Dividings
+8679511	30.797	-81.515	Kings Bay, Navy Base
+8679598	30.778	-81.491	Kings Bay, MSF Pier
+8679758	30.763	-81.472	Seacamp Dock, Cumberland Island
+8679945	30.727	-81.477	Beach Creek ent., Cumberland Island
+8679964	30.72	-81.548	St. Marys
+8679997	30.72	-81.445	St. Marys Entrance, North Jetty
+8720001	30.787	-81.84	Kings Ferry
+8720004	30.722	-81.622	Crandall
+8720006	30.732	-81.727	Little St. Marys River
+8720007	30.703	-81.577	Roses Bluff, Bells River
+8720011	30.708	-81.465	CUT 1N FRONT RANGE, ST MARYS RIVER ENTR
+8720023	30.683	-81.533	Chester, Bells River
+8720030	30.671	-81.466	Fernandina Beach, Amelia River
+8720051	30.643	-81.523	Lofton, Lanceford Creek
+8720058	30.632	-81.477	Kingsley Creek, RR. bridge
+8720059	30.63	-81.577	Vaughns Landing
+8720084	30.588	-81.663	Boggy Creek, 2 mi. above entrance
+8720086	30.587	-81.463	Amelia City, South Amelia River
+8720093	30.577	-81.608	Halfmoon Island, highway bridge
+8720097	30.577	-81.572	Cuno, Lofton Creek
+8720098	30.568	-81.515	Nassauville
+8720119	30.537	-81.582	Mink Creek entrance
+8720135	30.518	-81.453	Nassau River Entrance
+8720137	30.513	-81.457	Sawpit Creek entrance, bridge
+8720143	30.503	-81.472	Sawpit Creek, 1 mi. above entrance
+8720145	30.502	-81.542	Edwards Creek, 1 mi. above entrance
+8720148	30.502	-81.495	Tiger Point, Pumpkin Hill Creek
+8720168	30.465	-81.432	Simpson Creek, A1A highway bridge
+8720186	30.44	-81.438	Fort George Island, Fort George River
+8720189	30.437	-81.642	Cedar Heights, Broward River
+8720194	30.43	-81.405	Little Talbot Island, ocean
+8720196	30.417	-81.453	Sisters Creek
+8720198	30.407	-81.51	Clapboard Creek, Pelotes Island
+8720203	30.413	-81.545	Blount Island Bridge
+8720211	30.4	-81.413	Mayport Naval Station, Water Treatment Dock
+8720213	30.42	-81.728	Sherwood Forest
+8720214	30.397	-81.395	Mayport Naval Station, Degausing Structure
+8720215	30.4	-81.627	Jacksonville, Navy Fuel Depot
+8720216	30.398	-81.698	Lake Forest, Ribault River
+8720217	30.392	-81.662	Moncrief Creek entrance
+8720218	30.398	-81.428	MAYPORT (BAR PILOT DOCK)
+8720219	30.387	-81.558	Dame Point
+8720220	30.393	-81.432	Mayport (Ferry Depot)
+8720221	30.39	-81.507	Fulton
+8720225	30.383	-81.637	Phoenix Park
+8720226	30.32	-81.658	Jacksonville, Main Street Bridge
+8720232	30.377	-81.448	Pablo Creek entrance
+8720242	30.36	-81.62	Jacksonville, Long Branch
+8720259	30.335	-81.395	Atlantic Beach
+8720267	30.323	-81.438	Pablo Creek, ICWW bridge
+8720274	30.31	-81.61	Little Pottsburg Creek
+8720291	30.283	-81.387	Jacksonville Beach
+8720296	30.278	-81.705	Ortega River entrance
+8720305	30.253	-81.43	Oak Landing, ICWW
+8720333	30.228	-81.663	Piney Point
+8720357	30.192	-81.689	I-295 bridge (west end)
+8720374	30.168	-81.695	Orange Park Landing, Orange Park
+8720398	30.133	-81.387	Palm Valley, ICWW
+8720406	30.12	-81.758	Peoria Point, Doctors Lake
+8720409	30.135	-81.63	Julington Creek
+8720434	30.08	-81.762	Black Creek, S.C.L. RR. bridge
+8720494	29.994	-81.329	Tolomato River (ICWW)
+8720496	29.99	-81.663	Green Cove Springs
+8720503	29.982	-81.634	Red Bay Point, St Johns River
+8720554	29.917	-81.3	Vilano Beach, Tolomato River
+8720576	29.892	-81.31	St. Augustine, city dock
+8720582	29.867	-81.307	State Road 312, Matanzas River
+8720587	29.857	-81.263	St. Augustine Beach
+8720596	29.858	-81.553	Tocoi
+8720625	29.802	-81.548	Racy Point, St Johns River
+8720651	29.768	-81.258	Crescent Beach, Matanzas River
+8720653	29.763	-81.562	Palmetto Bluff
+8720686	29.715	-81.238	Fort Matanzas, Matanzas River, ICWW
+8720692	29.705	-81.228	Matanzas Inlet, State Road A1A Bridge
+8720757	29.615	-81.205	Bings Landing, Matanzas River
+8720767	29.595	-81.682	Buffalo Bluff
+8720774	29.643	-81.632	Palatka
+8720782	29.572	-81.607	Sutherlands Still, Dunns Creek
+8720793	29.558	-81.573	Piney Bluff Landing
+8720832	29.477	-81.675	Welaka
+8720833	29.478	-81.137	Smith Creek, Flagler Beach
+8720954	29.285	-81.053	Ormond Beach, Halifax River
+8721120	29.147	-80.963	Daytona Beach Shores, Sunglow Pier
+8721138	29.082	-80.937	Ponce Inlet, Halifax River
+8721147	29.063	-80.916	Ponce de Leon Inlet
+8721164	29.023	-80.918	New Smyrna Beach
+8721222	28.94	-80.87	Packwood Place, Mosquito Lagoon
+8721223	28.927	-80.825	Turtle Mound, Mosquito Lagoon
+8721604	28.416	-80.593	Port Canaveral (Trident Pier)
+8721649	28.368	-80.6	Cocoa Beach
+8721727	28.245	-80.6	Patrick Air Force Base
+8721804	28.138	-80.578	Canova Beach
+8721843	28.083	-80.592	Melbourne Causeway
+8721994	27.873	-80.497	Micco
+8722004	27.86	-80.448	Sebastian Inlet bridge
+8722029	27.812	-80.463	Sebastian
+8722059	27.755	-80.425	Wabasso
+8722105	27.67	-80.36	Vero Beach (ocean)
+8722125	27.632	-80.372	Vero Beach
+8722146	27.593	-80.357	Oslo
+8722207	27.48	-80.333	St. Lucie
+8722208	27.472	-80.325	North Beach Causeway
+8722212	27.47	-80.288	Fort Pierce Inlet, south jetty
+8722213	27.468	-80.3	Fort Pierce Inlet, Binney Dock
+8722219	27.457	-80.323	Fort Pierce, South Beach Causeway
+8722274	27.355	-80.273	Ankona
+8722312	27.287	-80.227	Eden, Nettles Island
+8722329	27.252	-80.218	Jensen Beach Causeway Park
+8722334	27.243	-80.313	North Fork
+8722357	27.2	-80.258	Stuart
+8722366	27.183	-80.158	Seminole Shores
+8722371	27.175	-80.188	Sewall Point
+8722375	27.158	-80.157	South Point, St. Lucie Inlet
+8722376	27.165	-80.255	South Fork
+8722381	27.155	-80.172	Great Pocket
+8722383	27.152	-80.195	Port Salerno, Manatee Pocket
+8722404	27.113	-80.145	Peck Lake, ICWW
+8722414	27.093	-80.137	Gomez, South Jupiter Narrows
+8722429	27.065	-80.123	Hobe Sound bridge
+8722445	27.037	-80.107	Hobe Sound, Jupiter Island
+8722471	26.988	-80.093	Conch Bar, Jupiter Sound
+8722472	26.987	-80.142	Boy Scout Dock
+8722478	26.975	-80.113	North Fork, 2 miles above entrance
+8722481	26.97	-80.127	3 miles above A1A highway bridge
+8722486	26.96	-80.105	Tequesta, North Fork
+8722491	26.952	-80.08	Jupiter Sound, south end
+8722492	26.947	-80.09	A1A highway bridge
+8722494	26.943	-80.12	Southwest Fork, 0.5 mile above entrance
+8722495	26.943	-80.073	Jupiter Inlet, south jetty
+8722496	26.935	-80.143	Southwest Fork (spillway)
+8722499	26.935	-80.085	Jupiter, Lake Worth Creek, ICWW
+8722512	26.912	-80.08	Lake Worth Creek, Day Beacon 19, ICWW
+8722528	26.882	-80.07	Donald Ross Bridge, ICWW
+8722548	26.843	-80.067	PGA Boulevard Bridge, ICWW
+8722557	26.827	-80.055	North Palm Beach
+8722588	26.77	-80.052	Port of Palm Beach
+8722607	26.733	-80.042	Palm Beach
+8722621	26.705	-80.045	Palm Beach, Highway 704 bridge
+8722654	26.645	-80.045	West Palm Beach Canal
+8722669	26.613	-80.047	Lake Worth ICW
+8722670	26.613	-80.034	Lake Worth Pier (ocean)
+8722706	26.548	-80.053	Boynton Beach, Lake Worth
+8722718	26.527	-80.053	Ocean Ridge, ICWW
+8722746	26.473	-80.062	Delray Beach, ICWW
+8722761	26.447	-80.065	South Delray Beach, ICWW
+8722784	26.403	-80.07	Yamato, ICWW
+8722802	26.37	-80.07	Lake Wyman, ICWW
+8722816	26.343	-80.077	Boca Raton, Lake Boca Raton
+8722832	26.313	-80.082	Deerfield Beach, Hillsboro River
+8722854	26.273	-80.08	Hillsboro Beach, ICWW
+8722859	26.26	-80.085	Hillsboro Inlet Marina
+8722861	26.258	-80.082	Hillsboro Inlet, Coast Guard Light Station
+8722862	26.257	-80.08	Hillsboro Inlet (ocean)
+8722899	26.188	-80.093	Lauderdale-by-the-Sea, Anglin Fishing Pier
+8722937	26.118	-80.145	Fort Lauderdale, Andrews Ave. Bridge
+8722939	26.113	-80.108	Bahia Mar Yacht Club
+8722946	26.1	-80.108	Mayan Lake
+8722951	26.092	-80.123	Port Everglades, Turning Basin
+8722956	26.082	-80.117	South Port Everglades, ICWW
+8722957	26.08	-80.112	Whiskey Creek, north end
+8722968	26.06	-80.13	Port Laudania, Dania cut-off Canal
+8722971	26.055	-80.113	Whiskey Creek, south entrance, ICWW
+8722977	26.043	-80.127	Hollywood Beach, West Lake, north end
+8722979	26.04	-80.115	Hollywood Beach
+8722982	26.033	-80.123	Hollywood Beach, West Lake, south end
+8723026	25.967	-80.125	Golden Beach, ICWW
+8723044	25.942	-80.125	Dumfoundling Bay
+8723050	25.93	-80.12	North Miami Beach, Newport Fishing Pier
+8723073	25.903	-80.125	Bakers Haulover Inlet (inside)
+8723080	25.903	-80.12	Haulover Pier, N. Miami Beach
+8723087	25.928	-80.13	Sunny Isles, Biscayne Creek
+8723089	25.88	-80.163	Biscayne Creek, ICWW
+8723094	25.875	-80.143	Indian Creek Golf Club, ICWW
+8723155	25.77	-80.168	Dodge Island, Fishermans Channel
+8723156	25.793	-80.163	San Marino Island
+8723165	25.778	-80.185	Miami Miamarina, Biscayne Bay
+8723170	25.768	-80.132	Miami Harbor Entrance
+8723178	25.763	-80.13	GOVERNMENT CUT, MIAMI HARBOR ENTRANCE
+8723205	25.727	-80.237	Dinner Key Marina
+8723214	25.731	-80.162	Virginia Key, Biscayne Bay
+8723232	25.698	-80.17	Key Biscayne Yacht Club, Biscayne Bay
+8723251	25.652	-80.16	Coral Shoal, Biscayne Channel
+8723289	25.615	-80.305	Cutler, Biscayne Bay
+8723303	25.59	-80.162	Soldier Key
+8723350	25.533	-80.172	Ragged Keys, Biscayne Bay
+8723355	25.523	-80.175	Boca Chita Key, Biscayne Bay
+8723372	25.507	-80.188	Sands Key, northwest point, Biscayne Bay
+8723391	25.48	-80.188	Coon Point, Elliott Key, Biscayne Bay
+8723393	25.477	-80.18	Sea Grape Point, Elliott Key
+8723409	25.453	-80.197	Elliott Key Harbor, Elliott Key, Biscayne Bay
+8723423	25.437	-80.33	Turkey Point, Biscayne Bay
+8723439	25.415	-80.21	Billys Point, south of, Elliott Key, Biscayne Bay
+8723453	25.397	-80.233	Adams Key, south end, Biscayne Bay
+8723457	25.392	-80.23	Christmas Point, Elliott Key
+8723465	25.373	-80.29	East Arsenicker, Card Sound
+8723467	25.378	-80.257	Totten Key, west side, Biscayne Bay
+8723491	25.345	-80.332	Card Sound, western side
+8723506	25.325	-80.293	Pumpkin Key, south end, Card Sound
+8723518	25.31	-80.298	Wednesday Point, Key Largo, Card Sound
+8723519	25.308	-80.277	Ocean Reef Harbor, Key Largo
+8723532	25.29	-80.34	Cormorant Point, Key Largo, Card Sound
+8723534	25.288	-80.37	Little Card Sound bridge
+8723571	25.24	-80.4	Main Key, Barnes Sound
+8723575	25.235	-80.43	Manatee Creek, Manatee Bay, Barnes Sound
+8723583	25.222	-80.212	Carysfort Reef
+8723622	25.172	-80.367	Garden Cove, Key Largo
+8723644	25.142	-80.923	Flamingo, Florida Bay
+8723651	25.14	-80.395	Largo Sound, Key Largo
+8723667	25.113	-80.417	Key Largo, South Sound, Key Largo
+8723689	25.082	-80.447	Rock Harbor, Key Largo
+8723691	25.082	-80.45	Point Charles, Key Largo
+8723746	25.005	-80.618	Crane Keys, north side, Florida Bay
+8723747	25.005	-80.517	Tavernier Harbor, Hawk Channel
+8723748	25.003	-80.53	Tavernier Creek, Hwy. 1 bridge, Hawk Channel
+8723752	24.997	-80.61	East Key, southern end, Florida Bay
+8723769	24.973	-80.55	Plantation Key, Hawk Channel
+8723776	24.965	-80.568	Yacht Harbor, Cowpens Anchorage, Plantation Key
+8723786	24.953	-80.587	Snake Creek, USCG Station, Plantation Key
+8723787	24.952	-80.588	Snake Creek, Hwy. 1 bridge, Windley Key
+8723795	24.94	-80.608	Whale Harbor, Windley Key, Hawk Channel
+8723797	24.938	-80.61	Whale Harbor Channel, Hwy. 1 bridge, Windley Key
+8723807	24.923	-80.672	Shell Key, northwest side, Lignumvitae Basin
+8723808	24.925	-80.632	Islamorada, Upper Matecumbe Key, Florida Bay
+8723812	24.913	-80.66	Shell Key Channel, Florida Bay
+8723813	24.915	-80.64	Little Basin, Upper Matecumbe Key, Florida Bay
+8723814	24.915	-80.632	Upper Matecumbe Key, Hawk Channel
+8723824	24.903	-80.695	Lignumvitae Key, NE side, Florida Bay
+8723825	24.9	-80.705	Lignumvitae Key, west side, Florida Bay
+8723828	24.897	-80.658	Upper Matecumbe Key, west end, Hawk Channel
+8723843	24.877	-80.677	Indian Key, Hawk Channel
+8723851	24.868	-80.703	Indian Key Anchorage, Lower Matecumbe Key
+8723852	24.865	-80.717	Matecumbe Bight, Lower Matecumbe Key, Fla. Bay
+8723861	24.85	-80.618	Alligator Reef, Hawk Channel
+8723862	24.852	-80.74	Matecumbe Harbor, Lower Matecumbe Key, Fla. Bay
+8723868	24.845	-80.748	Channel Two, east, Lower Matecumbe Key, Fla. Bay
+8723869	24.842	-80.753	Channel Two, west side, Hawk Channel
+8723872	24.84	-80.78	Channel Five, west side, Hawk Channel
+8723873	24.838	-80.798	Jewfish Hole, Long Key, Florida Bay
+8723874	24.837	-80.767	Channel Five, east side, Hawk Channel
+8723879	24.828	-80.808	Long Key Bight, Long Key
+8723887	24.823	-80.813	Long Key Lake, Long Key
+8723899	24.803	-80.85	Long Key, western end
+8723906	24.792	-80.883	Conch Key, eastern end
+8723912	24.783	-80.907	Toms Harbor Cut
+8723918	24.777	-80.923	Toms Harbor Channel, Hwy. 1 bridge
+8723921	24.772	-80.94	Grassy Key, north side, Florida Bay
+8723927	24.765	-80.913	Duck Key, Hawk Channel
+8723933	24.755	-80.958	Grassy Key, south side, Hawk Channel
+8723949	24.733	-81.017	Fat Deer Key, Florida Bay
+8723950	24.73	-81.03	Vaca Key-Fat Deer Key bridge
+8723962	24.718	-81.017	Key Colony Beach
+8723970	24.711	-81.106	VACA KEY, USCG STATION, FLORIDA BAY
+8723971	24.703	-81.105	Boot Key Harbor bridge, Boot Key
+8723999	24.627	-81.112	Sombrero Key, Hawk Channel
+8724008	24.707	-81.125	Knight Key Channel, Knight Key, Florida Bay
+8724032	24.703	-81.155	Pigeon Key, south side, Hawk Channel
+8724033	24.705	-81.157	Pigeon Key, north side, Florida Bay
+8724062	24.683	-81.192	Molasses Key Channel, Molasses Keys
+8724082	24.683	-81.217	Money Key
+8724093	24.682	-81.228	Little Duck Key, east end, Hawk Channel
+8724094	24.775	-81.227	East Bahia Honda Key, south end, Florida Bay
+8724098	24.745	-81.237	Cocoanut Key, Florida Bay
+8724099	24.68	-81.235	Missouri Key-Little Duck Key Channel
+8724107	24.673	-81.243	Missouri Key-Ohio Key Channel, west side
+8724112	24.67	-81.252	Ohio Key-Bahia Honda Key Channel, west side
+8724129	24.78	-81.272	West Bahia Honda Key
+8724138	24.655	-81.282	Bahia Honda Key, Bahia Honda Channel
+8724139	24.767	-81.283	Horseshoe Keys, south end
+8724153	24.743	-81.3	Johnson Keys, south end
+8724154	24.713	-81.303	Little Pine Key, south end
+8724168	24.698	-81.318	No Name Key, east side, Bahia Honda Channel
+8724172	24.767	-81.323	Johnson Keys, north end
+8724177	24.75	-81.328	Little Pine Key, north end
+8724178	24.648	-81.33	Big Pine Key, Spanish Harbor
+8724189	24.74	-81.342	Water Key, west end, Big Spanish Channel
+8724192	24.652	-81.35	Big Pine Key, Coupon Bight
+8724193	24.697	-81.348	Big Pine Key, Bogie Channel Bridge
+8724196	24.718	-81.352	Porpoise Key, Big Spanish Channel
+8724199	24.757	-81.358	Crawl Key, Big Spanish Channel
+8724201	24.69	-81.357	Big Pine Key, Doctors Arm, Bogie Channel
+8724205	24.733	-81.362	Mayo Key, Big Spanish Channel
+8724209	24.773	-81.368	Little Spanish Key, Spanish Banks
+8724211	24.67	-81.368	Big Pine Key, Pine Channel Bridge, north side
+8724213	24.668	-81.372	Big Pine Key, Pine Channel Bridge, south side
+8724215	24.652	-81.375	Big Pine Key, Newfound Harbor Channel
+8724223	24.665	-81.387	Little Torch Key, Pine Channel Bridge, south side
+8724224	24.665	-81.387	Little Torch Key, Pine Channel Bridge, south side
+8724226	24.728	-81.387	Big Pine Key, northeast shore
+8724227	24.69	-81.383	Big Pine Key, west side, Pine Channel
+8724229	24.758	-81.39	Annette Key, north end, Big Spanish Channel
+8724231	24.745	-81.395	Big Pine Key, north end
+8724232	24.665	-81.395	Little Torch Key, Torch Channel
+8724237	24.662	-81.402	Middle Torch Key, Torch Ramrod Channel
+8724238	24.623	-81.403	Munson Island, Newfound Harbor Channel
+8724239	24.65	-81.403	Ramrod Key, Newfound Harbor
+8724243	24.725	-81.407	Howe Key, south end, Harbor Channel
+8724246	24.788	-81.412	Big Spanish Key
+8724255	24.66	-81.423	Ramrod Key, Niles Channel Bridge
+8724257	24.758	-81.428	Howe Key, northwest end
+8724264	24.705	-81.433	Big Torch Key, Niles Channel
+8724266	24.652	-81.435	Summerland Key, Niles Channel South
+8724267	24.66	-81.437	Summerland Key, Niles Channel Bridge
+8724273	24.747	-81.45	Water Keys, south end, Harbor Channel
+8724274	24.737	-81.443	Big Torch Key, Harbor Channel
+8724276	24.65	-81.447	Summerland Key, southwest side, Kemp Channel
+8724292	24.662	-81.468	Kemp Channel Viaduct
+8724293	24.607	-81.47	Key Lois, southeast end
+8724302	24.715	-81.478	Knockemdown Key, north end
+8724306	24.642	-81.485	Gopher Key, Cudjoe Bay
+8724307	24.79	-81.483	Content Keys, Content Passage
+8724311	24.742	-81.483	Raccoon Key, east side
+8724313	24.66	-81.492	Cudjoe Key, Cudjoe Bay
+8724326	24.653	-81.515	Sugarloaf Key, Pirates Cove
+8724327	24.628	-81.51	Sugarloaf Key, east side, Tarpon Creek
+8724328	24.7	-81.505	Cudjoe Key, north end, Kemp Channel
+8724332	24.662	-81.515	Cudjoe Key, Pirates Cove
+8724334	24.63	-81.517	Tarpon Creek
+8724347	24.672	-81.533	Sugarloaf Key, northeast side, Bow Channel
+8724353	24.655	-81.54	Park Channel Bridge
+8724367	24.653	-81.553	North Harris Channel
+8724368	24.693	-81.555	Sugarloaf Key, north end, Bow Channel
+8724369	24.758	-81.562	Sawyer Key, inside, Cudjoe Channel
+8724370	24.758	-81.562	Sawyer Key, outside, Cudjoe Channel
+8724373	24.717	-81.562	Pumpkin Key, Bow Channel
+8724378	24.648	-81.57	Perky
+8724397	24.71	-81.593	Johnston Key, southwest end, Turkey Basin
+8724405	24.623	-81.603	Saddlebunch Keys, Channel No. 3
+8724409	24.658	-81.608	Snipe Keys, southeast end, Inner Narrows
+8724417	24.615	-81.617	Saddlebunch Keys, Channel No. 4
+8724422	24.6	-81.622	Saddlebunch Keys, Similar Sound
+8724423	24.612	-81.623	Saddlebunch Keys, Channel No. 5
+8724427	24.667	-81.63	Snipe Keys, Middle Narrows
+8724436	24.588	-81.638	Bird Key, Similar Sound
+8724438	24.603	-81.645	Shark Key, southeast end, Similar Sound
+8724441	24.617	-81.645	O'Hara Key, north end, Waltz Key Basin
+8724448	24.647	-81.653	Waltz Key, Waltz Key Basin
+8724459	24.592	-81.67	Rockland Key, Rockland Channel Bridge
+8724463	24.692	-81.673	Snipe Keys, Snipe Point
+8724474	24.623	-81.685	Duck Key Point, Duck Key, Waltz Key Basin
+8724485	24.603	-81.698	Boca Chica Key, Long Point
+8724489	24.602	-81.655	Big Coppitt Key, northeast side, Waltz Key Basin
+8724493	24.575	-81.708	Boca Chica Marina
+8724499	24.563	-81.713	Boca Chica Key, Southwest end
+8724503	24.577	-81.722	Boca Chica Channel Bridge
+8724507	24.603	-81.725	Channel Key, west side
+8724517	24.58	-81.738	Key Haven - Stock Island Channel
+8724527	24.57	-81.75	Cow Key Channel
+8724529	24.565	-81.752	Riveria Canal, Key West
+8724542	24.585	-81.775	Sigsbee Park, Garrison Bight Channel
+8724557	24.545	-81.783	Key West, south side, White Street Pier
+8724571	24.592	-81.795	Fleming Key, north end
+8724580	24.556	-81.808	KEY WEST
+8724635	24.453	-81.878	Sand Key Lighthouse, Sand Key Channel
+8724671	24.718	-81.922	Smith Shoal Light
+8724697	24.627	-82.872	Garden Key, Dry Tortugas
+8724698	24.632	-82.92	Loggerhead Key, Dry Tortugas
+8724769	25.345	-81.127	Shark River entrance
+8724842	25.553	-81.213	Lostmans River entrance
+8724863	25.612	-81.133	Onion Key, Lostmans River
+8724891	25.69	-81.285	Chatham River entrance
+8724919	25.813	-81.363	Chokoloskee
+8724932	25.8	-81.467	Indian Key
+8724947	25.853	-81.675	Cape Romano
+8724948	25.858	-81.387	Everglades City, Barron River
+8724963	25.895	-81.558	Pumpkin Bay
+8724964	25.897	-81.637	Coon Key
+8724967	25.908	-81.728	Marco Island, Caxambas Pass
+8724991	25.972	-81.728	Marco, Big Marco River
+8724996	25.985	-81.702	McIlvaine Bay
+8725019	26.025	-81.768	Keewaydin island (inside)
+8725110	26.132	-81.808	Naples (outer coast)
+8725114	26.137	-81.788	Naples, Naples Bay, north end
+8725228	26.282	-81.802	Cocohatchee River, U.S. 41 bridge
+8725235	26.29	-81.818	Wiggins Pass, Cocohatchee River
+8725283	26.353	-81.855	Little Hickory Island
+8725319	26.4	-81.843	Coconut Point
+8725325	26.405	-81.885	Carlos Point, Estero Bay
+8725346	26.43	-81.857	Estero River
+8725351	26.438	-81.918	Estero Island, Estero Bay
+8725362	26.443	-82.082	Tarpon Bay, Sanibel Island
+8725366	26.457	-81.953	Matanzas Pass (fixed bridge) Estero Island
+8725377	26.47	-81.877	Hendry Creek, Estero Bay
+8725383	26.478	-82.183	Captiva Island (outside)
+8725391	26.488	-82.013	Punta Rassa, San Carlos Bay
+8725393	26.492	-82.082	St. James City, Pine Island
+8725411	26.513	-82.107	Galt Island, Pine Island Sound
+8725417	26.522	-82.188	Captiva Island, Pine Island Sound
+8725418	26.522	-81.965	Iona Shores
+8725439	26.548	-82.08	Tropical Homesites Landing, Pine Island
+8725441	26.55	-82.197	Redfish Pass, Captiva Island (north end)
+8725451	26.563	-81.933	Cape Coral Bridge
+8725488	26.605	-82.218	North Captiva Island
+8725506	26.632	-82.068	Matlacha Pass (bascule bridge)
+8725520	26.648	-81.871	Fort Myers
+8725528	26.66	-82.155	Pineland, Pine Island
+8725541	26.707	-82.163	Bokeelia, Charlotte Harbor
+8725577	26.72	-82.258	Port Boca Grande, Charlotte Harbor
+8725586	27.101	-82.333	Snook Haven
+8725649	26.797	-82.183	Turtle Bay
+8725667	26.833	-82.265	Placida, Gasparilla Sound
+8725685	26.855	-82.303	Don Pedro Island State Park, Cutoff (south)
+8725744	26.928	-82.065	Punta Gorda, Charlotte Harbor
+8725745	26.93	-82.137	Locust Point, Hog Island
+8725747	26.933	-82.353	Englewood, Lemon Bay
+8725769	26.962	-82.21	El Jobean, Myakka River
+8725791	26.988	-81.993	Shell Point, Peace River, Charlotte Harbor
+8725809	27.012	-82.41	Manasota, Lemon Bay
+8725837	27.045	-82.293	Myakka River, US 41 bridge
+8725858	27.072	-82.453	Venice Municipal Airport
+8725889	27.112	-82.463	Venice Inlet (inside)
+8725899	27.123	-82.47	Nokomis, Venice Inlet
+8726034	27.284	-82.565	Siesta Key, Big Sarasota Pass
+8726045	27.292	-82.542	Hayden Roberts Bay
+8726083	27.332	-82.545	Sarasota, Sarasota Bay
+8726089	27.34	-82.59	Longboats Key, Sarasota Bay
+8726159	27.408	-82.58	Whitfield Estates, Sarasota Bay
+8726217	27.467	-82.687	Cortez, Sarasota Bay
+8726232	27.487	-82.687	Perico Island
+8726233	27.485	-82.645	Palma Sola Bay (South)
+8726243	27.497	-82.713	Anna Maria Key, Bradenton Beach
+8726247	27.5	-82.573	Bradenton, Manatee River
+8726249	27.503	-82.648	Palma Sola Bay (North)
+8726254	27.498	-82.668	Perico Bayou
+8726265	27.515	-82.534	Ellenton, Manatee River
+8726273	27.523	-82.65	Desoto Point
+8726278	27.527	-82.482	Redfish Point, Manatee River
+8726282	27.533	-82.73	Anna Maria Key, city pier
+8726347	27.602	-82.76	Egmont Key, Egmont Channel
+8726364	27.615	-82.727	Mullet Key Channel (Skyway)
+8726384	27.639	-82.562	Port Manatee
+8726425	27.678	-82.503	Cockroach Bay
+8726428	27.688	-82.718	Tierra Verde
+8726436	27.705	-82.448	Little Manatee River, US 41 Bridge
+8726454	27.702	-82.64	Point Pinellas
+8726468	27.718	-82.48	Shell Point
+8726486	27.737	-82.707	Gulfport
+8726492	27.742	-82.467	Mangrove Point (inside)
+8726494	27.752	-82.753	Long Key, 0.5mi N. of Corey Causeway
+8726520	27.761	-82.627	St. Petersburg
+8726533	27.785	-82.782	Johns Pass
+8726537	27.787	-82.427	APOLLO BEACH, HILLSBOROUGH BAY
+8726539	27.783	-82.407	NEWMAN BRANCH
+8726572	27.82	-82.387	The Kitchen
+8726573	27.822	-82.485	Gadsden Point
+8726574	27.808	-82.795	Madeira Beach Causeway
+8726601	27.873	-82.852	Indian Rocks Beach (Coastal)
+8726604	27.855	-82.48	Long Shoal, MacDill AFB
+8726607	27.858	-82.553	Old Port Tampa
+8726614	27.87	-82.328	Alafia River North
+8726625	27.877	-82.85	Indian Rocks Beach (inside)
+8726639	27.89	-82.48	Ballast Point
+8726641	27.893	-82.538	Gandy Bridge, Old Tampa Bay
+8726651	27.898	-82.427	Pendola Point, Hillsborough Bay
+8726657	27.908	-82.452	Davis Island, Hillsborough Bay
+8726667	27.913	-82.425	McKay Bay Entrance
+8726668	27.918	-82.445	Tampa, Hooker Point, Hillsborough Bay
+8726674	27.923	-82.421	East Bay, Tampa Bay
+8726685	27.938	-82.432	Twenty-Second Street Causeway
+8726689	27.942	-82.72	Bay Aristocrat Village, Old Tampa Bay
+8726693	27.947	-82.462	Hillsborough River Entrance, Tampa
+8726696	27.947	-82.402	Palm River Entrance
+8726706	27.955	-82.807	Clearwater
+8726711	27.96	-82.468	West Tampa, Hillsborough River
+8726724	27.978	-82.832	Clearwater Beach
+8726738	27.988	-82.685	Safety Harbor, Old Tampa Bay
+8726761	28.013	-82.793	Dunedin, St. Joseph Sound
+8726769	28.022	-82.655	Mobbly Bayou
+8726809	28.062	-82.813	Honeymoon Island
+8726819	28.07	-82.782	Ozona
+8726853	28.103	-82.778	Indian Bluff Island
+8726892	28.147	-82.758	Spring Bayou, Tarpon Springs
+8726899	28.15	-82.772	Kreamer Bayou
+8726904	28.153	-82.802	Howard Park Causeway
+8726905	28.16	-82.768	Tarpon Springs, Anclote River
+8726906	28.157	-82.747	River Village, Anclote River
+8726908	28.158	-82.757	North Fork, Anclote River
+8726917	28.165	-82.843	Anclote Key, southern end
+8726924	28.172	-82.785	Anclote, Anclote River
+8726942	28.21	-82.84	North Anclote Key
+8726978	28.205	-82.783	Bailey's Bluff, Gulfside
+8726988	28.23	-82.753	Fillman's Creek, New Port Richey
+8726995	28.243	-82.763	Gulf Harbors
+8726996	28.247	-82.735	Cross Bayou, New Port Richey
+8727001	28.248	-82.723	New Port Richey, Pithlachascotee River
+8727012	28.268	-82.727	Hwy. 19 bridge, Pithlachascotee River
+8727061	28.362	-82.71	Hudson, Hudson Creek
+8727086	28.413	-82.677	Fillmans Bayou
+8727097	28.433	-82.668	Aripeka, Hammock Creek
+8727122	28.487	-82.662	Hernando Beach, Rocky Creek, Little Pine I. Bay
+8727151	28.533	-82.65	Bayport
+8727235	28.692	-82.638	Johns Island, Chassahowitzka Bay
+8727246	28.715	-82.577	Chassahowitzka, Chassahowitzka River
+8727274	28.762	-82.638	Mason Creek, Homosassa Bay
+8727277	28.772	-82.695	Tuckers Island, Homosassa River
+8727293	28.8	-82.603	Halls River bridge, Homosassa River
+8727306	28.825	-82.658	Ozello, St. Martins River
+8727328	28.863	-82.667	Ozello north, Crystal Bay
+8727333	28.87	-82.723	Mangrove Pt., Crystal Bay
+8727336	28.882	-82.635	Dixie Bay, Salt River, Crystal Bay
+8727343	28.898	-82.598	Kings Bay
+8727348	28.905	-82.638	Twin Rivers Marina
+8727359	28.923	-82.692	Shell Island, north end
+8727386	28.96	-82.725	Florida Power
+8727395	29.002	-82.758	Withlacoochee River entrance
+8727520	29.135	-83.032	Cedar Key
+8727535	29.206	-83.07	Shell Mound
+8727577	29.328	-83.152	Suwannee, Salt Creek
+8727648	29.437	-83.293	HORSESHOE POINT
+8727695	29.672	-83.39	Steinhatchee River ent., Deadman Bay
+8727792	29.797	-83.584	Hagens Cove
+8727843	29.92	-83.672	Spring Warrior Creek
+8727956	30.053	-83.91	Econfina River
+8727976	30.062	-83.953	Snipe Island, Econfina River State Park
+8727989	30.127	-83.975	Mandalay, Aucilla River
+8728104	30.124	-84.149	Port Leon
+8728130	30.078	-84.178	ST. MARKS RIVER ENTRANCE
+8728142	30.153	-84.203	St. Marks, St. Marks River
+8728152	30.159	-84.219	St. Marks, Wakulla River
+8728229	30.058	-84.291	Shell Point, Walker Creek
+8728237	29.948	-84.342	Bald Point, Ochlockonee Bay
+8728262	29.98	-84.396	Wakulla Airport, Ochlockonee Bay
+8728269	30.028	-84.387	Panacea, Dickerson Bay
+8728288	29.903	-84.413	Alligator Point, St. James Island
+8728360	29.915	-84.512	Turkey Point, St. James Island
+8728408	29.81	-84.585	Dog Island, East End
+8728412	29.878	-84.595	Lanark, St. George Sound
+8728464	29.85	-84.665	Carrabelle, Carrabelle River
+8728465	29.785	-84.667	Dog Island, west end
+8728486	29.767	-84.7	St. George Island, Northeast End
+8728488	29.802	-84.737	South Carrabelle Beach
+8728548	29.687	-84.787	St. George Island, East End
+8728552	29.692	-84.792	St. George Island, Rattlesnake Cove
+8728593	29.819	-84.85	East Bayou, Hwy 65 bridge, East Bay
+8728619	29.723	-84.887	Cat Point, Apalachicola Bay
+8728626	29.653	-84.897	St. George Island, 12th St. W (Bayside)
+8728669	29.613	-84.958	St. George Island, Sikes Cut
+8728690	29.724	-84.981	APALACHICOLA
+8728694	29.785	-84.898	WHITE BEACH, EAST BAY
+8728711	29.763	-85.033	Apalachicola River (A&N RR bridge)
+8728728	29.604	-85.043	Little St. George Island, Horseshoe Cove
+8728757	29.77	-85.085	Huckleberry Landing, Jackson River
+8728766	29.633	-85.097	West Pass
+8728786	29.707	-85.153	Eleven Mile, St. Vincent Sound
+8728819	29.821	-85.173	Lake Wimico
+8728852	29.685	-85.221	Indian Pass, St. Vincent Sound
+8728853	29.881	-85.221	White City, ICWW
+8728886	29.867	-85.271	White City, Gulf County Canal
+8728912	29.815	-85.313	Port Saint Joe, St. Joseph Bay
+8728957	29.997	-85.37	Overstreet
+8728958	29.873	-85.39	St. Joseph Point, St. Joseph Bay
+8728973	30.038	-85.393	Wetappo Creek, East Bay
+8728978	29.764	-85.402	Cape San Blas, Western Cape
+8729015	30.03	-85.465	Allanton, East Bay
+8729017	30.017	-85.47	Farmdale, East Bay
+8729026	30.061	-85.489	Goose Point, East Bay
+8729045	30.122	-85.528	Laird Bayou, East Bay
+8729082	30.27	-85.608	Deer Point Lake, Hwy 2321 bridge, North Bay
+8729084	30.127	-85.612	Parker
+8729102	30.255	-85.648	Lynn Haven, North Bay
+8729108	30.15	-85.664	Panama City
+8729132	30.152	-85.667	Courtney Point
+8729136	30.125	-85.73	Channel entrance
+8729142	30.183	-85.733	Sulphur Point, Port of Panama City
+8729152	30.17	-85.755	Alligator Bayou
+8729197	30.293	-85.858	West Bay Creek, West Bay
+8729210	30.214	-85.879	Panama City Beach
+8729333	30.468	-86.138	Lagrange Bayou
+8729376	30.4	-86.228	Santa Rosa, Hogtown Bayou
+8729425	30.389	-86.329	Driftwood Point, Choctawhatchee Bay
+8729479	30.507	-86.447	Rocky Bayou, Choctawhatchee Bay
+8729501	30.503	-86.493	Valparaiso
+8729511	30.395	-86.513	East Pass (Destin)
+8729538	30.435	-86.587	Shalimar, Garnier Bayou
+8729547	30.391	-86.593	Okaloosa Island
+8729572	30.406	-86.65	Mary Esther, Santa Rosa Sound
+8729613	30.408	-86.732	Harris, The Narrows
+8729678	30.377	-86.865	Navarre Beach
+8729702	30.45	-86.918	Holley, East Bay
+8729717	30.443	-86.951	Navarre, North Side, East Bay
+8729736	30.387	-86.992	Woodlawn Beach, Santa Rosa Sound
+8729742	30.572	-87.005	Bay Point, Blackwater River
+8729747	30.582	-87.015	Shield Point, Blackwater River
+8729753	30.637	-87.028	Hawkins Rec. Park, Blackwater River
+8729791	30.455	-87.1	Hernandez Point, Escambia Bay
+8729806	30.337	-87.14	Fishing Bend, Santa Rosa Sound
+8729807	30.328	-87.142	Pensacola Beach Pier
+8729816	30.515	-87.162	Lora Point, Escambia Bay
+8729824	30.582	-87.18	Floridatown, Escambia Bay
+8729840	30.404	-87.211	PENSACOLA
+8729868	30.345	-87.273	Warrington, 2 miles south of
+8729887	30.327	-87.312	Fort McRee Breakwater
+8729905	30.418	-87.357	Millview, Perdido Bay
+8729909	30.327	-87.357	Big Lagoon
+8729941	30.387	-87.429	Blue Angels Park
+8729962	30.393	-87.425	Nix Point, Perdido Bay
+8730561	30.31	-87.519	Arnica Bay, Mill Point
+8730667	30.279	-87.555	Alabama Point
+8730849	30.355	-87.6	Wolf Bay
+8731269	30.248	-87.668	Gulf State Park Pier
+8731439	30.28	-87.684	Gulf Shores, ICWW
+8731952	30.303	-87.735	Bon Secour, Bon Secour River
+8732828	30.417	-87.825	Weeks Bay
+8733502	30.543	-87.901	Fly Creek, Mobile Bay
+8733821	30.487	-87.935	Point Clear, Mobile Bay
+8733839	30.667	-87.936	Meaher State Park, Mobile Bay
+8734635	30.233	-88.02	Mobile Point (Fort Morgan)
+8735180	30.25	-88.075	DAUPHIN ISLAND
+8735181	30.251	-88.079	Dauphin Island Hydro
+8735391	30.565	-88.088	Dog River Bridge
+8735523	30.444	-88.114	East Fowl River, Hwy 193 Bridge
+8736897	30.649	-88.058	Coast Guard Sector Mobile
+8737048	30.705	-88.04	MOBILE, Mobile River (State Dock)
+8737138	30.782	-88.074	William Brooks Park, Chichasaw Creek
+8737182	30.818	-87.915	Lower Hall Landing, Tensaw River
+8737373	30.978	-87.873	Lower Bryant Landing
+8738043	30.377	-88.159	West Fowl River, Hwy 188 bridge
+8739051	30.372	-88.275	Bayou La Batre, Mississippi Sound
+8739803	30.406	-88.248	Bayou LaBatre Bridge
+8740166	30.413	-88.403	Grand Bay NERR, Mississippi Sound
+8740405	30.203	-88.442	Petit Bois Island, Mississippi Sound
+8740448	30.387	-88.44	Point of Pines, Bayou Cumbest
+8740993	30.322	-88.508	Pascagoula, South Side
+8741041	30.348	-88.506	Dock E, Port of Pascagoula
+8741196	30.34	-88.533	Pascagoula, Mississippi Sound
+8741533	30.368	-88.563	Pascagoula NOAA Lab
+8742205	30.362	-88.663	Graveline Bayou Entrance
+8742221	30.238	-88.667	Horn Island, Mississippi Sound
+8743081	30.387	-88.773	Hollingsworth Point, Davis Bayou
+8743281	30.392	-88.798	Ocean Springs
+8743735	30.39	-88.857	Biloxi (Cadet Point), Biloxi Bay
+8744117	30.412	-88.903	Biloxi
+8744756	30.213	-88.972	Ship Island, Mississippi Sound
+8745101	30.407	-89.027	Handsboro Bridge, Bernard Bayou
+8745375	30.427	-89.053	Turkey Creek, Bernard Bayou
+8745557	30.36	-89.082	Gulfport Harbor, Mississippi Sound
+8745799	30.232	-89.117	Cat Island
+8746819	30.31	-89.245	Pass Christian Yacht Club, Mississippi Sound
+8747437	30.326	-89.326	St. Louis Bay entrance
+8747766	30.282	-89.367	Waveland
+8748038	30.358	-89.273	Wolf River, Henderson Avenue bridge
+8749704	30.24	-89.615	Pearlington, Pearl River
+8760172	30.048	-88.872	Chandeleur Light
+8760412	29.205	-89.037	North Pass, Pass a Loutre
+8760416	29.117	-89.045	Southeast Pass
+8760417	29.201	-89.044	Devon Energy Facility
+8760424	29.228	-89.05	Lonesome Bayou (Thomasin)
+8760551	28.99	-89.14	SOUTH PASS
+8760579	29.015	-89.16	Port Eads, South Pass
+8760595	29.493	-89.173	Breton Islands
+8760668	30.127	-89.222	Grand Pass
+8760721	29.179	-89.259	Pilottown
+8760736	29.058	-89.272	Joseph Bayou
+8760742	29.823	-89.27	Comfort Island
+8760841	29.367	-89.345	Jack Bay
+8760889	29.387	-89.38	Grand Bay
+8760922	28.932	-89.407	Pilots Station East, SW Pass
+8760943	28.925	-89.418	SW Pass
+8760959	28.932	-89.428	Southwest Pass
+8761108	29.598	-89.618	Bay Gardene
+8761115	29.351	-89.54	Bay Pomme D'or
+8761212	29.25	-89.608	Empire Jetty
+8761289	29.287	-89.663	Bastian Island
+8761305	29.868	-89.673	Shell Beach, Lake Borgne
+8761402	30.167	-89.737	The Rigolets, U.S. Highway 90
+8761431	29.567	-89.763	Rat Bayou
+8761432	29.513	-89.765	Bayou Chene
+8761473	30.272	-89.793	Bayou BonFouca, Route 433
+8761487	30.065	-89.8	Chef Menteur, Chef Menteur Pass
+8761529	29.945	-89.835	MARTELLO CASTLE, LAKE BORGNE
+8761557	29.31	-89.853	Quatre Bayous Pass
+8761677	29.31	-89.938	Independence Island
+8761678	30.007	-89.937	Michoud Substation, ICWW
+8761687	29.275	-89.945	Barataria Pass
+8761724	29.263	-89.957	EAST POINT, GRAND ISLE
+8761732	29.427	-89.977	Manilla
+8761742	29.318	-89.98	Mendicant Island, Barataria Bay
+8761819	29.402	-90.038	TEXACO DOCK, HACKBERRY BAY
+8761826	29.21	-90.04	Caminada Pass (bridge)
+8761899	29.667	-90.112	Lafitte, Barataria Waterway
+8761927	30.027	-90.113	New Canal USCG station, Lake Pontchartrain
+8761993	30.378	-90.16	Tchefuncta River, Lake Pontchartrain
+8762075	29.114	-90.199	Port Fourchon
+8762084	29.248	-90.212	Leeville, Bayou LaFourche
+8762184	29.373	-90.265	Golden Meadow, Plaisance Canal
+8762223	29.077	-90.285	East Timbalier Island, Timbalier Bay
+8762329	29.47	-90.342	Bayou Faleau
+8762372	30.05	-90.368	East Bank 1, Norco, B. LaBranche
+8762481	29.128	-90.423	Pelican Islands, Timbalier Bay
+8762483	30.068	-90.39	I-10 BONNET CARRE FLOODWAY
+8762525	29.417	-90.447	Pointe Au Chien, Cut Off Canal
+8762675	29.087	-90.527	Timbalier Island, Timbalier Bay
+8762850	29.078	-90.587	Wine Island, Terrebonne Bay
+8762888	29.072	-90.64	E. ISLE DERNIERES, LAKE PELTO
+8762928	29.245	-90.662	Cocodrie, Terrebonne Bay
+8763206	29.063	-90.807	Caillou Boca
+8763506	29.063	-90.962	Raccoon Point, Caillou Bay
+8763535	29.175	-90.976	Texas Gas Platform, Caillou Bay
+8763719	28.915	-91.072	Ship Shoal Light
+8763843	29.342	-91.135	Fourleague Bay
+8764025	29.743	-91.23	Stouts Pass at Six Mile Lake
+8764044	29.668	-91.238	Tesoro Marine Terminal
+8764165	29.473	-91.305	Shell Island
+8764227	29.45	-91.338	LAWMA, Amerada Pass
+8764256	29.333	-91.353	Point Au Fer
+8764311	29.372	-91.385	Eugene Island
+8764314	29.368	-91.384	Eugene Island, North of, Atchafalaya Bay
+8764634	29.518	-91.555	Point Chevreuil
+8764706	29.42	-91.593	Rabbit Island, 5 miles south of
+8764931	29.735	-91.713	Cote Blanche Island, West Cote Blanche Bay
+8765026	29.485	-91.763	South Point, Marsh Island
+8765148	29.837	-91.838	Weeks Bay
+8765251	29.713	-91.88	Cypremort Point
+8765551	29.58	-92.035	Southwest Pass, Vermilion Bay
+8765568	29.523	-92.043	Lighthouse Point
+8765746	29.674	-92.135	Bayou Fearman, Vermillion Bay
+8765785	29.783	-92.156	Intracoastal City
+8765969	29.655	-92.251	Freshwater Bayou
+8765994	29.758	-92.264	Schooner Bayou, Vermillion Bay
+8766072	29.552	-92.305	Freshwater Canal Locks
+8766941	29.638	-92.767	Joseph Harbor
+8767095	29.863	-92.849	Catfish Point, Mermentau River
+8767403	29.775	-93.008	Mermentau River, Grand Chenier
+8767816	30.224	-93.222	Lake Charles
+8767911	29.994	-93.271	East Calcasieu Lake
+8767961	30.19	-93.301	Calcasieu Ship Channel, Bulk Terminal
+8768094	29.768	-93.343	Calcasieu Pass
+8768772	30.059	-93.523	Gum Cove, ICWW
+8769858	29.813	-93.862	East Sabine Lake
+8770475	29.867	-93.93	Port Arthur
+8770520	29.98	-93.882	Rainbow Bridge
+8770542	29.762	-95.344	Buffalo Bayou, Houston Ship Channel
+8770557	29.74	-94.832	Point Barrow, Trinity Bay
+8770559	29.713	-94.69	Round Point, Trinity Bay
+8770570	29.728	-93.87	Sabine Pass
+8770613	29.682	-94.985	Morgans Point, Barbours Cut
+8770625	29.68	-94.868	Umbrella Point, Trinity Bay
+8770653	29.847	-95.088	Cypress, San Jacinto River
+8770733	29.765	-95.078	Lynchburg Landing, San Jacinto River
+8770743	29.757	-95.09	Battleship Texas State Park
+8770752	29.624	-93.75	COX WC-53 Platform
+8770777	29.726	-95.266	Manchester, Houston Ship Channel
+8770808	29.595	-94.39	High Island, ICWW
+8770822	29.689	-93.842	Texas Point, Sabine Pass
+8770931	29.535	-94.782	Smith Point
+8770933	29.563	-95.067	Clear Lake
+8770971	29.515	-94.513	Rollover Pass
+8771013	29.481	-94.917	Eagle Point
+8771050	29.479	-93.64	Renaissance SA-13 Platform
+8771074	29.347	-93.635	Fieldwood WC-289 Platform
+8771165	29.431	-94.71	Sievers Cove, Goat Island
+8771262	29.391	-94.885	Texas City, Galveston Bay
+8771328	29.365	-94.78	Port Bolivar
+8771341	29.357	-94.725	Galveston Bay Entrance, North Jetty
+8771367	29.469	-93.72	Sabine Offshore Light (USCG S-1 Platform)
+8771416	29.327	-94.693	Galveston Bay Entrance, South Jetty
+8771450	29.31	-94.793	GALVESTON, Galveston Channel
+8771486	29.303	-94.897	GALVESTON RAILROAD BRIDGE
+8771510	29.285	-94.789	Galveston Pleasure Pier
+8771722	29.199	-94.988	Jamaica Beach, West Bay
+8771801	29.167	-95.125	Alligator Point, West Bay
+8771972	29.095	-95.113	San Luis Pass
+8772132	29.042	-95.175	Christmas Bay
+8772391	28.961	-95.367	Old Brazos River, Freeport
+8772440	28.948	-95.308	Freeport Harbor
+8772447	28.943	-95.302	USCG Freeport
+8772471	28.936	-95.294	Freeport Harbor
+8772479	28.93	-95.306	Freeport Entrance Jetty
+8772985	28.772	-95.617	Sargent, ICWW
+8773037	28.407	-96.712	Seadrift
+8773146	28.71	-95.914	East Matagorda
+8773259	28.641	-96.61	Port Lavaca
+8773701	28.452	-96.388	PORT O'CONNOR, MATAGORDA BAY
+8773767	28.427	-96.33	Matagorda Bay Entrance Channel
+8773808	28.403	-96.481	Barroom Bay
+8773896	28.365	-96.58	Shoalwater Flats, Espiritu Santo Bay
+8774230	28.228	-96.795	Aransas Wildlife Refuge
+8774513	28.118	-97.022	Copano Bay
+8774652	28.068	-97.196	Bayside, Copano Bay
+8774770	28.022	-97.047	Rockport
+8775083	27.908	-97.135	Conn Brown Harbor, Aransas Pass
+8775131	27.883	-97.343	Portland, Nueces Bay
+8775132	27.88	-97.273	La Qunita Channel North
+8775188	27.858	-97.475	White Point
+8775222	27.846	-97.521	Viola Turning Basin
+8775237	27.84	-97.073	Port Aransas
+8775241	27.837	-97.039	Aransas, Aransas Pass
+8775244	27.833	-97.486	Nueces Bay
+8775270	27.827	-97.05	Port Aransas (H. Caldwell Pier)
+8775283	27.819	-97.209	Enbridge, Ingleside
+8775296	27.815	-97.389	Texas State Aquarium, USS Lexington
+8775421	27.705	-97.28	Corpus Christi Naval Air Station
+8775792	27.633	-97.237	Packery Channel
+8775870	27.58	-97.217	Corpus Christi, Bob Hall Pier
+8778485	26.564	-97.276	Padre Island, Port Mansfield Channel Ent.
+8779280	26.262	-97.285	Realitos Pennisula, Laguna Madre
+8779724	26.078	-97.17	Queen Isabella Causeway (east end)
+8779739	26.072	-97.192	Queen Isabella Causeway (west end)
+8779748	26.073	-97.168	South Padre Island C.G. Station
+8779749	26.067	-97.155	South Padre Island, Brazos Santiago Pass
+8779750	26.068	-97.157	PADRE ISLAND (south end)
+8779768	26.052	-97.182	South Bay entrance
+8779770	26.061	-97.216	Port Isabel
+8779911	26.002	-97.299	San Martin Lake Channel
+9410032	33.005	-118.557	Wilson Cove, San Clemente Island
+9410068	33.267	-119.497	San Nicolas Island
+9410079	33.345	-118.325	Avalon, Santa Catalina Island
+9410092	33.432	-118.503	Catalina Harbor, Santa Catalina Island
+9410120	32.578	-117.135	Imperial Beach
+9410135	32.629	-117.108	South San Diego Bay
+9410152	32.665	-117.118	National City, San Diego Bay
+9410166	32.703	-117.235	San Diego, Quarantine Station
+9410170	32.716	-117.177	SAN DIEGO (Broadway)
+9410196	32.794	-117.224	Mission Bay, Campland
+9410230	32.867	-117.257	La Jolla (Scripps Institution Wharf)
+9410580	33.603	-117.883	Newport Bay Entrance, Corona del Mar
+9410583	33.6	-117.9	Balboa Pier, Newport Beach
+9410599	33.63	-117.958	Santa Ana River entrance (inside)
+9410650	33.707	-118.273	Cabrillo Beach
+9410660	33.72	-118.272	LOS ANGELES (Outer Harbor)
+9410678	33.748	-118.216	Long Beach Fire Boat Pier
+9410680	33.752	-118.227	Long Beach, Terminal Island
+9410686	33.772	-118.21	Long Beach, Inner Harbor
+9410738	33.847	-118.398	King Harbor, Santa Monica Bay
+9410777	33.908	-118.433	El Segundo, Santa Monica Bay
+9410840	34.008	-118.5	Santa Monica, Municipal Pier
+9410962	34.008	-120.047	Bechers Bay, Santa Rosa Island
+9410971	34.02	-119.683	Prisoners Harbor, Santa Cruz Island
+9410988	34.057	-120.355	Cuyler Harbor, San Miguel Island
+9411065	34.148	-119.203	Port Hueneme
+9411189	34.267	-119.283	Ventura
+9411270	34.348	-119.443	Rincon Island, Mussel Shoals
+9411340	34.405	-119.692	Santa Barbara
+9411399	34.469	-120.228	Gaviota State Park, Pacific Ocean
+9411406	34.469	-120.682	Oil Platform Harvest
+9412110	35.169	-120.754	PORT SAN LUIS
+9412553	35.642	-121.188	San Simeon
+9412802	35.95	-121.482	Mansfield Cone
+9413375	36.52	-121.94	Carmel Cove, Carmel Bay
+9413450	36.609	-121.891	MONTEREY, MONTEREY BAY
+9413616	36.802	-121.79	Moss Landing, Ocean Pier
+9413617	36.802	-121.787	General Fish Company Pier
+9413623	36.81	-121.785	Elkhorn Slough, Highway 1 Bridge
+9413624	36.813	-121.758	Pacific Mariculture Dock
+9413626	36.813	-121.787	Elkhorn Yacht Club
+9413631	36.818	-121.747	Elkhorn, Elkhorn Slough
+9413643	36.833	-121.745	Tidal Creek, Elkhorn Slough
+9413651	36.841	-121.745	Kirby Park, Elkhorn Slough
+9413663	36.857	-121.755	Elkhorn Slough railroad bridge
+9413745	36.958	-122.017	Santa Cruz, Monterey Bay
+9413878	37.108	-122.338	Ano Nuevo Island
+9414131	37.502	-122.482	Pillar Point Harbor, Half Moon Bay
+9414262	37.7	-123	Southeast Farallon Island
+9414275	37.775	-122.513	Ocean Beach, outer coast
+9414290	37.806	-122.466	SAN FRANCISCO (Golden Gate)
+9414305	37.81	-122.413	San Francisco, North Point, Pier 41
+9414317	37.79	-122.387	Rincon Point, Pier 22 1/2
+9414334	37.758	-122.383	Potrero Point
+9414358	37.73	-122.357	Hunters Point
+9414367	37.937	-121.333	Borden Highway Bridge, San Joaquin River
+9414391	37.667	-122.39	South San Francisco
+9414392	37.665	-122.377	Oyster Point Marina
+9414402	37.65	-122.377	Point San Bruno
+9414413	37.637	-122.383	Seaplane Harbor
+9414449	37.592	-122.313	Coyote Point Marina
+9414458	37.58	-122.253	San Mateo Bridge (west end)
+9414483	37.552	-122.243	Bay Slough, west end
+9414486	37.545	-122.222	Bay Slough, east end
+9414501	37.533	-122.193	Redwood Creek Marker 8
+9414505	37.508	-122.21	Corkscrew Slough
+9414506	37.513	-122.08	Newark Slough
+9414507	37.505	-122.192	West Point Slough
+9414509	37.507	-122.115	Dumbarton Highway Bridge
+9414511	37.502	-122.223	Smith Slough
+9414513	37.495	-122.213	Granite Rock, Redwood Creek
+9414519	37.493	-122.042	Mowry Slough
+9414523	37.507	-122.212	Redwood City, Wharf 5
+9414525	37.458	-122.105	Palo Alto Yacht Harbor
+9414539	37.467	-122.067	Calaveras Point, west of
+9414549	37.435	-122.007	Upper Guadalupe Slough
+9414551	37.423	-121.975	Gold Street Bridge, Alviso Slough
+9414561	37.447	-121.963	Coyote Creek, Tributary no.1
+9414575	37.465	-122.023	Coyote Creek, Alviso Slough
+9414609	37.552	-122.162	South Bay Wreck
+9414621	37.563	-122.128	Coyote Hills Slough entrance
+9414632	37.595	-122.145	Alameda Creek
+9414637	37.608	-122.182	San Mateo Bridge (east end)
+9414688	37.695	-122.192	San Leandro Marina
+9414711	37.732	-122.208	Oakland Airport
+9414724	37.748	-122.235	San Leandro Channel, San Leandro Bay
+9414746	37.772	-122.235	Oakland Harbor, Park Street Bridge
+9414750	37.772	-122.3	Alameda
+9414763	37.795	-122.283	Oakland Harbor, Grove Street
+9414764	37.795	-122.282	Oakland Inner Harbor
+9414765	37.795	-122.33	Oakland Pier
+9414767	37.793	-122.315	Alameda Naval Air Station
+9414777	37.805	-122.338	Oakland Middle Harbor
+9414779	37.81	-122.327	Oakland, Matson Wharf
+9414782	37.81	-122.36	Yerba Buena Island
+9414785	37.82	-121.447	Grant Line Canal (drawbridge)
+9414792	37.827	-122.417	Alcatraz Island
+9414806	37.847	-122.477	Sausalito
+9414811	38.183	-121.923	Bradmoor Island, Nurse Slough
+9414816	37.865	-122.307	Berkeley
+9414817	37.86	-122.443	Angel Island (west side)
+9414818	37.863	-122.42	Angel Island, East Garrison
+9414819	37.865	-122.493	Sausalito, Corps of Engineers Dock
+9414835	37.892	-121.488	Borden Highway Bridge, Middle River
+9414836	37.883	-121.577	Borden Highway Bridge, Old River
+9414837	37.892	-122.443	Point Chauncey
+9414843	37.898	-122.32	Point Isabel
+9414849	37.91	-122.358	Richmond Inner Harbor
+9414863	37.928	-122.4	Chevron Oil Company Pier, Richmond
+9414866	37.935	-121.435	Holt, Whiskey Slough
+9414868	37.938	-121.56	Orwood, Old River
+9414873	37.945	-122.475	Point San Quentin
+9414874	37.943	-122.513	Corte Madera Creek
+9414881	37.958	-122.425	Point Orient
+9414883	37.958	-121.29	Stockton
+9414906	37.818	-122.528	Point Bonita, Bonita Cove
+9414958	37.908	-122.678	Bolinas Lagoon
+9415009	37.993	-122.447	Point San Pedro
+9415020	37.994	-122.974	Point Reyes
+9415021	37.995	-121.42	Blackslough Landing
+9415052	38.015	-122.503	Gallinas, Gallinas Creek
+9415053	38.012	-121.638	Dutch Slough
+9415056	38.015	-122.363	Pinole Point
+9415064	38.02	-121.815	Antioch
+9415074	38.023	-122.292	Hercules, Refugio Landing
+9415095	38.033	-121.583	Irish Landing, Sand Mound Slough
+9415096	38.037	-121.88	Pittsburg, New York Slough
+9415102	38.035	-122.125	Martinez-Amorco Pier
+9415105	38.05	-121.497	Wards Island, Little Connection Slough
+9415111	38.043	-122.13	Benicia
+9415112	38.043	-121.918	Mallard Island Ferry Wharf
+9415117	38.045	-121.42	Bishop Cut, Disappointment Slough
+9415142	38.058	-122.243	Selby
+9415143	38.058	-122.223	Crockett
+9415144	38.056	-122.04	PORT CHICAGO, SUISUN BAY
+9415145	38.055	-121.657	False River
+9415149	38.062	-121.555	Prisoners Point
+9415165	38.112	-122.273	Vallejo, Mare Island Strait
+9415176	38.073	-121.848	Collinsville
+9415193	38.087	-121.685	Threemile Slough entrance
+9415205	38.077	-121.885	Montezuma Slough
+9415218	38.07	-122.25	Mare Island
+9415227	38.1	-122.033	Point Buckler
+9415228	38.113	-122.868	Inverness, Tomales Bay
+9415229	38.098	-121.568	Korths Harbor, San Joaquin River
+9415236	38.107	-121.7	Threemile Slough
+9415252	38.115	-122.506	Petaluma River entrance
+9415257	38.11	-121.498	Terminous, South Fork
+9415265	38.128	-122.073	Suisun Slough entrance
+9415266	38.127	-122.1	Pierce Harbor, Goodyear Slough
+9415287	38.125	-121.578	Georgiana Slough entrance
+9415307	38.137	-121.907	Meins Landing, Montezuma Slough
+9415316	38.145	-121.692	Rio Vista
+9415320	38.147	-122.883	Reynolds, Tomales Bay
+9415338	38.157	-122.407	Sonoma Creek
+9415339	38.162	-122.893	Marshall, Tomales Bay
+9415344	38.162	-122.55	Hog Island, San Antonio Creek
+9415379	38.18	-122.045	Joice Island, Suisun Slough
+9415396	38.19	-122.917	Blakes Landing, Tomales Bay
+9415402	38.187	-121.98	Montezuma Slough Bridge
+9415414	38.183	-121.655	Steamboat Slough, Snug Harbor Marina
+9415415	38.192	-122.312	Edgerley Island, Napa River
+9415446	38.21	-122.307	Brazos Drawbridge, Napa River
+9415447	38.21	-122.427	Wingo, Sonoma Creek
+9415469	38.228	-122.977	Tomales Bay entrance
+9415478	38.227	-121.49	New Hope Bridge
+9415498	38.237	-122.03	Suisun City, Suisun Slough
+9415565	38.277	-121.495	Snodgrass Slough
+9415584	38.228	-122.613	Upper drawbridge, Petaluma River
+9415623	38.298	-122.28	Napa, Napa River
+9415625	38.308	-123.055	Bodega Harbor entrance
+9415846	38.417	-121.523	Clarksburg
+9416024	38.513	-123.245	Fort Ross
+9416131	38.562	-121.546	Port of West Sacramento
+9416174	38.58	-121.507	Sacramento
+9416409	38.704	-123.449	Green Cove
+9416841	38.915	-123.711	ARENA COVE
+9417426	39.426	-123.805	NOYO HARBOR
+9417624	39.633	-123.783	Westport
+9418024	40.025	-124.058	Shelter Cove
+9418637	40.637	-124.282	Cockrobin Island Bridge, Eel River
+9418686	40.687	-124.222	Hookton Slough
+9418723	40.723	-124.222	Fields Landing
+9418757	40.757	-124.193	Elk River Railroad Bridge
+9418767	40.767	-124.217	HUMBOLDT BAY (North Spit)
+9418778	40.778	-124.197	Bucksport
+9418801	40.807	-124.167	Eureka
+9418802	40.807	-124.142	Eureka Slough Bridge
+9418817	40.827	-124.18	Samoa
+9418851	40.85	-124.117	Arcata Wharf
+9418865	40.865	-124.148	Mad River Slough, Arcata Bay
+9419059	41.057	-124.147	Trinidad Harbor
+9419750	41.746	-124.184	CRESCENT CITY
+9419945	41.945	-124.201	Pyramid Point, Smith River
+9430104	42.043	-124.285	Brookings, Chetco Cove
+9431011	42.422	-124.419	Gold Beach, Rogue River
+9431647	42.739	-124.498	Port Orford
+9432373	43.12	-124.413	Bandon, Coquille River
+9432436	43.158	-124.182	Rink Creek Entrance, Coquille River
+9432780	43.345	-124.322	CHARLESTON
+9432845	43.38	-124.215	Coos Bay
+9432864	43.392	-124.28	Empire
+9432879	43.377	-124.297	Sitka Dock, Coos Bay
+9433445	43.675	-124.192	Umpqua River Entrance, Half Moon Bay
+9433501	43.708	-124.098	Reedsport
+9434032	43.967	-124.103	Florence, Siuslaw River
+9434068	43.985	-124.045	Cushman, Siuslaw River
+9434098	44.002	-124.123	Florence USCG Pier, Siuslaw River
+9434132	44.017	-124.13	Siuslaw River Entrance
+9434938	44.413	-123.99	Drift Creek, Alsea River
+9434939	44.434	-124.058	Waldport, Alsea Bay
+9435308	44.593	-124.008	Weiser Point, Yaquina River
+9435362	44.617	-123.937	TOLEDO
+9435380	44.625	-124.045	Southbeach
+9435385	44.627	-124.055	YAQUINA USCG STA, NEWPORT
+9435827	44.81	-124.058	Depoe Bay
+9435992	44.88	-123.964	Chinook Bend, Siletz River
+9436031	44.897	-124	Kernville, Siletz River
+9436101	44.927	-124.013	Taft, Siletz Bay
+9436381	45.048	-124.007	Cascade Head, Salmon River
+9437262	45.43	-123.945	Netarts, Netarts Bay
+9437331	45.46	-123.845	Tillamook, Hoquarten Slough
+9437381	45.482	-123.902	Dick Point
+9437540	45.555	-123.919	Garibaldi
+9437581	45.568	-123.943	Barview
+9437585	45.57	-123.965	North Jetty, Tillamook Bay
+9437815	45.67	-123.925	Brighton
+9437908	45.71	-123.89	Nehalem
+9437954	45.734	-123.876	North Fork, Nehalem River
+9438125	45.812	-122.827	Multnomah Channel
+9438772	46.124	-123.804	Cathcart Landing, Youngs River
+9439011	46.202	-123.945	Hammond, Oregon
+9439023	46.187	-123.86	Astoria (Port Docks), Oreg.
+9439026	46.172	-123.842	Astoria (Youngs Bay), Oreg.
+9439040	46.207	-123.768	ASTORIA (Tongue Point), Oreg.
+9439054	46.175	-123.678	Settlers Point, Oreg.
+9439069	46.187	-123.588	Knappa, Knappa Slough
+9439099	46.16	-123.405	Wauna
+9439189	45.697	-122.868	Rocky Point
+9439201	45.865	-122.797	Saint Helens
+9439221	45.51	-122.673	Portland Morrison Street Bridge
+9440047	45.578	-122.382	Washougal
+9440079	45.62	-122.02	Beacon Rock State Park
+9440083	45.631	-122.696	Vancouver
+9440171	45.742	-122.755	Knapp Landing, Willow Bar
+9440357	45.987	-122.837	Temco Kalama Terminal
+9440422	46.106	-122.954	Longview
+9440482	46.152	-123.29	Cape Horn
+9440483	46.152	-123.039	Barlow Point
+9440563	46.258	-123.848	Hungry Harbor, Wash.
+9440569	46.27	-123.457	Skamokawa
+9440572	46.268	-124.037	Fort Canby, Jetty 'A', Wash.
+9440573	46.272	-123.948	Chinook, Baker Bay, Wash.
+9440574	46.273	-124.072	Columbia River entrance (N. Jetty)
+9440581	46.281	-124.046	Cape Disappointment
+9440597	46.303	-124.04	Ilwaco, Baker Bay, Wash.
+9440650	46.372	-123.95	Greenhead Slough
+9440662	46.388	-123.84	Naselle River, 4 miles above swing bridge
+9440691	46.43	-123.903	Naselle River, swing bridge
+9440723	46.468	-123.945	Paradise Point, Long Island
+9440747	46.502	-124.023	Nahcotta
+9440813	46.587	-123.91	Palix River, south fork
+9440846	46.623	-123.945	Bay Center, Palix River
+9440875	46.663	-123.798	South Bend, Willapa River
+9440886	46.683	-123.755	Raymond, Willapa River
+9440910	46.708	-123.967	Toke Point
+9441038	46.862	-124.06	Bay City, South Bay
+9441098	46.907	-123.998	Markham
+9441102	46.904	-124.105	Westport, Point Chehalis
+9441156	46.95	-124.128	Point Brown
+9441158	46.967	-123.778	Cosmopolis, Chehalis River
+9441187	46.968	-123.853	ABERDEEN
+9441627	47.303	-124.27	Point Grenville
+9442388	47.907	-124.647	James Island
+9442396	47.913	-124.636	La Push, Quillayute River
+9442705	48.171	-124.737	Tskawahyah Island, Cape Alava
+9442861	48.297	-124.672	Makah Bay
+9442971	48.392	-124.737	Tatoosh Island, Cape Flattery
+9443090	48.371	-124.602	NEAH BAY
+9443361	48.263	-124.297	Sekiu, Clallam Bay
+9443551	48.187	-124.062	Jim Creek
+9443644	48.175	-123.95	Twin Rivers
+9443826	48.162	-123.725	Crescent Bay
+9444090	48.125	-123.44	Port Angeles
+9444122	48.14	-123.413	Ediz Hook, Port Angeles
+9444471	48.167	-123.117	Dungeness
+9444555	48.082	-123.043	Sequim Bay entrance
+9444705	48.058	-122.917	Gardiner, Discovery Bay
+9444900	48.111	-122.76	PORT TOWNSEND
+9444971	48.058	-122.692	Mystery Bay, Marrowstone Island
+9444972	48.092	-122.69	Marrowstone Point
+9445016	47.927	-122.617	Foulweather Bluff
+9445017	47.925	-122.68	Port Ludlow
+9445059	47.858	-122.58	Port Gamble
+9445088	47.815	-122.657	Lofall
+9445133	47.748	-122.727	Bangor Wharf
+9445246	47.762	-122.85	Whitney Point, Dabob Bay
+9445269	47.712	-122.822	Zelatched Point, Dabob Bay
+9445272	47.8	-122.858	Quilcene, Quilcene Bay, Dabob Bay
+9445293	47.665	-122.912	Pleasant Harbor
+9445303	47.642	-122.828	Seabeck, Seabeck Bay
+9445326	47.603	-122.982	Triton Head
+9445388	47.508	-123.052	Ayock Point
+9445441	47.418	-122.9	Lynch Cove Dock
+9445478	47.358	-123.098	Union
+9445526	47.918	-122.545	Hansville
+9445639	47.797	-122.493	Kingston, Appletree Cove
+9445683	47.747	-122.477	Port Jefferson
+9445719	47.725	-122.638	Poulsbo, Liberty Bay
+9445753	47.705	-122.525	Port Madison
+9445832	47.652	-122.615	Brownsville, Port Orchard
+9445882	47.62	-122.515	Eagle Harbor, Bainbridge Island
+9445901	47.61	-122.66	Tracyton, Dyes Inlet
+9445913	47.597	-122.51	Port Blakely
+9445938	47.573	-122.543	Clam Bay, Rich Passage
+9445958	47.562	-122.623	Bremerton, Sinclair Inlet, Port Orchard
+9445993	47.523	-122.517	Harper, Yukon Harbor
+9446025	47.512	-122.463	Point Vashon, Vashon Island
+9446248	47.4	-122.328	Des Moines, East Passage
+9446254	47.395	-122.463	Burton, Quartermaster Hbr. (inside), Vashon I.
+9446281	47.383	-122.823	Allyn, Case Inlet
+9446291	47.378	-122.634	Wauna, Carr Inlet
+9446366	47.342	-122.775	Vaughn, Case Inlet
+9446369	47.34	-122.588	Gig Harbor
+9446375	47.333	-122.507	Tahlequah, Neil Pt., Dalco Passage, Vashon I.
+9446451	47.302	-122.682	Horsehead Bay, Carr Inlet
+9446484	47.267	-122.413	Tacoma, Commencement Bay, Sitcum Waterway
+9446486	47.272	-122.552	Tacoma Narrows Bridge
+9446489	47.282	-122.923	Walkers Landing, Pickering Passage
+9446491	47.28	-122.652	Arletta, Hale Passage
+9446500	47.275	-122.758	Home, Von Geldern Cove, Carr Inlet
+9446583	47.247	-122.862	McMicken Island, Case Inlet
+9446628	47.215	-123.083	Shelton, Oakland Bay
+9446638	47.21	-122.753	Longbranch, Filucy Bay
+9446666	47.197	-122.938	Arcadia, Totten Inlet
+9446671	47.167	-122.763	Devils Head, Drayton Passage
+9446705	47.18	-122.675	Yoman Point, Anderson Island, Balch Passage
+9446714	47.173	-122.603	Steilacoom, Cormorant Passage
+9446742	47.157	-123.008	Barron Point, Little Skookum Inlet Entrance
+9446752	47.155	-122.838	Henderson Inlet
+9446800	47.142	-122.903	Dofflemeyer Point, Boston Hbr., Budd Inlet
+9446804	47.153	-122.675	SANDY POINT ANDERSON ISLAND, PUGET SOUND
+9446807	47.098	-122.895	Budd Inlet, Olympia Shoal
+9446828	47.118	-122.665	Dupont Wharf, Nisqually Reach
+9446969	47.06	-122.903	Olympia, Budd Inlet
+9447029	47.535	-122.322	Duwamish Waterway, Eighth Ave. South
+9447110	47.585	-122.362	Lockheed Shipyard, Harbor Island
+9447130	47.603	-122.339	SEATTLE (Madison St.), Elliott Bay
+9447265	47.688	-122.403	Meadow Point, Shilshole Bay
+9447427	47.813	-122.383	Edmonds
+9447659	47.98	-122.223	Everett
+9447717	48.035	-122.227	Priest Point
+9447773	48.065	-122.288	Tulalip
+9447814	47.94	-122.357	Glendale, Whidbey Island
+9447854	48.033	-122.607	Bush Point, Whidbey Island
+9447855	48.027	-122.535	Holly Farms Harbor, Holmes Harbor, Whidbey I.
+9447856	48.035	-122.377	Sandy Point, Whidbey Island
+9447883	48.105	-122.57	Greenbank, Whidbey Island
+9447905	48.158	-122.668	Admiralty Head
+9447929	48.223	-122.69	Coupeville, Penn Cove, Whidbey Island
+9447934	48.232	-122.765	Point Partridge, Whidbey Island
+9447951	48.283	-122.728	Sunset Beach, Whidbey Island
+9447952	48.287	-122.617	Crescent Harbor, N. Whidbey Island
+9447973	48.343	-122.686	NAS Whidbey Island
+9447985	48.317	-122.837	Smith Island
+9447993	48.397	-122.587	Ala Spit, Whidbey Island
+9447995	48.402	-122.623	Cornet Bay, Whidbey Island, Deception Pass
+9448009	48.088	-122.322	Spee-Bi-Dah
+9448043	48.107	-122.347	Tulare Beach, Port Susan
+9448094	48.137	-122.367	Kayak Point
+9448558	48.392	-122.497	La Conner, Swinomish Channel
+9448576	48.4	-122.548	Sneeoosh Point
+9448601	48.413	-122.615	Yokeko Point, Deception Pass
+9448614	48.415	-122.652	Deception Pass St. Park, Bowman Bay, Fidalgo I.
+9448657	48.445	-122.555	Turner Bay, Similk Bay
+9448682	48.458	-122.513	Swinomish Channel ent., Padilla Bay
+9448683	48.46	-122.695	Burrows Bay (Allan Island)
+9448772	48.507	-122.677	Ship Harbor, Fidalgo Island
+9448794	48.518	-122.62	Anacortes, Guemes Channel
+9448876	48.565	-122.722	Strawberry Bay, Cypress Island
+9448918	48.587	-122.748	Tide Point, Cypress Island
+9449161	48.717	-122.708	Village Point, Lummi Island
+9449184	48.73	-122.67	Gooseberry Point
+9449211	48.745	-122.495	Bellingham
+9449292	48.79	-122.708	Sandy Point, Lummi Bay
+9449424	48.863	-122.759	CHERRY POINT
+9449639	48.975	-123.083	POINT ROBERTS, PUGET SOUND
+9449679	48.992	-122.765	Blaine, Semiahmoo Bay
+9449704	48.787	-122.97	Patos Island Wharf
+9449712	48.757	-122.897	Echo Bay, Sucia Islands
+9449746	48.687	-123.038	WALDRON ISLAND, PUGET SOUND
+9449771	48.647	-122.87	Rosario, East Sound, Orcas Island
+9449798	48.6	-122.95	Orcas, Orcas Island
+9449828	48.582	-123.17	Hanbury Point, Mosquito Pass, San Juan I.
+9449834	48.61	-123.155	Roche Harbor, San Juan Island
+9449856	48.485	-123.083	Kanaka Bay, San Juan Island
+9449880	48.545	-123.013	Friday Harbor, San Juan Island
+9449904	48.585	-122.928	Shaw Island, Ferry Terminal, Harney Channel
+9449911	48.572	-122.885	Upright Head, Lopez Island
+9449932	48.535	-122.797	Armitage Island, Thatcher Pass
+9449982	48.447	-122.9	Richardson, Lopez Island
+9449988	48.443	-122.805	TELEGRAPH BAY, PUGET SOUND
+9449994	48.425	-122.853	Aleck Bay, Lopez Island
+9450041	54.727	-132.302	Minnie Bay
+9450055	54.748	-132.855	Security Cove
+9450104	54.82	-130.7	Nakat Harbor, Alaska
+9450125	54.85	-132.83	American Bay, Kaigani Strait
+9450139	54.872	-132.322	Hunter Bay
+9450142	54.877	-131.3	Kelp Island Passage, Duke Island
+9450158	54.9	-132.653	Elbow Bay
+9450172	54.92	-131.255	Morse Cove, Duke Island
+9450176	54.927	-132.522	Kassa Inlet entrance
+9450192	54.944	-130.336	Hidden Inter Entrance, Pearse Inlet
+9450212	54.98	-132.007	Ingraham Bay, Prince of Wales Island
+9450226	55	-132.592	Mabel Island
+9450244	55.027	-132.013	Menefee Anch., Prince of Wales Island
+9450254	55.042	-130.98	Kah Shakes Cove
+9450258	55.047	-132.577	Keete Island, Nutkwa Inlets
+9450271	55.067	-132.12	Niblack Anchorage, Moira Sound
+9450272	55.067	-133.2	Sakie Bay
+9450273	55.067	-131.542	Tamgas Harbor, Annette Island
+9450281	55.08	-132.49	Keete Inlet
+9450282	55.082	-132.632	Mud Bay
+9450283	55.083	-133.017	View Cove
+9450296	55.1	-131.217	Custom House Cove, Mary Island
+9450305	55.117	-130.798	Boca de Quadra
+9450312	55.127	-133.167	Sea Otter Harbor
+9450314	55.128	-131.567	Metlakatla, Port Chester
+9450339	55.167	-131.797	Nehenta Bay, Gravina Island
+9450341	55.167	-132.87	South Pass, Sukkwan Strait
+9450351	55.182	-132.795	Saltery Point
+9450364	55.202	-132.823	HYDABURG, SUKKWAN STRAIT
+9450366	55.205	-132.94	North Pass, West End
+9450369	55.21	-132.625	Copper Harbor
+9450373	55.213	-132.095	Lancaster Cove, Cholmondeley Sound
+9450382	55.228	-131.133	Alva Bay, Revillagigedo Island
+9450387	55.233	-133.043	Natalia Point
+9450399	55.252	-132.3	Divide Head, Cholmondeley Sound
+9450406	55.263	-133.115	Block Island, Tlevak Narrows
+9450413	55.275	-132.967	Soda Bay
+9450421	55.285	-132.622	Sulzer
+9450460	55.332	-131.626	Ketchikan
+9450463	55.352	-132.938	TROCADERO BAY
+9450483	55.383	-131.235	Mop Point, Thorne Arm
+9450492	55.398	-131.727	Ward Cove
+9450495	55.402	-132.328	Saltery Cove, Skowl Arm
+9450511	55.427	-131.847	Vallenar Point
+9450533	55.462	-131.505	Coon Island, George Inlet
+9450544	55.48	-132.645	Hollis Anchorage
+9450551	55.488	-133.142	Craig, Klawock Inlet
+9450578	55.533	-133.637	Steamboat Bay, Noyes Island
+9450581	55.535	-132.397	Kasaan
+9450584	55.542	-133.315	Cruz Pass, San Fernando Island
+9450618	55.593	-133.152	Shinaku Inlet
+9450623	55.6	-132.95	Big Salt Lake
+9450624	55.602	-131.632	Loring, Naha Bay
+9450625	55.602	-132.512	Lindeman Cove
+9450651	55.642	-130.645	Rudyerd Bay
+9450679	55.683	-133.587	Anguilla Island
+9450695	55.713	-130.904	Hut Point, Behm Canal
+9450711	55.722	-133.35	Nossuk Bay, Tonowek Bay
+9450729	55.76	-130.177	Davis River entrance, Alaska
+9450753	55.788	-132.191	Magnetic Point, Union Bay, Earnest Sound
+9450768	55.812	-133.605	Port Alice, Heceta Island
+9450815	55.88	-132.595	Ratz Harbor, Prince of Wales Island
+9450817	55.883	-133.243	Tuxekan, 0.5 mile south of
+9450829	55.903	-134.118	Coronation Island
+9450831	55.904	-130.011	Hyder, Portland Canal
+9450836	55.913	-131.797	Yes Cannery, Yes Bay
+9450851	55.937	-133.325	El Capitan Island
+9450859	55.95	-133.662	Edna Bay
+9450862	55.955	-133.81	Pole Anchorage, Kosciusko Island
+9450879	55.983	-131.175	Fitzgibbon Cove
+9450904	56.023	-132.92	Lake Bay
+9450906	56.047	-132.862	Beck Island, Clarence Strait
+9450913	56.037	-134.115	Affleck Canal entrance, Kuiu Island
+9450914	56.038	-131.095	Burrough Bay, Behm Canal
+9450937	56.073	-133.313	El Capitan Passage, S. of Devilfish Bay
+9450938	56.058	-132.968	Thorne Island, Whale Passage
+9450943	56.082	-133.97	Point St. Albans
+9450970	56.118	-132.078	Thoms Point, Zimovia Strait
+9450973	56.127	-132.895	Blashke Island
+9450982	56.14	-133.61	Shakan Bay Entrance
+9450987	56.148	-133.46	Shakan Strait, Kosciusko Island
+9450988	56.15	-134.133	Kell Bay, Affleck Canal, Kuiu Island
+9450997	56.163	-133.33	El Capitan Passage, W. of Aneskett Pt.
+9450998	56.163	-133.413	El Capitan Passage, Dry Pass
+9451001	56.167	-134.245	Table Bay, Kuiu Island
+9451005	56.178	-132.697	Point Harrington
+9451012	56.183	-131.572	Bradfield Canal, Ernest Sound
+9451037	56.22	-132.297	Village Rock, Zimovia Strait
+9451054	56.247	-134.647	Port Alexander, Baranof Island
+9451074	56.277	-132.985	Bushy Island, Snow Passage
+9451082	56.288	-133.962	Port Beauclerc, Kuiu Island
+9451093	56.305	-134.238	Port Malmesbury, Kuiu Island
+9451095	56.308	-133.6	Port Protection, Prince of Wales Island.
+9451124	56.353	-132.553	Reef Point, Stikine Strait
+9451148	56.388	-133.883	Reid Bay
+9451151	56.392	-134.66	Port Walter, Baranof Island
+9451152	56.392	-132.169	Madan Bay
+9451163	56.41	-133.793	Sumner Island
+9451204	56.47	-132.387	Wrangell, Wrangell Island
+9451238	56.522	-132.542	Greys Island
+9451247	56.535	-133.767	Monte Carlo Island
+9451263	56.558	-132.963	Point Lockwood, Woewodski Island
+9451281	56.585	-132.542	Blaquiere Point
+9451287	56.595	-132.987	Beecher Pass
+9451301	56.615	-132.575	Dry Strait
+9451317	56.638	-132.927	Anchor Point
+9451321	56.643	-133.152	Castle Islands, Duncan Canal
+9451335	56.663	-132.617	Cosmos Point
+9451346	56.677	-132.933	Papke's Landing
+9451349	56.682	-133.737	The Summit
+9451376	56.722	-135.075	Dorothy Cove, Necker Bay
+9451421	56.787	-135.393	Golf Island, Necker Island
+9451422	56.788	-132.502	Leconte Bay
+9451434	56.8	-132.98	Turn Point
+9451438	56.812	-133.787	Entrance Island
+9451439	56.815	-132.957	Petersburg
+9451467	56.857	-134.723	Red Bluff Bay
+9451468	56.857	-135.52	Symonds Bay, Biorka Island
+9451497	56.903	-134.303	Saginaw Bay, Kuiu Island
+9451528	56.948	-133.895	Kake Harbor, Keku Strait
+9451561	56.997	-132.785	Thomas Bay
+9451600	57.051	-135.344	Sitka
+9451625	57.088	-134.825	Baranof, Warm Spring Bay
+9451634	57.113	-134.38	Herring Bay
+9451706	57.188	-134.287	Eliza Harbor, Admiralty Island
+9451717	57.217	-134.868	Kasnyku Bay
+9451718	57.218	-133.512	Cleveland Passage, Whitney Island
+9451725	57.228	-135.537	Olga Point, Olga Strait
+9451741	57.25	-135.567	Whitestone Narrows, Neva Strait
+9451781	57.307	-134.133	Cannery Cove, Pybus Bay
+9451785	57.295	-133.797	The Brothers
+9451798	57.325	-133.183	Port Houghton (Inside)
+9451802	57.337	-135.723	Scraggy Point
+9451805	57.34	-135.707	Scraggy Island
+9451826	57.372	-135.618	Haley Anchorage, Fish Bay
+9451851	57.407	-133.42	Hobart Bay
+9451853	57.41	-135.627	Serguis Narrows
+9451858	57.417	-135.89	Klokachef Island
+9451859	57.418	-135.583	Bear Bay
+9451895	57.47	-134.565	Killisnoo
+9451906	57.483	-133.96	Gambier Bay (cannery wharf)
+9451909	57.487	-133.898	Good Island, Gambier Bay
+9451936	57.515	-135.555	Povorotni Island, Pogibshi Point
+9451953	57.533	-134.417	Target Island, Mitchell Bay
+9451962	57.543	-133.498	Windham Bay
+9451979	57.562	-135.412	Nismeni Cove
+9452005	57.522	-133.055	Upper Endicott Arm, North Shore
+9452017	57.688	-133.143	Ford's Terror, Stephens Pass
+9452022	57.878	-133.19	Sawyer Island, Tracy Arm
+9452064	57.718	-133.578	Holkham Bay, Wood Spit
+9452067	57.76	-133.603	Holkham Bay, Tracy Arm Entrance
+9452081	58.117	-133.69	Port Snettisham, Speel River Arm
+9452082	58.097	-133.742	Port Snettisham, Crib Point
+9452089	58.022	-133.807	Sharp Point, Speel Arm
+9452123	58.068	-134.012	Taku Harbor
+9452124	58.409	-134.006	Taku Point, Taku Inlet
+9452128	57.678	-134.038	Rasp Ledge, Seymour Canal
+9452133	58.223	-134.06	Greely Point, Taku Inlet
+9452210	58.299	-134.411	Juneau
+9452249	58.183	-134.587	Young Bay
+9452263	58.382	-134.645	Auke Bay
+9452294	58.085	-134.777	Hawk Inlet Entrance
+9452318	58.322	-134.878	Barlow Cove, Mansfield Peninsula
+9452321	58.255	-134.895	Funter, Funter Bay
+9452328	57.967	-134.935	False Bay, Chatham Strait
+9452336	58.498	-134.965	Lincoln Island
+9452346	58.752	-135.028	Cove Point, Berner's Bay
+9452368	58.215	-135.127	Swanson Harbor
+9452386	57.779	-135.219	Tenakee Springs, Tenakee Inlet
+9452391	58.713	-135.232	William Henry Bay
+9452400	59.451	-135.328	Skagway, Taiya Inlet
+9452421	59.17	-135.4	Chilkat Inlet
+9452434	59.302	-135.428	Taiyasanka Harbor, Taiya Inlet
+9452435	59.23	-135.433	Haines Inlet
+9452437	58.417	-135.447	Excursion Inlet Entrance
+9452438	58.108	-135.444	Hoonah, Port Fredrick
+9452447	58.497	-135.488	Excursion Inlet, North End
+9452516	58.287	-135.803	Point Adolphus
+9452534	58.457	-135.883	Bartlett Cove, Glacier Bay
+9452567	58.212	-136.035	Mud Bay, Goose Island
+9452579	57.613	-136.087	Elbow Passage, Klag Bay
+9452583	57.687	-136.107	Kimshan Cove, Ogden Passage
+9452584	58.913	-136.108	Muir Inlet
+9452586	58.608	-136.117	Willoughby Island
+9452611	57.958	-136.227	Pelican Harbor, Lisianski Inlet, AK
+9452629	58.263	-136.325	Inian Cove, North Inian Pass
+9452632	58.947	-136.333	Wachusett Inlet, Glacier Bay
+9452633	58.01	-136.342	Miner Island
+9452634	58.195	-136.347	Elfin Cove, Port Althorp
+9452649	57.847	-136.422	Canoe Cove, North Pass
+9452671	57.928	-136.52	Takanis Bay
+9452672	58.018	-136.528	Surge Bay
+9452682	58.888	-136.573	Composite Island
+9452704	58.277	-136.678	Graves Harbor
+9452747	58.383	-136.867	Dixon Harbor
+9452749	58.965	-136.878	Tarr Inlet, Glacier Bay
+9452928	58.617	-137.65	Lituya Bay, 2 miles inside entrance
+9453178	59.937	-139.4	Russell Fiord
+9453208	59.612	-139.58	Redfield Cove, Yakutat Bay
+9453210	59.903	-139.627	Point Latouche, Yakutat Bay
+9453215	59.582	-139.702	Johnstone Passage, Yakutat Bay
+9453220	59.549	-139.733	Yakutat, Yakutat Bay
+9453431	60.078	-141.275	Tyndall Glacier, Icy Bay
+9453443	59.93	-141.363	Moraine Bay, Icy Bay
+9453456	59.885	-141.457	Icy Bay
+9454050	60.558	-145.753	CORDOVA
+9454124	60.672	-145.992	Sheep Bay
+9454125	60.465	-145.988	Shag Rock
+9454153	60.767	-146.085	Gravina River
+9454157	60.71	-146.085	Comfort Cove, Port Gravina
+9454224	59.462	-146.31	Middleton Island (north end)
+9454240	61.125	-146.362	VALDEZ, Port Valdez
+9454296	60.853	-146.535	Landlocked Bay, Port Fidalgo
+9454309	61.04	-146.615	Jack Bay
+9454319	60.482	-146.61	Johnstone Point
+9454329	60.238	-146.648	Cape Hinchinbrook
+9454363	60.947	-146.755	Rocky Point
+9454374	60.898	-146.782	Busby Island
+9454460	61.023	-147.085	Columbia Glacier
+9454507	60.88	-147.223	Jackson Cove, Glacier Island
+9454511	60.242	-147.249	Port Chalmers
+9454561	60.127	-147.395	Perch Point
+9454562	59.875	-147.403	Wooded Islands
+9454563	60.683	-147.388	Naked Island, McPherson Passage
+9454564	60.425	-147.41	Seal Island
+9454573	60.27	-147.438	Gibbon Anchorage, Green Island
+9454574	59.907	-147.45	Patton Bay
+9454616	60.025	-147.592	5 miles NE of Point Brazil, Montague Island
+9454642	60.462	-147.672	Louis Bay
+9454652	60.367	-147.7	Bay of Isles, South Arm
+9454662	60.25	-147.717	Snug Harbor, Knight Island
+9454671	60.153	-147.767	Point Helen
+9454672	61.206	-147.761	College Fiord
+9454673	60.343	-147.768	Port Audrey
+9454674	59.89	-147.795	Macleod Harbor
+9454691	60.475	-147.792	Herring Point
+9454713	60.053	-147.907	Latouche, Latouche Island
+9454721	60.672	-147.932	Perry Island (South Bay)
+9454735	60.448	-147.978	Eshamy Bay, Knight Island Passage
+9454751	60.1	-148.038	Guguak
+9454755	60.197	-148.042	Bainbridge Point, Bainbridge Island
+9454757	60.462	-148.045	Eshamy Lagoon
+9454764	60.052	-148.065	Sawmill Bay, Evans Island
+9454777	60.283	-148.113	Chenega Island, southwest end
+9454787	60.33	-148.143	Chenega Island, Dangerous Passage
+9454794	60.623	-148.165	Applegate Island
+9454798	60.742	-148.172	Culross Bay, Wells Passage
+9454805	60.077	-148.195	Hogg Bay, Port Bainbridge
+9454814	59.938	-148.227	Point Elrington, Elrington Island
+9454818	60.492	-148.242	Blue Fjord, Port Nellie Juan
+9454825	60.692	-148.263	Long Bay Entrance, Culross Passage
+9454851	60.663	-148.357	Cochrane Bay
+9454887	60.542	-148.46	Kings Bay, Port Nellie Juan
+9454907	60.765	-148.523	Blackstone Bay
+9454949	60.778	-148.665	Whittier, Passage Canal
+9454951	60.457	-148.665	Kings Bay (inside)
+9455036	60.01	-149.062	Day Harbor
+9455090	60.119	-149.428	Seward, Resurrection Bay
+9455120	59.773	-149.588	Agnes Cove, Aialik Peninsula
+9455128	59.802	-149.615	Bear Cove, Aialik Peninsula
+9455145	59.953	-149.715	Aialik Bay, North end
+9455146	59.885	-149.718	Aialik Sill, Aialik Bay
+9455151	59.693	-149.748	Camp Cove, Aialik Bay
+9455159	59.713	-149.787	Crater Bay, Harris Bay
+9455204	59.79	-150.032	Upper Northwestern Fiord, Harris Bay
+9455217	59.662	-150.108	Two Arm Bay, Harris Bay
+9455249	59.488	-150.312	Chance Cove (Lagoon)
+9455258	59.512	-150.355	McCarty Fiord, Moonlight Bay
+9455304	59.527	-150.628	Beauty Bay, Nuka Bay
+9455308	59.408	-150.667	Nuka Passage
+9455347	59.262	-150.982	Takoma Cove, Port Dick
+9455399	59.255	-151.42	Picnic Harbor, Rocky Bay
+9455428	59.213	-151.728	Port Chatham
+9455437	59.35	-151.827	Port Graham
+9455478	58.947	-152.268	Ushagat Island, Barren Islands
+9455500	59.44	-151.72	SELDOVIA, Kachemak Bay
+9455506	59.432	-151.357	Tutka Bay,Kachemak Bay
+9455514	59.49	-151.365	Sadie Cove, Kachemak Bay
+9455517	59.468	-151.565	Kasitsna Bay, Kachemak Bay
+9455556	59.597	-151.22	Halibut Cove, Kachemak Bay
+9455558	59.601	-151.411	Homer, Coal Point, Kachemak Bay
+9455595	59.725	-151.023	Bear Cove, Kachemak Bay
+9455606	59.772	-151.867	Anchor Point
+9455653	60.055	-151.682	Ninilchik
+9455711	60.337	-151.38	Cape Kasilof
+9455732	60.512	-151.952	Kalgin Island (north end), Cook Inlet
+9455735	60.503	-151.283	Chinulna Point, Cook Inlet
+9455741	60.555	-152.133	Drift River Terminal
+9455742	60.545	-151.218	Kenai City Pier
+9455760	60.683	-151.398	NIKISKI
+9455866	61.037	-150.413	Point Possession
+9455869	61.043	-151.163	North Foreland
+9455912	61.173	-150.213	Fire Island
+9455920	61.237	-149.89	ANCHORAGE, Knik Arm
+9455934	61.268	-149.917	Port MacKenzie
+9455963	61.393	-149.847	Goose Creek, Knik Arm, Cook Inlet
+9456173	60.107	-152.582	Snug Harbor, Chisik Island
+9456204	60.153	-152.635	Tuxedni Channel
+9456463	59.64	-153.262	Oil Bay, Kamishak Bay
+9456525	59.652	-153.468	Southwest Iniskin Bay
+9456717	58.392	-153.958	Nukshak Island, Shelikof Strait
+9456822	59.178	-154.087	Nordyke Island, Kamishak Bay
+9456835	58.342	-154.117	Kukak, Kukak Bay
+9456901	58.29	-154.27	Aguchik Island, Kukak Bay
+9456992	58.063	-154.477	Takli Island, Shelikof Strait
+9457152	58.317	-152.067	Tonki Bay
+9457201	58.372	-152.238	Seal Bay
+9457259	58.518	-152.415	Andreon Bay, Shuyak Island
+9457261	57.783	-152.428	Kodiak, Port of Kodiak
+9457262	57.938	-152.417	Spruce Island (north side)
+9457271	58.357	-152.448	Perenosa Bay
+9457283	57.745	-152.483	Kodiak, St. Paul Harbor
+9457287	57.922	-152.498	Ouzinkie, Spruce Island
+9457292	57.732	-152.512	KODIAK, Womens Bay
+9457293	58.587	-152.513	Carry Inlet, Shuyak Island
+9457313	58.49	-152.584	Port William, Shuyak Island
+9457316	58.453	-152.595	Redfox Bay, Shuyak Strait
+9457321	58.555	-152.613	Big Bay, Shuyak Island
+9457351	57.482	-152.718	Ugak Bay (Saltery Cove)
+9457361	57.978	-152.755	Fox Bay, Whale Island
+9457376	57.928	-152.812	Uzkosti Point
+9457391	57.873	-152.867	Port Lions, AK
+9457401	57.82	-152.9	Kizhuyak Bay
+9457407	57.978	-152.925	Nachalni Island
+9457479	57.163	-153.152	Port Hobron, Sitkalidak Island
+9457481	58.11	-153.155	Dolphin Point, Raspberry Strait
+9457493	57.744	-153.195	Terror Bay
+9457527	57.203	-153.304	Old Harbor
+9457535	58.107	-153.34	West Raspberry Island
+9457634	56.96	-153.687	Japanese Bay
+9457648	57.548	-153.735	Zachar Bay
+9457671	57.46	-153.817	Mining Camp
+9457724	57.533	-153.99	Larsen Bay
+9457773	57.002	-154.148	Moser Bay (Trap Point)
+9457798	57.162	-154.228	Olga Bay (A. P. A. Cannery)
+9457804	56.897	-154.248	Alitak, Lazy Bay
+9458209	57.707	-155.393	Puale Bay
+9458293	55.808	-155.74	Chirikof Island
+9458365	57.52	-156.052	Kanatak Lagoon, Portage Bay
+9458519	56.052	-156.698	Chowiet Island, Semidi Island
+9458716	56.756	-157.493	Aniakchak Bay
+9458762	56.492	-157.74	Unavikshak Island
+9458779	56.352	-157.812	Nakchamik Island
+9458819	56.613	-157.983	Kujulik Bay (North Shore)
+9458849	56.147	-158.107	Chankliut Island
+9458907	56.232	-158.347	Castle Bay, Northwest Arm
+9458917	56.297	-158.4	Chignik, Anchorage Bay
+9458964	56.113	-158.598	Hump Island, Kuiukta Bay
+9459016	55.89	-158.82	Mitrofania Island
+9459085	55.843	-159.105	Chiachi Island (east side)
+9459145	55.79	-159.35	Kupreanof Harbor, Paul Island
+9459163	55.066	-159.419	Herendeen Island, Shumagin Islands
+9459181	55.9	-159.491	Ivanof Bay
+9459251	54.835	-159.76	Bird Island
+9459281	55.783	-159.88	Dent Point, Stepovak Bay
+9459311	55.155	-159.995	Sanborn Harbor, Nagai Island
+9459398	55.362	-160.36	Pirate Cove, Popof Island
+9459450	55.332	-160.504	SAND POINT, POPOF ISLAND
+9459464	55.59	-160.613	Albatross Anchorage, Balboa Bay
+9459465	55.335	-160.617	Zachary Bay, Unga Island
+9459522	55.473	-160.84	Beaver Bay
+9459643	55.365	-161.325	Seal Cape, Coal Bay
+9459696	55.258	-161.537	Ukolnoi Island
+9459758	55.122	-161.792	Dolgoi Harbor, Dolgoi Island
+9459881	55.06	-162.326	King Cove
+9459895	55.118	-162.378	Lenard Harbor, Cold Bay
+9459939	54.393	-162.637	Peterson Bay
+9459949	55.208	-162.698	Cold Bay
+9459968	54.482	-162.812	Sanak Harbor
+9460150	52.84	173.195	MASSACRE BAY
+9461081	51.603	-178.617	Ogliuga Island (east coast)
+9461132	51.672	-178.045	Lash Bay
+9461138	51.718	-177.997	Tanaga Bay
+9461162	51.778	-177.8	Hot Springs Bay
+9461183	51.665	-177.637	Cape Chunu
+9461264	51.718	-177.2	Kanaga Bay
+9461276	51.71	-177.145	Cape Chlanak
+9461292	51.87	-177.068	Shoal Point
+9461337	51.642	-176.825	Bay of Waterfalls
+9461341	51.78	-176.807	Unalga Bight
+9461380	51.861	-176.638	Sweeper Cove, Kuluk Bay, Adak Island
+9461391	51.713	-176.53	Boot Bay
+9461406	51.77	-176.435	Adak Bight
+9461411	51.825	-176.402	Laska Cove, Kagalaska Island
+9461453	51.973	-176.085	Sand Bay, Great Sitkin Island
+9461467	52.038	-175.98	Bugle Point, Great Sitkin Island
+9461519	51.96	-175.588	Fenimore Pass
+9461555	52.007	-175.32	Atka Pass, east end
+9461582	52.037	-175.115	Bechevin Bay
+9461656	52.073	-174.568	Explorer Bay
+9461667	52.027	-174.48	Sagchudak Island
+9461693	52.227	-174.292	Martin Harbor, Korovin Bay
+9461704	52.118	-174.207	Cape Utalug (4 miles west of)
+9461710	52.232	-174.173	Atka, Nazan Bay
+9461945	52.392	-172.405	Finch Cove, Seguam Island
+9462144	52.682	-170.707	North side
+9462161	52.653	-170.563	East Cove
+9462239	52.862	-169.862	Applegate Cove, Chuginadak Island
+9462317	52.912	-169.165	Adugak Island
+9462331	52.842	-169.043	Cape Sagak
+9462354	53.017	-168.835	Okee Bay
+9462367	52.958	-168.72	Driftwood Bay
+9462398	53.045	-168.442	Kigul Island
+9462408	53.297	-168.352	Inanudak Bay
+9462444	53.93	-168.033	Bogoslof Island
+9462450	52.941	-168.871	Nikolski
+9462465	53.397	-167.843	Otter Point
+9462501	53.395	-167.533	Chernofski Harbor
+9462554	53.61	-167.045	Skan Bay
+9462557	53.462	-167.02	Kuliliak Bay
+9462573	53.475	-166.873	Raven Bay
+9462578	53.678	-166.832	Anderson Bay
+9462582	53.515	-166.79	Usof Bay
+9462606	53.713	-166.572	Kisselen Bay, Beaver Inlet
+9462611	53.892	-166.537	Dutch Harbor, Amaknak Island
+9462620	53.879	-166.54	Unalaska
+9462637	53.737	-166.295	Udagak Strait
+9462641	53.925	-166.257	English Bay
+9462645	53.829	-166.216	Udamat Bay, Sedanka Island
+9462662	54.131	-166.099	Reef Bight, Akutan Island
+9462676	54.065	-165.937	Broad Bight, Akutan Island
+9462691	54.128	-165.808	Akutan Harbor, Akutan Island
+9462694	54.133	-165.777	Akutan, Akutan Island
+9462705	54.11	-165.661	Green Bight, Akutan Island
+9462711	54.151	-165.615	Surf Bay, Akutan Bay
+9462719	54.233	-165.533	Akun Cove, Akun Island
+9462721	54.14	-165.527	Trident Bay, Akun Island
+9462723	54.052	-165.514	Rootok Island
+9462782	54.12	-164.977	Tigalda Bay, Tigalda Island
+9462786	54.102	-164.942	SE Tigalda Island, Pacific Ocean
+9462787	54.6	-164.928	Cape Sarichef
+9462808	54.394	-164.746	Scotch Cap
+9462838	54.928	-164.467	Cape Mordvinof
+9462941	55.064	-163.534	Cape Chunak, AK
+9462944	55.01	-163.507	St. Catherine Cove
+9462948	54.967	-163.44	Neumans Cove, Unimak Island
+9462955	54.858	-163.407	False Pass, Isanotski Strait
+9462961	54.778	-163.364	Isanotski Strait Entrance, Ikatan Bay
+9462971	54.71	-163.267	Dora Harbor
+9462987	55.413	-163.115	Amak Island
+9463058	55.27	-162.9	Grant Point, Izembek Lagoon
+9463195	55.5	-161.467	Settlement Point, Pavlof Bay
+9463502	55.986	-160.574	Port Moller
+9463885	56.567	-169.667	Zapadni Bay, St. George Island
+9463888	56.603	-169.55	St. George, St. George Island
+9464075	56.908	-158.685	Meshik, Port Heiden
+9464212	57.125	-170.285	Village Cove, St. Paul Island
+9464512	57.615	-157.601	Dago Creek Mouth, Ugashik Bay
+9464874	58.217	-157.375	Egegik, Egegik River
+9464881	58.238	-157.5	Egegik River Ent, Bristol Bay
+9464961	58.522	-159.152	Cape Constantine, Nushagak Penninsula
+9465022	58.453	-157.5	Middle Bluff, Kvichak Bay
+9465056	58.5	-158.712	Protection Point
+9465137	58.627	-161.837	Cape Peirce, West Side
+9465149	58.672	-156.657	King Salmon Airport
+9465174	58.707	-156.757	Omakstalia Point
+9465182	58.708	-160.188	Black Rock, Walrus Islands
+9465203	58.732	-156.983	Naknek, Naknek River
+9465261	58.848	-158.552	Nushagak Bay (Clarks Point)
+9465265	58.84	-159.647	Kulukak Point, Kulukak Bay
+9465342	58.97	-156.947	Kvichak
+9465368	59.045	-161.808	Goodnews Bay entrance
+9465374	59.04	-158.447	Snag Point
+9465396	59.047	-161.818	Platinum
+9465419	59.113	-156.832	Levelock
+9465438	59.114	-161.584	Goodnews Bay, ANVSA
+9465601	59.378	-162.029	Carter Bay, Kuskokwim Bay
+9465831	59.751	-161.915	Quinhagak (Kwinak), Kanektok River
+9465951	59.943	-164.043	Kipnuk, Kugkaktlik River
+9466057	60.123	-162.5	Popokamute (Kokokamute), Kuskokwim River
+9466079	60.137	-162.158	Apokak Creek entrance
+9466084	60.159	-164.273	Chefornak, Kinia River
+9466153	60.27	-162.41	Helmick Point, southeast of
+9466197	60.341	-162.686	Tuntutuliak
+9466203	60.358	-172.715	St. Matthew Island
+9466217	60.417	-166.167	Mekoryuk, Mekoryuk River Ent., Nunivak Island
+9466229	60.394	-172.486	Offshore St Matthew Island (GNSS Buoy)
+9466298	60.517	-165.133	Nelson Island, Tooksook Bay
+9466328	60.554	-162.297	Lomavik
+9466477	60.8	-161.75	Bethel
+9466563	60.935	-164.639	Newtok, Ningliq River
+9466931	61.532	-166.148	Dall Point
+9467124	61.842	-165.567	Kun River, Scammon Bay
+9467551	62.533	-164.845	Nunam Iqua (Sheldon Point)
+9467645	62.687	-164.667	Alakanuk, Yukon River
+9467701	62.778	-164.547	Emmonak, Kwiguk Pass, Yukon River
+9467861	63.038	-163.527	Kotlik, Kotlik River
+9468011	63.28	-162.602	Pikmiktalik River entrance
+9468039	63.317	-168.967	Northeast Cape
+9468123	63.467	-170.017	Fossil River entrance
+9468132	63.475	-162.027	St. Michael
+9468151	63.525	-162.293	Stebbins, Norton Sound
+9468216	63.62	-171.383	Niyrakpak Lagoon entrance
+9468226	63.628	-162.517	North Bay, Stuart Island
+9468258	63.679	-170.537	Savoonga
+9468333	63.875	-160.788	Unalakleet
+9468691	64.38	-161.235	Shaktoolik
+9468756	64.495	-165.44	NOME
+9468793	64.546	-163.032	Golovin, Golovnin Lagoon Entrance
+9468841	64.621	-163.149	Upper Golovnin Lagoon
+9468877	64.681	-163.412	White Mountain, Niukluk
+9469031	64.931	-161.151	Koyuk, Koyuk Inlet
+9469146	65.118	-165.472	Umuruk Basin
+9469237	65.257	-166.847	Point Spencer, Port Clarence
+9469239	65.267	-166.353	Teller, Port Clarance
+9469338	65.39	-167.145	Lost River, Seward Peninsula
+9469439	65.558	-167.975	Tin City
+9469677	65.976	-161.125	Buckland, Buckland river
+9469751	66.097	-162.74	Deering
+9469833	66.23	-163.904	GOODHOPE BAY, KOTZEBUE SOUND
+9469854	66.263	-166.02	Shishmaref Inlet
+9490096	66.586	-164.251	CAPE ESPENBERG, KOTZEBUE SOUND
+9490424	66.902	-162.582	Kotzebue
+9490571	67.054	-163.321	Cape Krusenstern
+9491094	67.576	-164.064	Red Dog Dock
+9491253	67.727	-164.592	Kivalina
+9491873	68.342	-166.808	Point Hope
+9494212	70.644	-160.065	Wainwright, Chukchi Sea
+9494935	71.36	-156.73	Barrow Offshore
+9495048	71.36	-156.353	Point Barrow
+9495832	70.866	-153.94	Drew Point, Smith Bay
+9496345	70.755	-152.338	Cape Halkett
+9497645	70.411	-148.532	PRUDHOE BAY
+9498306	70.169	-146.249	Point Thomson, Beaufort Sea
+9499176	70.129	-143.611	Barter Island
+9500101	25.883	-97.517	Matamoros
+9500966	22.262	-97.795	Madero, Tampico Harbor, Mexico
+9501251	21	-97.333	Tuxpan
+9501701	19.2	-96.133	Veracruz
+9501801	18.767	-95.767	Alvarado
+9501951	18.147	-94.412	Coatzcoalcos
+9502401	18.533	-92.65	Frontera
+9503151	21.3	-89.667	Progreso
+9504651	16.16	-95.203	Salina Cruz
+9507601	27.922	-110.908	Guaymas
+9640507	13.333	-87.822	La Union (Cutuco)
+9650593	15.835	-87.87	Puerto Cortes
+9654601	16.445	-85.915	Isla de Guanaja
+9665401	14.042	-83.382	Puerto Cabezas
+9684403	9.973	-84.832	Puntarenas
+9688541	9.993	-83.027	Puerto Limon
+9710441	26.71	-78.997	SETTLEMENT POINT, GRAND BAHAMAS ISLAND
+9751082	17.741	-64.606	Grapetree Bay, St, Croix
+9751084	17.755	-64.602	Teague Bay, St. Croix
+9751219	17.71	-64.683	Fareham Bay, St. Croix
+9751274	18.317	-64.702	Johns Folly Bay, St. John Island
+9751309	18.368	-64.721	Leinster Point, Leinster Bay, St. Johns Island
+9751364	17.748	-64.698	Christiansted Harbor, St Croix
+9751373	18.348	-64.717	Coral Harbor, St. Johns
+9751381	18.318	-64.724	Lameshur Bay, St. Johns Island
+9751388	18.319	-64.762	Fish Bay, St. John
+9751389	17.775	-64.762	Salt River Bay, St. Croix
+9751401	17.695	-64.754	LIME TREE BAY, ST.CROIX ISLAND
+9751417	18.349	-64.777	Hawksnest Beach, St. John
+9751419	18.35	-64.68	Haulover Bay, St. Johns
+9751467	18.361	-64.804	Lovango Cay, St. Johns Island
+9751472	18.333	-64.794	Cruz Bay, St. John
+9751494	18.297	-64.818	Dog Island, St. Thomas
+9751540	18.327	-64.852	Redhook Bay, St. Thomas Island
+9751561	18.34	-64.852	Pavillion Point, St. Thomas
+9751574	18.318	-64.859	Jersey Bay, St. Thomas
+9751583	18.349	-64.864	Water Bay
+9751584	17.713	-64.883	Fredericksted, St. Croix
+9751639	18.331	-64.926	CHARLOTTE AMALIE, ST. THOMAS ISLAND
+9751693	18.366	-64.922	Magens Bay, St. Thomas
+9751749	18.333	-64.952	Crown Bay, St. Thomas
+9751768	18.371	-64.963	Dorothea Bay, Saint Thomas Island
+9751774	18.363	-65.035	Botany Bay, St. Thomas Island
+9752062	18.319	-65.238	Culebrita
+9752235	18.301	-65.302	Culebra
+9752426	18.117	-65.373	Punta la Plata, Vieques Island
+9752619	18.153	-65.444	Isabel Segunda, Vieques Island
+9752695	18.094	-65.471	Esperanza, Vieques Island
+9752813	18.149	-65.515	Mosquito Pier, Vieques
+9752962	18.345	-65.57	Isla Palominos
+9752998	18.112	-65.576	Punta Arenas, Vieques Island
+9753182	18.228	-65.62	Ceiba, Roosevelt Road
+9753216	18.335	-65.631	Fajardo
+9753641	18.187	-65.711	Naguabo
+9753766	18.382	-65.737	Luquillo
+9754057	18.078	-65.796	Palmas del Mar
+9754228	18.055	-65.833	Yabucoa Harbor
+9754487	17.991	-65.889	Puerto Maunabo
+9754986	18.457	-65.992	Boca de Cangrejos
+9755371	18.459	-66.116	SAN JUAN
+9755679	17.928	-66.158	Las Mareas
+9755971	17.95	-66.226	Central Aguirre
+9756567	18.485	-66.384	Boca del Cibuco
+9756639	17.955	-66.407	Santa Isabel
+9757487	17.97	-66.62	Ponce
+9757809	18.481	-66.702	Arecibo
+9758053	17.973	-66.762	Penuelas (Punta Guayanilla)
+9758627	17.958	-66.907	Guanica
+9759110	17.97	-67.046	MAGUEYES ISLAND
+9759173	18.024	-67.173	Boqueron
+9759183	18.116	-67.183	Joyuda
+9759189	18.075	-67.189	Puerto Real
+9759197	17.951	-67.197	Bahia Salinas
+9759394	18.219	-67.162	Mayaguez
+9759412	18.457	-67.165	Aguadilla
+9759421	18.165	-67.182	Punta Guanajibo, Mayagues
+9759866	18.065	-67.866	Southeast Mona Island
+9759938	18.089	-67.938	Mona Island
+9761115	17.591	-61.821	Barbuda
+9812501	8.967	-79.567	Balboa, Canal Zone
+9817583	9.35	-79.917	Cristobal (Colon), Panama Canal
+9991474	-2.202	-80.91	La Libertad, Bahia de Santa Elena
+9991475	-2.203	-79.87	Guayaquil
+9992401	-0.9	-89.617	San Cristobal, Galapagos islands
+TEC1603	42.717	-73.7	Troy
+TEC1645	40.6	-74.2	Chelsea
+TEC2789	35.233	-75.517	Cape Hatteras
+TEC2791	35.2	-75.733	Hatteras Inlet
+TEC2793	35.067	-76.017	Ocracoke Inlet
+TEC2801	34.683	-76.533	Shell Point, Harkers Island
+TEC2831	34.717	-76.75	N.C. State Fisheries
+TEC2837	34.65	-77.1	Bogue Inlet
+TEC2847	33.85	-77.967	Cape Fear
+TEC2863	34.35	-77.933	Castle Hayne, Northeast River
+TEC2929	33.183	-79.15	Winyah Bay Entrance (South Jetty)
+TEC2937	33.317	-79.283	Frazier Point
+TEC2991	33.133	-79.25	North Santee River Inlet
+TEC3001	33.15	-79.333	Brown Island, South Santee River
+TEC3011	33.1	-78.433	Cape Romain, 46 miles east of
+TEC3023	32.933	-79.583	Jack Creek entrance
+TEC3047	32.767	-79.833	Sullivans Island (outer coast)
+TEC3061	32.833	-79.95	Shipyard Creek, 0.8 mile above entrance.
+TEC3127	32.65	-79.933	Folly Island (outer coast)
+TEC3327	32.435	-80.852	Euhaw Creek, 2.5 mi. above entrance
+TEC3399	31.983	-80.85	Tybee Creek entrance
+TEC3401	31.95	-80.933	Beach Hammock
+TEC3403	31.933	-81	Romerly Marsh Creek
+TEC3405	32	-81	Savannah Sheraton Resort Hotel
+TEC3407	32.033	-81.05	Thunderbolt
+TEC3409	32.067	-81	North entrance
+TEC3411	31.983	-81.05	Isle of Hope, Skidaway River
+TEC3413	31.833	-81.083	Egg Islands
+TEC3417	31.933	-81.15	Coffee Bluff, Forest River
+TEC3419	31.883	-81.217	Fort McAllister, Ogeechee River
+TEC3421	31.983	-81.283	Highway bridge, Ogeechee River
+TEC3425	31.817	-81.167	Florida Passage, Bear River
+TEC3427	31.817	-81.15	Cane Patch Creek entrance
+TEC3445	31.667	-81.267	North Newport River
+TEC3447	31.667	-81.267	South Newport Cut, N. Newport River
+TEC3457	31.583	-81.317	Dallas Bluff, Julienton River
+TEC3463	31.533	-81.2	Blackbeard Island
+TEC3491	31.333	-81.317	Wolf Island, south end
+TEC3495	31.217	-81.317	Hampton River entrance
+TEC3497	31.3	-81.333	Jones Creek entrance, Hampton River
+TEC3499	31.1	-81.317	St. Simons Sound Bar
+TEC3515	31.183	-81.517	Allied Chemical Corp. docks
+TEC3521	31.15	-81.567	Highway bridge, South Brunswick River
+TEC3531	31.167	-81.617	Below Spring Bluff
+TEC3541	30.95	-81.9	Burnt Fort
+TEC3693	28.433	-80.567	Cape Canaveral
+TEC3783	26.948	-80.085	Jupiter Inlet, U.S. Highway 1 Bridge
+TEC3787	26.95	-80.102	Tequesta
+TEC3789	26.952	-80.102	Tequesta, North Fork entrance
+TEC4165	25.117	-81.083	Cape Sable, East Cape
+TEC4169	25.317	-81.033	Whitewater Bay
+TEC4207	26.45	-82.017	Point Ybel, San Carlos Bay entrance
+TEC4271	27.683	-82.733	Pass-a-Grille Beach
+TEC4299	29.283	-83.15	Suwannee River entrance
+TEC4301	29.5	-83.367	Pepperfish Keys
+TEC4305	29.733	-83.533	Fishermans Rest
+TEC4309	29.967	-83.833	Rock Islands
+TEC4383	30.617	-87.033	Milton, Blackwater River
+TEC4445	30	-89.933	Paris Road Bridge (ICWW)
+TEC4455	29.267	-89.967	Bayou Rigaud, Grand Isle
+TEC4513	29.383	-94.883	Texas City, Turning Basin
+TEC4525	29.517	-94.483	Gilchrist, East Bay
+TEC4605	32.317	-64.833	Ireland Island
+TEC4609	22.75	-78.117	Guinchos Cay
+TEC4611	23.95	-80.467	Elbow Cay, Cay Sal Bank
+TEC4613	24.733	-77.8	Fresh Creek, Andros Island
+TEC4615	25.55	-79.283	North Cat Cay
+TEC4617	25.733	-79.3	North Bimini
+TEC4619	26.95	-79.117	Memory Rock
+TEC4621	26.383	-76.967	Pelican Harbor
+TEC4623	25.083	-77.35	Nassau, New Providence Island
+TEC4625	25.25	-76.317	Eleuthera Island, west coast
+TEC4627	24.933	-76.15	Eleuthera Island, east coast
+TEC4629	24.317	-75.433	The Bight, Cat Island
+TEC4631	24.05	-74.55	San Salvador
+TEC4633	23.1	-74.983	Clarence Harbor, Long Island
+TEC4635	22.517	-75.85	Nurse Channel
+TEC4637	22.167	-74.3	Datum Bay, Acklin Island
+TEC4639	20.95	-73.683	Mathew Town, Great Inagua Island
+TEC4641	22.367	-73	Abraham Bay, Mayaguana Island
+TEC4643	21.433	-71.117	Hawks Nest Anchorage, Turks Islands
+TEC4645	22.933	-80	La Isabela
+TEC4647	21.633	-77.117	Bahia de Nuevitas entrance
+TEC4649	21.583	-77.25	Nuevitas, Bahia de Nuevitas
+TEC4651	21.233	-76.55	Puerto Padre
+TEC4653	21.117	-76.117	Puerto de Gibara
+TEC4655	20.783	-75.567	Bahia de Nipe entrance
+TEC4657	20.833	-75.733	Antilla, Bahia de Nipe
+TEC4659	20.75	-75.467	Bahia de Levisa entrance
+TEC4661	20.717	-75.317	Sagua de Tanamo, Bahia de
+TEC4663	20.35	-74.5	Baracoa
+TEC4665	20.25	-74.133	Punta Maisi
+TEC4667	19.9	-75.15	Guantanamo Bay
+TEC4669	19.983	-75.867	Puerto de Santiago de Cuba
+TEC4671	19.9	-77.317	Puerto de Pilon
+TEC4673	20.35	-77.117	Manzanillo, Golfo de Guacanayabo
+TEC4675	21.75	-79.983	Casilda
+TEC4677	22.067	-80.45	Punta Pasacaballos
+TEC4679	22.133	-80.45	Cienfuegos
+TEC4681	21.45	-82.917	Carapachibey, Isla de Pinos
+TEC4683	22.233	-83.567	La Coloma
+TEC4685	21.867	-84.967	Cabo San Antonio
+TEC4687	22.967	-83.217	Bahia Honda
+TEC4689	23.15	-82.333	Havana
+TEC4691	23.067	-81.533	Matanzas
+TEC4693	23.067	-81.2	Cardenas
+TEC4695	17.883	-76.333	Port Morant
+TEC4697	17.933	-76.85	Port Royal
+TEC4701	18.3	-78.4	South Negril Point
+TEC4703	18.467	-77.917	Montego Bay
+TEC4705	18.417	-77.233	St. Anns Bay
+TEC4707	19.333	-81.333	Grand Cayman
+TEC4709	18.55	-72.35	Port-au-Prince
+TEC4711	19.717	-71.767	Massacre, Riviere du entrance
+TEC4713	19.817	-70.7	Puerto Plata
+TEC4715	19.2	-69.333	Santa Barbara de Samana
+TEC4717	19.217	-69.6	Sanchez
+TEC4723	18.45	-69.883	Santo Domingo
+TEC4727	18.217	-72.567	Jacmel
+TEC4733	17.967	-66.617	Playa de Ponce
+TEC4735	17.983	-66.45	Playa Cortada
+TEC4737	17.967	-66.067	Arroyo
+TEC4749	18.3	-65.283	Ensenada Honda, Culebra Island
+TEC4765	17.9	-62.85	St. Barthelemy
+TEC4769	16.233	-61.533	Pointe-a-Pitre, Guadeloupe
+TEC4771	15.3	-61.4	Roseau, Dominica
+TEC4775	14.017	-61	Castries, St. Lucia
+TEC4777	13.733	-60.967	Vieux Fort Bay, St. Lucia
+TEC5647	17.5	-88.183	Belize City
+TEC5649	16.1	-88.817	Punta Gorda
+TEC5651	15.833	-88.817	Rio Dulce entrance
+TEC5655	16.4	-86.333	Port Royal, Isla de Roatan
+TEC5657	16	-86.033	Puerto Castilla
+TEC5661	17.4	-83.933	Harbor Bay, Great Swan Island
+TEC5663	15	-83.167	Cabo Gracias a Dios
+TEC5669	12.167	-83.05	Isla del Maiz Grande
+TEC5671	12	-83.7	Bluefields Lagoon Entrance
+TEC5673	10.917	-83.7	San Juan del Norte (Greytown)
+TEC5677	9.35	-82.25	Boca del Toro, Almirante Bay
+TEC5681	8.9	-77.683	Bahia de Caledonia
+TPT2621	18.133	145.767	Pagan Island
+TPT2623	15.2	145.717	Saipan Harbor, Saipan Island
+TPT2625	14.967	145.617	Tinian Island
+TPT2627	14.133	145.133	Rota Island
+TPT2631	7.05	134.267	Shonian Harbor
+TPT2637	7.5	134.517	West Passage
+TPT2639	8.3	137.483	Ngulu Islands
+TPT2647	7.25	144.45	Ifalik Atoll
+TPT2651	7.633	149.417	Pulap Atoll
+TPT2653	8.583	149.65	Namonuito Atoll
+TPT2655	8.45	151.783	Nomwin Atoll, Hall Islands
+TPT2657	8.6	152.25	Murilo Atoll, Hall Islands
+TPT2659	7.45	151.85	Moen Island, Truk Islands
+TPT2661	7.367	151.883	Dublon Island, Truk Islands
+TPT2663	6.9	152.733	Losap Atoll
+TPT2665	5.9	153.133	Namoluk Atoll
+TPT2667	5.333	153.733	Satawan Anchorage, Nomoi Islands
+TPT2687	11.6	165.55	Bikini Atoll
+TPT2689	11.5	165.333	Eniirikku Island, Bikini Atoll
+TPT2691	11.15	166.9	Rongelap Island, Rongelap Atoll
+TPT2693	11.383	167.517	Rongerik Atoll
+TPT2695	9.033	165.6	Ujae Atoll
+TPT2697	9.4	167.483	Kwajalein Atoll (Namur Island)
+TPT2701	7.283	168.75	Ailinglapalap Atoll
+TPT2703	5.917	169.65	Jaluit Atoll (SE Pass)
+TPT2705	4.6	168.683	Ebon (Boston) Atoll
+TPT2707	14.567	168.95	Taongi Atoll
+TPT2709	12.25	170.133	Bikar (Dawson) Atoll
+TPT2711	10.217	169.983	Ailuk Atoll
+TPT2713	9.817	169.317	Likiep Atoll
+TPT2715	9.467	170.233	Wotje Atoll
+TPT2717	9.2	169.917	Erikub Atoll
+TPT2719	8.717	171.233	Maloelap Atoll
+TPT2721	7.117	171.367	Majuro Atoll
+TPT2723	7.133	171.7	Arno Atoll
+TPT2725	6.233	171.8	Port Rhin, Mili Atoll
+TPT2727	3.033	172.8	Makin Atoll
+TPT2729	1.367	172.933	Tarawa Atoll
+TPT2731	0.467	173.833	Abemama Atoll
+TPT2733	-0.667	174.45	Nonouti Atoll
+TPT2735	-0.867	169.583	Ocean Island
+TPT2737	0.8	-176.633	Howland Island
+TPT2739	5.883	-162.083	Palmyra Island
+TPT2743	3.85	-159.367	Fanning Island
+TPT2777	21.5	-157.85	Waikane, Kaneohe Bay
+TPT2779	21.65	-157.933	Laie Bay
+TPT2797	20.783	-156.467	Kihei, Maalaea Bay
+TPT2799	20.883	-156.683	Lahaina
+TPT2803	20.517	-156.683	Smuggler Cove
+TPT2819	-27.133	-109.45	Easter Island (Chile)
+TPT2821	-10	-150.233	Caroline Island
+TPT2823	-9	-157.983	Penrhyn (Tongareva Island)
+TPT2825	-10.417	-161.017	Manihiki
+TPT2827	-10.867	-165.867	Pukapuka
+TPT2829	-13.217	-163.15	Suwarrow (Suvarov) Island
+TPT2831	-8.933	-140.1	Taio Hae Bay, Nuku Hiva Island
+TPT2833	-9.933	-139.1	Vai Tahu, Tahu Ata Island
+TPT2835	-23.133	-134.967	Mangareva Island
+TPT2837	-18.067	-140.983	Hao (Bow or La Harpe) Island
+TPT2839	-14.95	-147.733	Rahiroa (Rangiroa) Island
+TPT2847	-27.6	-144.283	Rapa (Oparo) Island
+TPT2849	-23.367	-149.467	Tubuai Island
+TPT2851	-18.85	-159.783	Aitutaki Island
+TPT2853	-21.183	-159.767	Avarua, Rarotonga
+TPT2855	-2.8	-171.717	Canton Island
+TPT2857	-9.383	-171.25	Fakaofo Island
+TPT2859	-13.5	-172.633	Asau Harbor, Savaii Island
+TPT2865	-14.217	-169.533	Tau Island, Manua Islands
+TPT2869	-17.633	-178.567	Tailevu, Viti Levu Island
+TPT2871	-17.75	-177.417	Nandi Waters, Viti Levu
+TPT2873	-19.067	178.167	Ngaloa Harbor, Kandavu Island
+TPT2875	-19.167	179.75	Matuku Island
+TPT2877	-18.967	-179.81	Totoya Island
+TPT2879	-18.517	179.967	Moala Island
+TPT2883	-18	179.217	Ngau Island
+TPT2885	-17.8	179.367	Nairai Island
+TPT2887	-17.667	178.833	Levuka, Ovalau Island
+TPT2889	-16.967	178.767	Nandi, Vanua Levu Island
+TPT2891	-19.033	169.917	Niue Island (N.Z.)
+TPT2893	-18.65	6.017	Neiafu
+TPT2895	-19.8	-174.35	Lifuka Island
+TPT2897	-20.267	174.79	Nomuka
+TPT2899	-21.133	-175.2	Nukualofa
+TPT2905	-29.25	-177.93	Raoul or Sunday Island
+TWC0261	-3.267	-80.017	Puerto Bolivar
+TWC0263	-2.733	-79.917	Puna
+TWC0269	-1.35	-80.75	Puerto de Cayo
+TWC0271	-0.95	-80.733	Bahia Manta
+TWC0273	-0.583	-80.433	Rio Chone
+TWC0275	-0.35	-80.517	Cabo Pasado
+TWC0277	1.217	-79.117	Rio Santiago
+TWC0279	1.25	78.833	San Lorenzo
+TWC0283	-1.233	-90.45	Isla Santa maria
+TWC0285	-0.6	-91.083	Bahia Isabela, Isla Isabela
+TWC0287	-0.25	-91.367	Caleta Tagus, Isla Isabel
+TWC0289	-0.567	-90.967	Bahia de Perry, Isla Isabela
+TWC0291	-0.433	-90.283	Caleta Aeolian, Isla Baltra
+TWC0293	0.317	-89.95	Bahia de Darwin, Isla Genovesa
+TWC0313	7.567	-78.183	Bahia Pina
+TWC0315	8.083	-78.417	Punta Garachine
+TWC0317	8.3	-78.9	Isla del Rey
+TWC0319	8.983	-79.117	Rio Chepo
+TWC0323	8.917	-79.533	Naos Island
+TWC0325	8.8	-79.55	Taboga
+TWC0327	8.683	-79.75	Bahia de Chame
+TWC0329	7.467	-80	Punta Mala
+TWC0331	7.517	-81.217	Isla Cebaco
+TWC0333	7.767	-81.517	Bahia Honda
+TWC0335	8.133	-82.317	Isla Parida
+TWC0337	8.267	-82.867	Puerto Armuelles
+TWC0339	8.65	-83.183	Golfito, Golfo Dulce
+TWC0341	9.15	-83.75	Bahia Uvita
+TWC0343	9.4	-84.167	Quepos
+TWC0345	9.65	-84.667	Puerto Herradura
+TWC0349	10.633	-85.667	Bahia de Culebra
+TWC0351	10.933	-85.817	Golfo Elena
+TWC0353	5.55	-86.983	Cocos Island
+TWC0355	12.2	-86.767	Puerto Somoza
+TWC0357	11.25	-85.883	San Juan del Sur
+TWC0359	12.483	-87.167	Corinto (Isla Cardon)
+TWC0361	13.3	-87.65	Amapala
+TWC0365	13.333	-87.817	La Libertad
+TWC0367	13.583	-89.85	Acajutla
+TWC0369	13.917	-90.833	Puerto de San Jose
+TWC0371	14.3	-91.933	Champerico
+TWC0373	15.65	-96.5	Puerto Angel
+TWC0377	16.833	-99.917	Acapulco
+TWC0379	19.05	-104.333	Manzanillo
+TWC0381	20.617	-105.25	Puerto Vallarta
+TWC0383	18.733	-111.017	Isla Socorro
+TWC0385	23.2	-106.417	Mazatlan
+TWC0387	25.6	-109.05	Topolobampo
+TWC0389	31.3	-113.55	Puerto Penasco
+TWC0397	24.167	-110.35	La Paz
+TWC0399	24.783	-112.117	San Carlos
+TWC0401	28.883	-116.3	Isla Guadalupe
+TWC0403	31.85	-116.633	Ensenada, Todos Santos Bay
+TWC0405	32.667	-117.233	Point Loma
+TWC0413	32.767	-117.233	Quivira Basin, Mission Bay
+TWC0419	33.417	-117.617	San Clemente
+TWC0427	33.717	-118.05	Los Patos (highway bridge)
+TWC0439	33.75	-118.267	Los Angeles Harbor, Mormon Island
+TWC0445	34.1	-119.1	Mugu Lagoon (ocean pier)
+TWC0463	33.483	-119.033	Santa Barbara Island
+TWC0473	34.583	-120.65	Point Arguello
+TWC0547	37.667	-122.2	Roberts Landing, 1.3 miles west of
+TWC0649	38.2	-122.567	Lakeville, Petaluma River
+TWC0771	38.95	-123.733	Point Arena
+TWC0777	39.3	-123.8	Mendocino, Mendocino Bay
+TWC0817	42.433	-124.417	Wedderburn, Rogue River
+TWC0831	43.733	-124.117	Gardiner
+TWC0857	45.167	-123.967	Nestucca Bay entrance
+TWC0863	45.55	-123.9	Miami Cove
+TWC0865	45.517	-123.9	Bay City
+TWC0881	46.2	-123.95	Point Adams, Oreg.
+TWC0883	46.167	-123.917	Warrenton, Skipanon River, Oreg.
+TWC0895	46.267	-123.65	Harrington Point, Wash.
+TWC0933	46.37	-124.005	Tarlatt Slough
+TWC0940	46.688	-123.817	Mailboat Slough, Willapa River
+TWC0959	46.968	-123.6	Montesano, Chehalis River
+TWC0965	47.667	-124.483	Destruction Island
+TWC1115	47.082	-123.005	Rocky Point, Eld Inlet
+TWC1125	48.045	-122.212	Marysville, Quilceda Creek
+TWC1131	48.217	-122.367	Stanwood, Stillaguamish River
+TWC1165	48.6	-122.8	Peavine Pass
+TWC1173	48.75	-122.717	Point Migley
+TWC1189	48.833	-122.717	Ferndale
+TWC1487	54.833	-132.333	Tah Bay
+TWC1513	55.017	-132.783	Kasook Inlet, Sukkwan Island
+TWC1579	55.917	-133.4	Cyrus Cove, Sea Otter Sound
+TWC1583	56	-133.467	Marble Island
+TWC1593	56.067	-134.117	Port McArthur, Kuiu Island
+TWC1657	56.667	-132.633	Ideal Cove, Mitkof Island
+TWC1659	56.883	-132.8	Brown Cove
+TWC1663	57	-133.317	Portage Bay, Kupreanof Island
+TWC1669	57.167	-134.283	Eliza Harbor, Liesnoi Island
+TWC1673	57.3	-133.467	Port Houghton, Robert Islands
+TWC1683	57.867	-134.267	Windfall Harbor, Seymour Canal
+TWC1687	57.967	-133.883	Port Snettisham, Point Styleman
+TWC1697	58.317	-134.6	Fritz Cove, Douglas Island
+TWC1723	56.417	-134.133	Tebenkof Bay, Kuiu Island
+TWC1731	57.233	-134.6	Whitewater Bay, Admiralty Island
+TWC1735	57.417	-134.85	Point Thatcher
+TWC1739	57.483	-134.55	Favorite Bay
+TWC1741	57.533	-134.4	Mitchell Bay
+TWC1743	57.85	-135.017	Freshwater Bay, Chichagof Island
+TWC1783	57.517	-135.283	Point Elizabeth
+TWC1785	57.45	-135.033	Lindenburg Head
+TWC1787	57.45	-134.883	Fairway Island
+TWC1789	57.55	-135.933	Falcon Arm, Slocum Arm
+TWC1863	60.05	-144.4	Wingham Island, Controller Bay
+TWC1867	60.383	-145.4	Pete Dahl Slough
+TWC1869	60.467	-145.667	Eyak River entrance
+TWC1875	60.467	-145.967	Gravel Point
+TWC1879	60.583	-145.717	Orca
+TWC1881	60.567	-145.967	Windy Bay, Hawkins Island
+TWC1887	60.333	-146.55	Port Etches
+TWC1893	59.95	-147.683	Hanning Bay
+TWC1907	60.533	-147.317	Smith Island
+TWC1909	60.733	-146.65	Snug Corner Cove, Port Fidalgo
+TWC1979	60.017	-151.717	Cape Ninilchik
+TWC1983	60.55	-151.283	Kenai River entrance
+TWC1989	60.717	-151.417	East Foreland
+TWC2009	59.617	-153.583	Iliamna Bay
+TWC2021	58.233	-151.867	Marmot Island, Marmot Strait
+TWC2023	58.217	-152.317	Izhut Bay
+TWC2025	58.133	-152.567	Kazakof Bay, Marmot Bay
+TWC2031	57.9	-152.65	Kizhuyak Point
+TWC2047	57.117	-153.517	Three Saints Bay
+TWC2051	56.5	-154.133	Sitkinak Lagoon
+TWC2067	57.783	-153.55	Village Islands
+TWC2069	57.733	-153.333	Northeast Arm
+TWC2071	57.8	-153.3	Uganik Passage
+TWC2073	57.9	-153.167	Viekoda Bay
+TWC2075	58.05	-153.233	Onion Bay
+TWC2077	57.95	-153.033	Dry Spruce Island
+TWC2085	58.183	-152.95	Malina Bay, Shelikof Strait
+TWC2095	58	-154.983	Katmai Bay, Shelikof Strait
+TWC2101	57.433	-156.3	Lees Cabins, Wide Bay
+TWC2105	55.9	-159.167	Three Star Point
+TWC2111	55.633	-159.617	Fox Bay, Kupreanof Peninsula
+TWC2119	55.133	-159.85	Mist Harbor, Nagai Island
+TWC2175	53.983	-166.167	Malga Bay, Unalga Island
+TWC2187	53.467	-167.083	Kashega Bay
+TWC2193	53.483	-166.933	Eagle Bay
+TWC2223	52.717	-170.15	Herbert Island, west side
+TWC2229	52.517	-171.233	Amukta Island, north side
+TWC2297	51.75	-178.8	Gareloi Island
+TWC2303	51.417	179.283	Constantine Harbor, Amchitka Island
+TWC2305	51.933	177.45	Gertrude Cove, Kiska Island
+TWC2307	51.983	177.55	Kiska Harbor, Kiska Island
+TWC2309	52.717	174.067	Alcan Harbor, Shemya Island
+TWC2311	52.367	173.617	Otkriti Bay, Agattu Island
+TWC2315	52.917	173.217	Chichagof Harbor
+TWC2317	52.917	173.167	Holtz Bay
+TWC2319	52.967	172.9	Steller Cove
+TWC2321	52.917	-172.617	Etienne Bay
+TWC2405	63.05	-163.383	Apoon Mouth, Yukon River
+TWC2423	70.183	-145.833	Flaxman Island

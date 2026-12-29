@@ -1,0 +1,8 @@
+# The app's Pages project. In a folder of its own, so that the forecast data projects are published without it.
+name = "the-weather-probably"
+pages_build_output_dir = "../dist"
+compatibility_date = "2026-12-01"
+
+[[services]]
+binding = "NOTIFY"
+service = "the-weather-probably-notify"

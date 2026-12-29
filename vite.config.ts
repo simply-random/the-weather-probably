@@ -1,0 +1,59 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import type { Plugin } from 'vite';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+const LOCAL_WEATHER_DIR = process.env.WEATHER_DATA_DIR || path.resolve(process.cwd(), 'data');
+
+/**
+ * Serves static forecast files (`forecast/<model>/latest.json`, `manifest.json`, `<layer>/<HHH>.i16.gz`)
+ * from `WEATHER_DATA_DIR` (or `./data`) under `/data/*` during local development.
+ */
+function localWeatherDataPlugin(): Plugin {
+  return {
+    name: 'local-weather-data',
+    configureServer(server) {
+      server.middlewares.use('/data', (req, res, next) => {
+        const rawUrl = (req.url || '/').split('?')[0];
+        const rel = decodeURIComponent(rawUrl).replace(/^\/+/, '');
+        const full = path.resolve(LOCAL_WEATHER_DIR, rel);
+        const root = path.resolve(LOCAL_WEATHER_DIR);
+        if (!full.startsWith(root) || !fs.existsSync(full) || !fs.statSync(full).isFile()) {
+          res.statusCode = 404;
+          res.end('Not found');
+          return;
+        }
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        if (full.endsWith('.json')) {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        } else if (full.endsWith('.gz')) {
+          res.setHeader('Content-Type', 'application/octet-stream');
+          res.setHeader('Content-Encoding', 'gzip');
+        } else {
+          res.setHeader('Content-Type', 'application/octet-stream');
+        }
+        fs.createReadStream(full).pipe(res);
+      });
+    },
+  };
+}
+
+export default defineConfig({
+  plugins: [react(), localWeatherDataPlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/maplibre-gl')) return 'maplibre';
+          if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) return 'react-vendor';
+          return undefined;
+        },
+      },
+    },
+  },
+  server: {
+    port: 5173,
+    host: true,
+  },
+});

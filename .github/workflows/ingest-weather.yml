@@ -1,0 +1,154 @@
+name: Ingest Worldwide Weather Grids to Cloudflare Pages
+
+# Publishing follows the data, not the clock: a small job looks for new complete runs several times an hour, and only
+# models that have one are ingested. GitHub often starts scheduled jobs hours late, so many chances beat exact times.
+#
+# HRRR is published every hour, ECMWF twice a day and the others four times: about 1,770 uploads a month. Pages' free
+# plan allows 500 builds a month, which by its description means builds Cloudflare runs, not uploads like these. If it
+# refuses uploads after all, the last step leaves a note that slows everything down (REFUSED_KEY in ingest_grib.py).
+on:
+  schedule:
+    - cron: '7,27,47 * * * *'
+  # Republishes the live run when a pipeline change raises FORMAT; otherwise finds nothing to do
+  push:
+    branches: [main]
+    paths:
+      - pipeline/ingest_grib.py
+      - pipeline/requirements.txt
+      - .github/workflows/ingest-weather.yml
+  workflow_dispatch:
+    inputs:
+      model:
+        description: 'Model to ingest'
+        required: true
+        default: 'all'
+        type: choice
+        options: [all, gfs, ecmwf, hrrr, aifs, nbm, hrdps, icon, wave, aero, outlook]
+      force:
+        description: 'Force re-ingest even if Pages already has the latest run'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  # To see what other runs of this workflow are doing, and the notes about refused uploads
+  actions: read
+
+env:
+  ALL_MODELS: gfs,ecmwf,hrrr,aifs,nbm,hrdps,icon,wave,aero,outlook
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      models: ${{ steps.check.outputs.models }}
+      force: ${{ steps.projects.outputs.force }}
+      projects: ${{ steps.names.outputs.projects }}
+    steps:
+      - uses: actions/checkout@v4
+      # A project that does not exist yet has no address to check, so it is created here and its first publish is forced
+      - name: Create missing Pages projects
+        id: projects
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          FORCE: ${{ inputs.force && env.ALL_MODELS || '' }}
+        run: |
+          for model in ${ALL_MODELS//,/ }; do
+            project="theweatherprobably-$model"
+            code=0
+            curl -s -o /dev/null --max-time 20 "https://$project.pages.dev/" || code=$?
+            [ "$code" -eq 6 ] || continue  # 6: the name does not resolve
+            projects=$(npx --yes wrangler@4 pages project list)
+            if ! grep -qwF -- "$project" <<< "$projects"; then
+              npx --yes wrangler@4 pages project create "$project" --production-branch=main
+              FORCE="$FORCE,$model"
+            fi
+          done
+          echo "force=$FORCE" >> "$GITHUB_OUTPUT"
+      - name: Find the projects by address
+        id: names
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 pipeline/pages_projects.py "$ALL_MODELS" 'theweatherprobably-{model}.pages.dev'
+      - name: Look for new complete runs
+        id: check
+        env:
+          MODELS: ${{ (inputs.model == '' || inputs.model == 'all') && env.ALL_MODELS || inputs.model }}
+          FORCE: ${{ steps.projects.outputs.force }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 pipeline/ingest_grib.py --check "$MODELS" --check-url 'https://theweatherprobably-{model}.pages.dev' --force-models "$FORCE"
+
+  ingest:
+    needs: check
+    if: needs.check.outputs.models != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(needs.check.outputs.models) }}
+    name: ingest-${{ matrix.model }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    concurrency:
+      group: ingest-${{ matrix.model }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - name: Install Python dependencies
+        run: |
+          pip install -r pipeline/requirements.txt
+          python -c "import eccodes; print('ecCodes API:', eccodes.codes_get_api_version())"
+          python pipeline/ingest_grib.py --self-test
+      - name: Ingest
+        id: ingest
+        env:
+          MODEL: ${{ matrix.model }}
+          WORKERS: ${{ (matrix.model == 'ecmwf' || matrix.model == 'aifs') && '3' || '8' }}
+          FORCE: ${{ contains(needs.check.outputs.force, matrix.model) && '--force' || '' }}
+        run: |
+          rm -rf out
+          python pipeline/ingest_grib.py --model "$MODEL" --workers "$WORKERS" --out-dir ./out --check-url 'https://theweatherprobably-{model}.pages.dev' $FORCE
+          if [ -f out/.ingested ]; then
+            rm -f out/.ingested
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy to Cloudflare Pages
+        id: deploy
+        if: steps.ingest.outputs.changed == 'true'
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy out --project-name=${{ fromJSON(needs.check.outputs.projects)[matrix.model] }} --branch=main --commit-dirty=true
+      - name: Wait before the second try
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - name: Deploy again
+        id: retry
+        if: steps.deploy.outcome == 'failure'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy out --project-name=${{ fromJSON(needs.check.outputs.projects)[matrix.model] }} --branch=main --commit-dirty=true
+      # Failing here makes GitHub email the owner; the note keeps the next runs from trying again too soon
+      - name: Note the refusal
+        if: failure() && steps.retry.outcome == 'failure'
+        run: date -u > deploy-refused.txt
+      - name: Keep the note
+        if: failure() && steps.retry.outcome == 'failure'
+        uses: actions/cache/save@v4
+        with:
+          path: deploy-refused.txt
+          key: deploy-refused-${{ matrix.model }}-${{ github.run_id }}-${{ github.run_attempt }}

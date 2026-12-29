@@ -1,0 +1,26 @@
+name = "the-weather-probably-notify"
+main = "worker.ts"
+compatibility_date = "2026-12-01"
+# Reached only through the app's own address (site/functions/api/push.ts)
+workers_dev = false
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "DEVICES"
+class_name = "Device"
+
+[[durable_objects.bindings]]
+name = "KEYS"
+class_name = "SigningKey"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Device", "SigningKey"]
+
+# The app's forecast code reads its data addresses from the build
+[define]
+"import.meta.env.VITE_DATA_BASE_URL" = "''"
+"import.meta.env.VITE_DATA_BASE_URLS" = "'gfs=https://theweatherprobably-gfs.pages.dev,ecmwf=https://theweatherprobably-ecmwf.pages.dev,hrrr=https://theweatherprobably-hrrr.pages.dev,nbm=https://theweatherprobably-nbm.pages.dev,hrdps=https://theweatherprobably-hrdps.pages.dev,icon=https://theweatherprobably-icon.pages.dev,outlook=https://theweatherprobably-outlook.pages.dev'"
+
+[observability]
+enabled = true

@@ -1,0 +1,33 @@
+name: Deploy the update timer to Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - timer/**
+      - .github/workflows/deploy-timer.yml
+  # Run by hand after replacing the DISPATCH_TOKEN secret
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy the timer with its GitHub key
+        working-directory: timer
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$DISPATCH_TOKEN" ]; then
+            echo "::error::Add the DISPATCH_TOKEN secret first (see README)."
+            exit 1
+          fi
+          npx --yes wrangler@4 deploy
+          printf '%s' "$DISPATCH_TOKEN" | npx --yes wrangler@4 secret put DISPATCH_TOKEN
