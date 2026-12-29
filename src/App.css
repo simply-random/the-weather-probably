@@ -1667,6 +1667,60 @@ body,
   color: var(--muted);
 }
 
+.model-guide {
+  margin-top: 2px;
+}
+
+.model-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.model-guide-item {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgb(var(--tint) / 0.04);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.model-guide-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.model-guide-head span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.model-guide-pro,
+.model-guide-con,
+.model-guide-note {
+  margin: 0;
+  font-size: 12px;
+}
+
+.model-guide-pro {
+  color: var(--text);
+}
+
+.model-guide-con,
+.model-guide-note {
+  color: var(--muted);
+}
+
+.model-guide-note {
+  padding: 0 2px;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
 /* Settings Drawer */
 .settings-scroll {
   overflow-y: auto;

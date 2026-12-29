@@ -248,6 +248,16 @@ interface ModelDrawerProps {
   onClose: () => void;
 }
 
+const MODEL_GUIDE: Array<{ id: string; spec: MessageKey; pro: MessageKey; con: MessageKey }> = [
+  { id: 'hrrr', spec: 'guide.hrrr.spec', pro: 'guide.hrrr.pro', con: 'guide.hrrr.con' },
+  { id: 'nbm', spec: 'guide.nbm.spec', pro: 'guide.nbm.pro', con: 'guide.nbm.con' },
+  { id: 'hrdps', spec: 'guide.hrdps.spec', pro: 'guide.hrdps.pro', con: 'guide.hrdps.con' },
+  { id: 'icon', spec: 'guide.icon.spec', pro: 'guide.icon.pro', con: 'guide.icon.con' },
+  { id: 'gfs', spec: 'guide.gfs.spec', pro: 'guide.gfs.pro', con: 'guide.gfs.con' },
+  { id: 'ecmwf', spec: 'guide.ecmwf.spec', pro: 'guide.ecmwf.pro', con: 'guide.ecmwf.con' },
+  { id: 'aifs', spec: 'guide.aifs.spec', pro: 'guide.aifs.pro', con: 'guide.aifs.con' },
+];
+
 export function ModelDrawer({ open, model, auto, runs, nowMs, onSelect, onClose }: ModelDrawerProps) {
   if (!open) return null;
   const visibleModels = MODELS.filter((m) => runs[m.id] || m.id === model);
@@ -306,6 +316,29 @@ export function ModelDrawer({ open, model, auto, runs, nowMs, onSelect, onClose 
               </button>
             );
           })}
+          <details className="setting-section model-guide">
+            <summary>
+              {t('modelGuide')}
+              <Icon name="chevron" size={16} />
+            </summary>
+            <div className="setting-section-body model-guide-list">
+              {MODEL_GUIDE.map((g) => {
+                const m = MODELS.find((item) => item.id === g.id);
+                if (!m) return null;
+                return (
+                  <div key={g.id} className="model-guide-item">
+                    <div className="model-guide-head">
+                      <strong>{m.label}</strong>
+                      <span>{m.km} km · {t(m.area)} · {t(g.spec)}</span>
+                    </div>
+                    <p className="model-guide-pro">+ {t(g.pro)}</p>
+                    <p className="model-guide-con">− {t(g.con)}</p>
+                  </div>
+                );
+              })}
+              <p className="model-guide-note">{t('modelGuideNote')}</p>
+            </div>
+          </details>
         </div>
       </div>
     </div>
