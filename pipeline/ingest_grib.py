@@ -202,14 +202,17 @@ def http_get_bytes(
     url: str,
     byte_range: Optional[Tuple[int, Optional[int]]] = None,
     timeout: int = 30,
-    retries: int = 6,
+    retries: int = 8,
 ) -> bytes:
     last_err: Optional[Exception] = None
+    last_url = url
+    is_ecmwf_s3 = url.startswith(ECMWF_S3_PREFIX)
+    ecmwf_cdn_url = ECMWF_CDN_PREFIX + url[len(ECMWF_S3_PREFIX):] if is_ecmwf_s3 else url
     for attempt in range(retries):
-        target_url = url
-        # ECMWF's S3 bucket turns away many requests (503 SlowDown); its own server has the same files
-        if attempt >= 1 and url.startswith(ECMWF_S3_PREFIX):
-            target_url = ECMWF_CDN_PREFIX + url[len(ECMWF_S3_PREFIX):]
+        # ECMWF's S3 bucket turns away many requests (503 SlowDown), and data.ecmwf.int drops connections under load;
+        # alternate between both hosts across retries instead of sticking to one
+        target_url = ecmwf_cdn_url if (is_ecmwf_s3 and attempt % 2 == 1) else url
+        last_url = target_url
         req = urllib.request.Request(target_url, headers={'User-Agent': USER_AGENT})
         if byte_range is not None:
             start, end = byte_range
@@ -226,13 +229,13 @@ def http_get_bytes(
             last_err = exc
         except Exception as exc:
             last_err = exc
-        if attempt == 0 and url.startswith(ECMWF_S3_PREFIX):
+        if attempt == 0 and is_ecmwf_s3:
             continue
         if attempt + 1 < retries:
             import time
             delay = min(15.0, 1.5 * (2 ** attempt)) + random.uniform(0.0, 1.0)
             time.sleep(delay)
-    raise RuntimeError(f'Failed GET {url} (range={byte_range}): {last_err}') from last_err
+    raise RuntimeError(f'Failed GET {last_url} (range={byte_range}): {last_err}') from last_err
 
 
 def url_exists(url: str, timeout: int = 12) -> bool:
@@ -2202,6 +2205,28 @@ def _self_test_publish_rules() -> None:
                 assert not unpublished
     finally:
         globals()['http_get_bytes'] = real_get
+
+    # ECMWF retries should alternate S3 and data.ecmwf.int, and report the last attempted URL on failure
+    import time
+    seen: List[str] = []
+    real_open, real_sleep = urllib.request.urlopen, time.sleep
+    try:
+        def fake_open(req: urllib.request.Request, timeout: int = 30) -> Any:
+            seen.append(req.full_url)
+            raise OSError('boom')
+
+        urllib.request.urlopen = fake_open  # type: ignore[assignment]
+        time.sleep = lambda _s: None  # type: ignore[assignment]
+        s3 = f'{ECMWF_S3_PREFIX}20261229/12z/test.grib2'
+        cdn = f'{ECMWF_CDN_PREFIX}20261229/12z/test.grib2'
+        try:
+            http_get_bytes(s3, retries=4)
+            assert False, 'expected RuntimeError'
+        except RuntimeError as exc:
+            assert seen == [s3, cdn, s3, cdn], seen
+            assert cdn in str(exc), str(exc)
+    finally:
+        urllib.request.urlopen, time.sleep = real_open, real_sleep
 
     live = {'dir': '2026010106', 'format': FORMAT}
     assert should_publish('2026010106', None)
