@@ -149,3 +149,25 @@ Copyright (c) 2026 simply-random. [All rights reserved](LICENSE): the code is pu
 - **City search:** [GeoNames](https://www.geonames.org) places of 5,000+ people ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), served with the app. Rebuild `src/weather/cities*.txt` with `python pipeline/build_cities.py`.
 - **Wider place search (only on request):** Photon by komoot, © OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/)).
 - **Icons:** mostly [Lucide](https://lucide.dev) (ISC License), in `src/components/Icon.tsx`.
+
+## 4. The Season, Probably — Weeks & Months Ahead (Sister PWA)
+
+A second PWA in this repository (`season/`, deployed to `https://the-season-probably.pages.dev`) for **weeks 2–5 and months 1–9** in the same spirit: $0/month on Cloudflare Pages, 1° global quantized `.i16.gz` grids, CPC-style tercile probability maps (below / near / above usual, with a 40% Equal Chances threshold), rounded anomalies on the place card only, local reforecast skill ("How sure"), and climate signals.
+
+```bash
+npm run dev:season      # http://localhost:5174
+npm run build:season    # builds dist-season/
+```
+
+### Pipelines & Workflows
+- [pipeline/build_gefs_climate.py](pipeline/build_gefs_climate.py) & [.github/workflows/build-model-climate.yml](.github/workflows/build-model-climate.yml): one-off 2000–2019 GEFSv12 weekly reforecast terciles (`theseasonprobably-climate.pages.dev`).
+- [pipeline/ingest_longrange.py](pipeline/ingest_longrange.py), [pipeline/ingest_seasonal.py](pipeline/ingest_seasonal.py) & [.github/workflows/ingest-longrange.yml](.github/workflows/ingest-longrange.yml): daily GEFS 35-day lagged ensemble (`theseasonprobably-s2s.pages.dev`) and daily CFSv2 10-day lagged seasonal ensemble + Niño 3.4 plume (`theseasonprobably-seasonal.pages.dev`).
+- [pipeline/ingest_c3s.py](pipeline/ingest_c3s.py) & [.github/workflows/ingest-c3s.yml](.github/workflows/ingest-c3s.yml): optional monthly Copernicus C3S 9-model seasonal ensemble for months 1–6 (`theseasonprobably-c3s.pages.dev`; set the free `CDS_API_KEY` repo secret to enable; skips cleanly without it and falls back to CFSv2).
+- [pipeline/build_skill.py](pipeline/build_skill.py): RPSS reforecast skill grids driving "How sure" and low-skill map masking.
+- [pipeline/ingest_signals.py](pipeline/ingest_signals.py) & [.github/workflows/ingest-signals.yml](.github/workflows/ingest-signals.yml): daily ENSO status, MJO (ROMI), sea ice, snow cover, US Drought Monitor, soil moisture, SST anomalies, and NOAA CPC cross-check outlooks (`theseasonprobably-signals.pages.dev`).
+
+### Additional Data Sources & Licenses (*The Season, Probably*)
+- **NOAA GEFS v12 35-day, GEFSv12 Reforecast, CFSv2, CPC NMME, CPC ENSO indices/discussion, CPC official outlooks, CPC Global Soil Moisture, NOAA OISST v2.1, NOAA IMS 24 km Snow, and NOAA PSL ROMI (MJO):** U.S. Government Public Domain.
+- **Copernicus C3S Seasonal Multi-System** (when `CDS_API_KEY` is configured): contains modified Copernicus Climate Change Service information ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and non-European C3S multi-system contributions (ECMWF, UKMO, Météo-France, DWD, CMCC, NCEP, JMA, ECCC, BoM); originating centres assume no liability and do not guarantee continuity of service.
+- **NSIDC Sea Ice Index v4.0:** Fetterer, F., K. Knowles, W. N. Meier, M. Savoie, and A. K. Windnagel. 2025. *Sea Ice Index, Version 4*. Boulder, Colorado USA. NSIDC: National Snow and Ice Data Center.
+- **US Drought Monitor:** produced jointly by NDMC, USDA, and NOAA (public data).

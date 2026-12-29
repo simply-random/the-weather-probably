@@ -1,0 +1,178 @@
+import { Icon } from '../../src/components/Icon';
+import { formatCoords } from '../../src/i18n';
+import type { Place } from '../../src/weather/home';
+import type { TempUnit } from '../../src/weather/units';
+import {
+  formatAnomaly,
+  summarizeTercile,
+  type LongrangeManifest,
+  type PlacePeriodOutlooks,
+  type TercileOutlook,
+} from '../data/client';
+import { chipTint } from '../data/ramps';
+import { skillSentence } from '../data/skill';
+import { st } from '../i18n';
+import { PERIODS, WEATHER_APP_URL, type SeasonVar } from '../types';
+
+interface SeasonPlaceCardProps {
+  place: Place;
+  saved: boolean;
+  variable: SeasonVar;
+  tempUnit: TempUnit;
+  periodIndex: number;
+  manifest: LongrangeManifest | null;
+  outlooks: PlacePeriodOutlooks | null;
+  skillRpss: number | null;
+  onSelectPeriod: (i: number) => void;
+  onToggleSave: () => void;
+  onClose: () => void;
+}
+
+function renderOutlookLine(label: string, variable: SeasonVar, outlook: TercileOutlook, tempUnit: TempUnit) {
+  const s = summarizeTercile(outlook);
+  const anomStr = formatAnomaly(variable, s.anom, tempUnit);
+  let headline: string;
+  if (s.category === 'equal') {
+    headline = st('equalChances');
+  } else if (s.category === 'near') {
+    headline = `${st('nearUsual')} (${s.prob}%)`;
+  } else {
+    const word =
+      variable === 'temp'
+        ? s.category === 'above'
+          ? st('warmer')
+          : st('colder')
+        : s.category === 'above'
+          ? st('wetter')
+          : st('drier');
+    headline = `${word} (${s.prob}%, ${anomStr})`;
+  }
+
+  return (
+    <div className="season-outlook-row">
+      <div className="season-outlook-text">
+        <span>{label}</span>
+        <strong>{headline}</strong>
+      </div>
+      <div className="season-tercile-bar" aria-label={`${outlook.pBelow}% / ${outlook.pNear}% / ${outlook.pAbove}%`}>
+        <div
+          className={`season-tb-below ${variable}`}
+          style={{ width: `${outlook.pBelow}%` }}
+          title={`${outlook.pBelow}%`}
+        />
+        <div className="season-tb-near" style={{ width: `${outlook.pNear}%` }} title={`${outlook.pNear}%`} />
+        <div
+          className={`season-tb-above ${variable}`}
+          style={{ width: `${outlook.pAbove}%` }}
+          title={`${outlook.pAbove}%`}
+        />
+      </div>
+    </div>
+  );
+}
+
+export function SeasonPlaceCard({
+  place,
+  saved,
+  variable,
+  tempUnit,
+  periodIndex,
+  manifest,
+  outlooks,
+  skillRpss,
+  onSelectPeriod,
+  onToggleSave,
+  onClose,
+}: SeasonPlaceCardProps) {
+  const period = PERIODS[periodIndex] ?? PERIODS[0];
+  const weatherHref = `${WEATHER_APP_URL}/#lat=${place.lat.toFixed(3)}&lon=${place.lon.toFixed(3)}`;
+  const periodOutlook = outlooks?.[period.id];
+  const periodMeta = manifest?.periods.find((p) => p.id === period.id);
+
+  return (
+    <aside className="season-card">
+      <div className="season-card-head">
+        <div>
+          <h2>{place.label}</h2>
+          <div className="season-card-sub">
+            {place.subtitle ? `${place.subtitle} · ` : ''}
+            {formatCoords(place.lat, place.lon)}
+          </div>
+        </div>
+        <div className="season-card-btns">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onToggleSave}
+            aria-label={saved ? st('removePlace') : st('savePlace')}
+            title={saved ? st('removePlace') : st('savePlace')}
+          >
+            <Icon name="star" size={18} filled={saved} />
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onClose}
+            aria-label={st('close')}
+            title={st('close')}
+          >
+            <Icon name="close" size={18} />
+          </button>
+        </div>
+      </div>
+
+      <div className="season-chips" role="tablist">
+        {PERIODS.map((p, i) => {
+          const o = outlooks?.[p.id]?.[variable];
+          const tint = o ? chipTint(variable, o.pBelow, o.pAbove) : undefined;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              role="tab"
+              aria-selected={i === periodIndex}
+              className={`season-chip ${i === periodIndex ? 'active' : ''}`}
+              style={tint ? { background: tint, color: '#fff', borderColor: tint } : undefined}
+              onClick={() => onSelectPeriod(i)}
+            >
+              {p.shortLabel}
+            </button>
+          );
+        })}
+      </div>
+
+      {periodOutlook ? (
+        <div className="season-outlook-box">
+          <div className="season-period-meta">
+            <strong>{period.label()}</strong>
+            {periodMeta && (
+              <span>
+                {periodMeta.label ?? `${periodMeta.start} – ${periodMeta.end}`}
+              </span>
+            )}
+          </div>
+          {renderOutlookLine(st('varTemp'), 'temp', periodOutlook.temp, tempUnit)}
+          {renderOutlookLine(st('varPrecip'), 'precip', periodOutlook.precip, tempUnit)}
+          {manifest && (
+            <div className="season-source-line">
+              {manifest.label ?? `${manifest.model.toUpperCase()} ${manifest.members}m`} · {manifest.run.slice(0, 8)}
+            </div>
+          )}
+        </div>
+      ) : (
+        <p className="season-note">
+          <strong>{period.label()}:</strong> {st('noDataYet')}
+        </p>
+      )}
+
+      <p className="season-note">
+        <strong>{st('howSure')}:</strong>{' '}
+        {skillRpss !== null && Number.isFinite(skillRpss) ? skillSentence(skillRpss) : st('howSureFallback')}
+      </p>
+
+      <a className="season-link" href={weatherHref} target="_blank" rel="noreferrer">
+        {st('days1to10')} →
+      </a>
+    </aside>
+  );
+}

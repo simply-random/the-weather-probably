@@ -15,5 +15,5 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false
   },
-  "include": ["src", "notify", "site"]
+  "include": ["src", "season", "notify", "site"]
 }

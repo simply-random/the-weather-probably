@@ -6,9 +6,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
+    "dev:season": "vite --config vite.season.config.ts --host",
     "test": "vitest run",
     "build": "tsc && vite build",
-    "preview": "vite preview --host"
+    "build:season": "tsc && vite build --config vite.season.config.ts",
+    "preview": "vite preview --host",
+    "preview:season": "vite preview --config vite.season.config.ts --host"
   },
   "dependencies": {
     "@photostructure/tz-lookup": "^11.8.0",

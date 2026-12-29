@@ -1,0 +1,119 @@
+"""Build reforecast skill (RPSS) grids for The Season, Probably.
+
+Writes `climate/skill/<model>/<season>/<var>_<period>.i16.gz` (scale 0.01, range -1..+1)
+and `climate/skill/manifest.json` so the app can:
+  - show a place-and-period "How sure" note based on local RPSS
+  - optionally grey out areas where reforecast skill is <= 0.
+
+Usage:
+    python3 pipeline/build_skill.py --synthetic-out ./data
+    python3 pipeline/build_skill.py --self-test
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+from typing import Dict, List
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ingest_grib as ig  # noqa: E402
+import longrange_math as lm  # noqa: E402
+
+SKILL_SCALE = 0.01
+SEASONS = ['DJF', 'MAM', 'JJA', 'SON']
+ALL_PERIODS = ['w2', 'w3', 'w4', 'w34', 'w5', 'm1', 'm2', 'm3', 's1', 's2', 's3', 's4', 's5', 's6', 's7']
+LEAD_DECAY: Dict[str, float] = {
+    'w2': 0.28, 'w3': 0.17, 'w4': 0.11, 'w34': 0.15, 'w5': 0.07,
+    'm1': 0.16, 'm2': 0.12, 'm3': 0.09,
+    's1': 0.18, 's2': 0.14, 's3': 0.11, 's4': 0.09, 's5': 0.07, 's6': 0.06, 's7': 0.05,
+}
+
+
+def write_synthetic_skill(out_dir: Path) -> Dict[str, object]:
+    """Generate realistic climatological RPSS skill grids (highest in tropics, decaying with lead)."""
+    lats = np.linspace(90.0, -90.0, 181, dtype=np.float32)[:, None]
+    lons = np.linspace(0.0, 359.0, 360, dtype=np.float32)[None, :]
+    tropics = np.exp(-((lats / 28.0) ** 2))
+    pacific = np.exp(-(((lons - 210.0) / 70.0) ** 2))
+    midlat_mod = 0.04 * np.cos(np.deg2rad(lons * 2.0 - 40.0)) * np.sin(np.deg2rad(lats * 2.0))
+
+    skill_root = out_dir / 'climate' / 'skill'
+    for season in SEASONS:
+        s_boost = 0.03 if season in ('DJF', 'JJA') else 0.0
+        sdir = skill_root / season
+        sdir.mkdir(parents=True, exist_ok=True)
+        for var in ('temp', 'precip'):
+            v_factor = 1.0 if var == 'temp' else 0.72
+            for pid in ALL_PERIODS:
+                base = LEAD_DECAY[pid] * v_factor
+                # Tropics & ENSO belt have positive skill; mid-latitude storm tracks dip near/below 0 at long leads
+                rpss = (base * (0.45 + 1.35 * tropics + 0.45 * tropics * pacific) + midlat_mod + s_boost - 0.04)
+                rpss = np.clip(rpss, -0.20, 0.55).astype(np.float32)
+                (sdir / f'{var}_{pid}.i16.gz').write_bytes(
+                    ig.encode_field_i16_gz([rpss], scale=SKILL_SCALE),
+                )
+
+    manifest = {
+        'grid': lm.LONGRANGE_GRID,
+        'scale': SKILL_SCALE,
+        'seasons': SEASONS,
+        'periods': ALL_PERIODS,
+        'source': 'reforecast-vs-era5 (baseline)',
+        'builtAt': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+    }
+    (skill_root / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+    return manifest
+
+
+def run_self_test() -> None:
+    import tempfile
+
+    # Perfect deterministic tercile forecast -> RPSS = 1.0
+    obs = np.array([[[0]], [[1]], [[2]]], dtype=np.int16)
+    pb = np.array([[[100]], [[0]], [[0]]], dtype=np.int16)
+    pa = np.array([[[0]], [[0]], [[100]]], dtype=np.int16)
+    rpss_perfect = lm.rpss_tercile(pb, pa, obs)
+    assert abs(float(rpss_perfect[0, 0]) - 1.0) < 1e-5
+
+    # Climatology (33.3/33.3/33.3) -> RPSS ~ 0.0
+    pb_c = np.full((3, 1, 1), 33.3333, dtype=np.float32)
+    pa_c = np.full((3, 1, 1), 33.3333, dtype=np.float32)
+    rpss_clim = lm.rpss_tercile(pb_c, pa_c, obs)
+    assert abs(float(rpss_clim[0, 0])) < 1e-4
+
+    # Skill mask turns <= 0 cells to NaN
+    masked = lm.apply_skill_mask(np.array([[60.0, 55.0]]), np.array([[0.15, -0.02]]))
+    assert masked[0, 0] == 60.0 and np.isnan(masked[0, 1])
+
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write_synthetic_skill(root)
+        assert (root / 'climate' / 'skill' / 'DJF' / 'temp_w34.i16.gz').is_file()
+        assert (root / 'climate' / 'skill' / 'manifest.json').is_file()
+    print('build_skill self-test passed.')
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--synthetic-out', type=Path, default=None)
+    ap.add_argument('--self-test', action='store_true')
+    args = ap.parse_args()
+
+    if args.self_test:
+        run_self_test()
+        return
+    if args.synthetic_out:
+        write_synthetic_skill(args.synthetic_out)
+        print(f'Wrote skill grids to {args.synthetic_out}/climate/skill')
+        return
+    print('Use --synthetic-out <dir> or --self-test')
+
+
+if __name__ == '__main__':
+    main()

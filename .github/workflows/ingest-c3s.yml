@@ -1,0 +1,39 @@
+name: Ingest Copernicus C3S Multi-Model Seasonal (Optional)
+
+on:
+  schedule:
+    # C3S issues monthly around the 13th; check daily 10th–20th
+    - cron: '30 14 10-20 * *'
+  workflow_dispatch:
+
+jobs:
+  ingest-c3s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install system ecCodes, Python deps, and cdsapi
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libeccodes0
+          pip install -q -r pipeline/requirements.txt cdsapi
+      - name: Ingest C3S multi-system seasonal (skips cleanly if CDS_API_KEY is unset)
+        env:
+          CDS_API_KEY: ${{ secrets.CDS_API_KEY }}
+        run: python3 pipeline/ingest_c3s.py --out-dir out-c3s
+      - name: Create Pages project if missing and deploy C3S grids
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ ! -f out-c3s/longrange/c3s/latest.json ]; then
+            echo "No C3S output generated; skipping deploy."
+            exit 0
+          fi
+          projects=$(npx --yes wrangler@4 pages project list)
+          if ! grep -qF theseasonprobably-c3s.pages.dev <<< "$projects"; then
+            npx --yes wrangler@4 pages project create theseasonprobably-c3s --production-branch=main
+          fi
+          npx --yes wrangler@4 pages deploy out-c3s --project-name=theseasonprobably-c3s --branch=main

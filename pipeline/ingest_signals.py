@@ -1,0 +1,577 @@
+"""Ingest climate signals and US cross-check overlays for The Season, Probably.
+
+Writes under `<out-dir>/signals/`:
+  - enso_status.json   (CPC wksst9120.for + oni.ascii.txt + ensodisc.shtml)
+  - mjo.json           (NOAA PSL ROMI daily 40-day track + 8-phase wheel coords)
+  - seaice.json        (NSIDC Sea Ice Index v4.0 Arctic & Antarctic extent vs 1981–2010)
+  - snow.json          (NOAA IMS 24 km NH snow-covered area)
+  - usdm.geojson       (Simplified US Drought Monitor D0–D4 polygons)
+  - cpc_outlooks.json  (NOAA CPC Weeks 3–4 Temp & Precip KML -> GeoJSON)
+  - sst_anom.i16.gz    (1.0° global SST anomaly, °C, scale 0.05)
+  - soil_anom.i16.gz   (1.0° global soil moisture anomaly, mm, scale 1.0)
+
+Usage:
+    python3 pipeline/ingest_signals.py --out-dir ./out-signals
+    python3 pipeline/ingest_signals.py --synthetic-out ./data
+    python3 pipeline/ingest_signals.py --self-test
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import gzip
+import html
+import io
+import json
+import math
+import re
+import struct
+import sys
+import tempfile
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ingest_grib as ig  # noqa: E402
+import longrange_math as lm  # noqa: E402
+
+UA = 'the-season-probably-signals/1.0'
+SST_SCALE = 0.05
+SOIL_SCALE = 1.0
+
+
+def fetch_text(url: str, timeout: int = 30) -> str:
+    req = urllib.request.Request(url, headers={'User-Agent': UA})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode('utf-8', errors='replace')
+
+
+def fetch_raw(url: str, timeout: int = 45) -> bytes:
+    req = urllib.request.Request(url, headers={'User-Agent': UA})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def romi_phase(r1: float, r2: float) -> int:
+    """Map (ROMI1, ROMI2) to standard MJO phases 1..8."""
+    # Standard Wheeler-Hendon / ROMI wheel: phase 1 is [-180°, -135°), counter-clockwise
+    ang = math.degrees(math.atan2(r2, r1))  # -180..180
+    return int(((ang + 180.0) % 360.0) // 45.0) + 1
+
+
+def ingest_enso_status() -> Dict[str, Any]:
+    wksst = fetch_text('https://www.cpc.ncep.noaa.gov/data/indices/wksst9120.for')
+    lines = [ln for ln in wksst.splitlines() if re.match(r'^\s*\d{2}[A-Z]{3}\d{4}', ln)]
+    last_wk = lines[-1] if lines else ''
+    # Columns: date, nino12 sst/ssta, nino3 sst/ssta, nino34 sst/ssta, nino4 sst/ssta
+    nums = re.findall(r'-?\d+\.\d+', last_wk)
+    nino34_sst = float(nums[4]) if len(nums) >= 6 else None
+    nino34_ssta = float(nums[5]) if len(nums) >= 6 else None
+    week_str = last_wk.strip().split()[0] if last_wk else ''
+
+    oni_txt = fetch_text('https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt')
+    oni_lines = [ln.split() for ln in oni_txt.splitlines()[1:] if len(ln.split()) >= 4]
+    oni_season = f'{oni_lines[-1][0]} {oni_lines[-1][1]}' if oni_lines else ''
+    oni_anom = float(oni_lines[-1][3]) if oni_lines else None
+
+    disc_html = fetch_text('https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml')
+    plain = html.unescape(re.sub(r'<[^>]+>', ' ', disc_html))
+    plain = re.sub(r'\s+', ' ', plain)
+    m_stat = re.search(r'ENSO Alert System Status:\s*([A-Za-z0-9\-\s]{3,50}?)(?:\s{2,}|Synopsis)', plain)
+    m_syn = re.search(r'Synopsis:\s*([^.]+\.)', plain)
+    status = m_stat.group(1).strip() if m_stat else 'See CPC discussion'
+    synopsis = m_syn.group(1).strip() if m_syn else ''
+
+    return {
+        'updated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'week': week_str,
+        'nino34Sst': nino34_sst,
+        'nino34Ssta': nino34_ssta,
+        'oniSeason': oni_season,
+        'oniAnom': oni_anom,
+        'alertStatus': status,
+        'synopsis': synopsis,
+        'source': 'NOAA CPC',
+    }
+
+
+def ingest_mjo() -> Dict[str, Any]:
+    txt = fetch_text('https://psl.noaa.gov/mjo/mjoindex/romi.cpcolr.1x.txt')
+    pts: List[Dict[str, Any]] = []
+    for ln in txt.splitlines():
+        parts = ln.split()
+        if len(parts) < 7 or not parts[0].isdigit():
+            continue
+        y, m, d = int(parts[0]), int(parts[1]), int(parts[2])
+        r1, r2, amp = float(parts[4]), float(parts[5]), float(parts[6])
+        if abs(r1) > 20 or abs(r2) > 20:
+            continue
+        pts.append({
+            'date': f'{y:04d}-{m:02d}-{d:02d}',
+            'r1': round(r1, 3),
+            'r2': round(r2, 3),
+            'amp': round(amp, 3),
+            'phase': romi_phase(r1, r2),
+        })
+    recent = pts[-40:]
+    latest = recent[-1] if recent else None
+    return {
+        'index': 'ROMI',
+        'source': 'NOAA PSL (CPC OLR)',
+        'latest': latest,
+        'track': recent,
+    }
+
+
+def _parse_nsidc_hemi(hemi: str) -> Dict[str, Any]:
+    prefix = 'N' if hemi == 'north' else 'S'
+    daily_csv = fetch_text(
+        f'https://noaadata.apps.nsidc.org/NOAA/G02135/{hemi}/daily/data/{prefix}_seaice_extent_daily_v4.0.csv',
+    )
+    clim_csv = fetch_text(
+        f'https://noaadata.apps.nsidc.org/NOAA/G02135/{hemi}/daily/data/{prefix}_seaice_extent_climatology_1981-2010_v4.0.csv',
+    )
+
+    clim_by_doy: Dict[int, float] = {}
+    for row in csv.reader(io.StringIO(clim_csv)):
+        if len(row) >= 3 and row[0].strip().isdigit():
+            try:
+                clim_by_doy[int(row[0].strip())] = float(row[1].strip())
+            except ValueError:
+                pass
+
+    rows: List[Tuple[str, int, float]] = []
+    for row in csv.reader(io.StringIO(daily_csv)):
+        if len(row) >= 4 and row[0].strip().isdigit():
+            try:
+                y, m, d = int(row[0].strip()), int(row[1].strip()), int(row[2].strip())
+                ext = float(row[3].strip())
+                doy = dt.date(y, m, d).timetuple().tm_yday
+                rows.append((f'{y:04d}-{m:02d}-{d:02d}', doy, ext))
+            except ValueError:
+                pass
+
+    last_date, last_doy, last_ext = rows[-1]
+    usual = clim_by_doy.get(last_doy, last_ext)
+    return {
+        'date': last_date,
+        'extentMkm2': round(last_ext, 2),
+        'usualMkm2': round(usual, 2),
+        'anomMkm2': round(last_ext - usual, 2),
+    }
+
+
+def ingest_seaice() -> Dict[str, Any]:
+    return {
+        'source': 'NSIDC Sea Ice Index v4.0 (1981–2010 baseline)',
+        'arctic': _parse_nsidc_hemi('north'),
+        'antarctic': _parse_nsidc_hemi('south'),
+    }
+
+
+def ingest_snow() -> Dict[str, Any]:
+    now = dt.datetime.now(dt.timezone.utc)
+    for off in range(0, 5):
+        day = now - dt.timedelta(days=off)
+        doy = day.timetuple().tm_yday
+        url = f'https://noaadata.apps.nsidc.org/NOAA/G02156/24km/{day.year}/ims{day.year}{doy:03d}_00UTC_24km_v1.3.asc.gz'
+        try:
+            raw = gzip.decompress(fetch_raw(url, timeout=25)).decode('ascii', errors='ignore')
+        except Exception:
+            continue
+        # Count code '4' (snow-covered land) after header lines
+        data_lines = [ln.strip() for ln in raw.splitlines() if len(ln.strip()) >= 1024 and ln.strip()[0] in '01234']
+        snow_cells = sum(ln.count('4') for ln in data_lines)
+        # Approximate area: polar stereographic 24km mean cell area ~480 km^2 across NH mid/high latitudes
+        area_mkm2 = round((snow_cells * 480.0) / 1e6, 2)
+        return {
+            'date': day.strftime('%Y-%m-%d'),
+            'nhSnowMkm2': area_mkm2,
+            'source': 'NOAA IMS 24 km',
+        }
+    raise RuntimeError('No recent NOAA IMS 24 km snow file found')
+
+
+def _simplify_ring(ring: List[List[float]], step: int) -> List[List[float]]:
+    if len(ring) <= 8:
+        return [[round(p[0], 2), round(p[1], 2)] for p in ring]
+    pts = [[round(ring[i][0], 2), round(ring[i][1], 2)] for i in range(0, len(ring), step)]
+    if pts[0] != pts[-1]:
+        pts.append(pts[0])
+    return pts
+
+
+def simplify_geojson(fc: Dict[str, Any], stride: int = 8) -> Dict[str, Any]:
+    """Reduce USDM GeoJSON size (~13 MB -> ~200 KB) by subsampling polygon vertices & rounding to 0.01°."""
+    out_features = []
+    for feat in fc.get('features', []):
+        geom = feat.get('geometry') or {}
+        gtype = geom.get('type')
+        coords = geom.get('coordinates')
+        if gtype == 'Polygon':
+            new_coords = [_simplify_ring(r, stride) for r in coords]
+        elif gtype == 'MultiPolygon':
+            new_coords = [[_simplify_ring(r, stride) for r in poly] for poly in coords]
+        else:
+            continue
+        props = feat.get('properties') or {}
+        dm = props.get('DM')
+        out_features.append({
+            'type': 'Feature',
+            'properties': {'DM': dm},
+            'geometry': {'type': gtype, 'coordinates': new_coords},
+        })
+    return {'type': 'FeatureCollection', 'features': out_features}
+
+
+def ingest_usdm() -> Dict[str, Any]:
+    raw = json.loads(fetch_text('https://droughtmonitor.unl.edu/data/json/usdm_current.json', timeout=60))
+    return simplify_geojson(raw, stride=10)
+
+
+def parse_kml_polygons(kml_text: str) -> Dict[str, Any]:
+    """Parse CPC outlook KML into a lightweight GeoJSON FeatureCollection."""
+    root = ET.fromstring(kml_text)
+    ns = {'k': 'http://www.opengis.net/kml/2.2'}
+    features = []
+    for pm in root.findall('.//k:Placemark', ns):
+        name = (pm.findtext('k:name', '', ns) or '').strip()
+        desc = (pm.findtext('k:description', '', ns) or '').strip()
+        for poly in pm.findall('.//k:Polygon', ns):
+            coord_text = poly.findtext('.//k:outerBoundaryIs/k:LinearRing/k:coordinates', '', ns)
+            if not coord_text:
+                continue
+            ring = []
+            for tok in coord_text.strip().split():
+                parts = tok.split(',')
+                if len(parts) >= 2:
+                    ring.append([round(float(parts[0]), 2), round(float(parts[1]), 2)])
+            if len(ring) >= 4:
+                if ring[0] != ring[-1]:
+                    ring.append(ring[0])
+                features.append({
+                    'type': 'Feature',
+                    'properties': {'name': name, 'desc': desc[:120]},
+                    'geometry': {'type': 'Polygon', 'coordinates': [ring]},
+                })
+    return {'type': 'FeatureCollection', 'features': features}
+
+
+def ingest_cpc_outlooks() -> Dict[str, Any]:
+    out: Dict[str, Any] = {'source': 'NOAA CPC', 'updated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
+    for key, fname in [('wk34_temp', 'wk34temp_latest.kml'), ('wk34_precip', 'wk34prcp_latest.kml')]:
+        try:
+            kml = fetch_text(f'https://ftp.cpc.ncep.noaa.gov/GIS/us_tempprcpfcst/{fname}', timeout=30)
+            out[key] = parse_kml_polygons(kml)
+        except Exception:
+            out[key] = {'type': 'FeatureCollection', 'features': []}
+    return out
+
+
+def decode_oisst_anom(nc_path: Path) -> np.ndarray:
+    """Decode OISST v2.1 NetCDF-4 `anom` (720x1440, south-to-north) onto 1.0° (181x360, north-to-south)."""
+    import h5py  # type: ignore[import-not-found]
+
+    with h5py.File(nc_path, 'r') as fh:
+        ds = fh['anom']
+        raw = ds[0, 0, :, :].astype(np.float32)
+        fill = float(ds.attrs.get('_FillValue', [-999])[0])
+        scale = float(ds.attrs.get('scale_factor', [0.01])[0])
+        offset = float(ds.attrs.get('add_offset', [0.0])[0])
+        lat = fh['lat'][:]
+
+    raw[raw == fill] = np.nan
+    anom = raw * scale + offset
+    # Ensure north-to-south
+    if lat[0] < lat[-1]:
+        anom = anom[::-1, :]
+    # Block-average 4x4 (720x1440 -> 180x360) ignoring land NaNs, then pad south pole row -> 181x360
+    blocks = anom.reshape(180, 4, 360, 4)
+    with np.errstate(invalid='ignore'):
+        valid = np.isfinite(blocks)
+        sums = np.where(valid, blocks, 0.0).sum(axis=(1, 3))
+        cnts = valid.sum(axis=(1, 3))
+        g180 = np.where(cnts > 0, sums / np.maximum(cnts, 1), np.nan).astype(np.float32)
+    out = np.full((181, 360), np.nan, dtype=np.float32)
+    out[:180, :] = g180
+    out[180, :] = g180[-1, :]
+    return out
+
+
+def ingest_sst_anom() -> Tuple[bytes, Dict[str, Any]]:
+    """Fetch latest daily NOAA OISST v2.1 NetCDF-4 anomaly and encode to `.i16.gz`."""
+    now = dt.datetime.now(dt.timezone.utc)
+    for off in range(1, 7):
+        day = now - dt.timedelta(days=off)
+        ym = day.strftime('%Y%m')
+        ymd = day.strftime('%Y%m%d')
+        for suffix in ('', '_preliminary'):
+            url = (
+                f'https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/'
+                f'v2.1/access/avhrr/{ym}/oisst-avhrr-v02r01.{ymd}{suffix}.nc'
+            )
+            try:
+                raw = fetch_raw(url, timeout=45)
+            except Exception:
+                continue
+            with tempfile.NamedTemporaryFile(suffix='.nc') as tmp:
+                tmp.write(raw)
+                tmp.flush()
+                grid = decode_oisst_anom(Path(tmp.name))
+            return ig.encode_field_i16_gz([grid], scale=SST_SCALE), {
+                'date': day.strftime('%Y-%m-%d'),
+                'scale': SST_SCALE,
+                'source': 'NOAA OISST v2.1',
+            }
+    raise RuntimeError('No recent OISST v2.1 daily NetCDF found')
+
+
+def decode_uncompressed_geotiff(raw: bytes) -> Tuple[np.ndarray, float, float, float, float]:
+    """Read an uncompressed little-endian float32 GeoTIFF.
+
+    Returns (data[H, W], lon0, lat0, dx, dy) where (lon0, lat0) is top-left pixel origin.
+    """
+    if raw[:2] != b'II':
+        raise ValueError('Only little-endian TIFF supported')
+    ifd_off = struct.unpack_from('<I', raw, 4)[0]
+    n_entries = struct.unpack_from('<H', raw, ifd_off)[0]
+    tags: Dict[int, Any] = {}
+    for i in range(n_entries):
+        tag, typ, cnt, val = struct.unpack_from('<HHII', raw, ifd_off + 2 + i * 12)
+        if typ == 12:  # DOUBLE
+            tags[tag] = struct.unpack_from(f'<{cnt}d', raw, val)
+        elif typ == 4 and cnt > 1:  # LONG array
+            tags[tag] = struct.unpack_from(f'<{cnt}I', raw, val)
+        elif typ == 3 and cnt == 1:  # SHORT
+            tags[tag] = val & 0xFFFF
+        else:
+            tags[tag] = val
+
+    w, h = int(tags[256]), int(tags[257])
+    offsets = tags[273]
+    counts = tags[279]
+    if isinstance(offsets, int):
+        offsets, counts = (offsets,), (counts,)
+    buf = b''.join(raw[o : o + c] for o, c in zip(offsets, counts))
+    arr = np.frombuffer(buf, dtype='<f4', count=w * h).reshape(h, w).copy()
+    arr[(arr < -900.0) | ~np.isfinite(arr)] = np.nan
+
+    scale = tags.get(33550, (0.5, 0.5, 0.0))
+    tie = tags.get(33922, (0.0, 0.0, 0.0, 0.0, 90.0, 0.0))
+    return arr, float(tie[3]), float(tie[4]), float(scale[0]), float(scale[1])
+
+
+def sample_geotiff_to_1deg(arr: np.ndarray, lon0: float, lat0: float, dx: float, dy: float) -> np.ndarray:
+    """Sample a GeoTIFF grid onto 1.0° (181x360, lat 90..-90, lon 0..359)."""
+    h, w = arr.shape
+    lats = np.linspace(90.0, -90.0, 181)
+    lons = np.linspace(0.0, 359.0, 360)
+    rows = np.rint((lat0 - lats) / dy).astype(int)
+    cols = np.rint(((lons - lon0) % 360.0) / dx).astype(int)
+    out = np.full((181, 360), np.nan, dtype=np.float32)
+    valid_r = (rows >= 0) & (rows < h)
+    valid_c = (cols >= 0) & (cols < w)
+    out[np.ix_(valid_r, valid_c)] = arr[np.ix_(rows[valid_r], cols[valid_c])]
+    return out
+
+
+def ingest_soil_anom() -> Tuple[bytes, Dict[str, Any]]:
+    """Fetch latest CPC Global Soil Moisture monthly GeoTIFF minus its monthly climatology."""
+    months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    now = dt.datetime.now(dt.timezone.utc)
+    for back in range(1, 5):
+        total_m = now.year * 12 + (now.month - 1) - back
+        y, m = total_m // 12, (total_m % 12) + 1
+        m_url = f'https://ftp.cpc.ncep.noaa.gov/wd51yf/global_monthly/GeoTIFF/monthly/w30.{y:04d}{m:02d}.tif'
+        c_url = f'https://ftp.cpc.ncep.noaa.gov/wd51yf/global_monthly/GeoTIFF/clim/{months[m - 1]}GlobSM.tif'
+        try:
+            m_raw = fetch_raw(m_url, timeout=30)
+            c_raw = fetch_raw(c_url, timeout=30)
+        except Exception:
+            continue
+        m_arr, mlon, mlat, mdx, mdy = decode_uncompressed_geotiff(m_raw)
+        c_arr, clon, clat, cdx, cdy = decode_uncompressed_geotiff(c_raw)
+        m1 = sample_geotiff_to_1deg(m_arr, mlon, mlat, mdx, mdy)
+        c1 = sample_geotiff_to_1deg(c_arr, clon, clat, cdx, cdy)
+        anom = np.clip(m1 - c1, -250.0, 250.0).astype(np.float32)
+        return ig.encode_field_i16_gz([anom], scale=SOIL_SCALE), {
+            'ym': f'{y:04d}-{m:02d}',
+            'scale': SOIL_SCALE,
+            'source': 'NOAA CPC Soil Moisture',
+        }
+    raise RuntimeError('No recent CPC Global Soil Moisture GeoTIFF found')
+
+
+def write_synthetic_signals(out_dir: Path) -> None:
+    """Write realistic synthetic signal files for local dev & smoke tests."""
+    sdir = out_dir / 'signals'
+    sdir.mkdir(parents=True, exist_ok=True)
+    now = dt.datetime.now(dt.timezone.utc)
+
+    # 1. ENSO status
+    (sdir / 'enso_status.json').write_text(json.dumps({
+        'updated': now.strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'week': '23DEC2026',
+        'nino34Sst': 27.9,
+        'nino34Ssta': 1.3,
+        'oniSeason': 'SON 2026',
+        'oniAnom': 1.1,
+        'alertStatus': 'El Niño Advisory',
+        'synopsis': 'A strong El Niño is likely through early spring before easing toward neutral.',
+        'source': 'NOAA CPC (synthetic)',
+    }, indent=2) + '\n', encoding='utf-8')
+
+    # 2. MJO 40-day track spiraling counter-clockwise through phases 4 -> 7
+    track = []
+    for i in range(40):
+        d = (now - dt.timedelta(days=39 - i)).strftime('%Y-%m-%d')
+        ang = math.radians(-30.0 + i * 4.2)
+        amp = 0.75 + 0.65 * math.sin(i / 14.0)
+        r1, r2 = round(amp * math.cos(ang), 3), round(amp * math.sin(ang), 3)
+        track.append({'date': d, 'r1': r1, 'r2': r2, 'amp': round(amp, 3), 'phase': romi_phase(r1, r2)})
+    (sdir / 'mjo.json').write_text(json.dumps({
+        'index': 'ROMI',
+        'source': 'NOAA PSL (synthetic)',
+        'latest': track[-1],
+        'track': track,
+    }, indent=2) + '\n', encoding='utf-8')
+
+    # 3. Sea ice & snow
+    (sdir / 'seaice.json').write_text(json.dumps({
+        'source': 'NSIDC Sea Ice Index v4.0 (synthetic)',
+        'arctic': {'date': now.strftime('%Y-%m-%d'), 'extentMkm2': 12.15, 'usualMkm2': 13.05, 'anomMkm2': -0.90},
+        'antarctic': {'date': now.strftime('%Y-%m-%d'), 'extentMkm2': 6.40, 'usualMkm2': 7.55, 'anomMkm2': -1.15},
+    }, indent=2) + '\n', encoding='utf-8')
+
+    (sdir / 'snow.json').write_text(json.dumps({
+        'date': now.strftime('%Y-%m-%d'),
+        'nhSnowMkm2': 44.2,
+        'source': 'NOAA IMS 24 km (synthetic)',
+    }, indent=2) + '\n', encoding='utf-8')
+
+    # 4. SST anomaly & soil moisture anomaly 1.0° grids
+    lats = np.linspace(90.0, -90.0, 181, dtype=np.float32)[:, None]
+    lons = np.linspace(0.0, 359.0, 360, dtype=np.float32)[None, :]
+    sst = (
+        2.1 * np.exp(-((lats / 8.0) ** 2)) * np.exp(-(((lons - 225.0) / 40.0) ** 2))
+        + 0.7 * np.sin(np.deg2rad(lons * 2.0)) * np.cos(np.deg2rad(lats * 2.0))
+    ).astype(np.float32)
+    soil = (45.0 * np.cos(np.deg2rad(lons * 3.0 - 40.0)) * np.cos(np.deg2rad(lats * 1.8))).astype(np.float32)
+    (sdir / 'sst_anom.i16.gz').write_bytes(ig.encode_field_i16_gz([sst], scale=SST_SCALE))
+    (sdir / 'soil_anom.i16.gz').write_bytes(ig.encode_field_i16_gz([soil], scale=SOIL_SCALE))
+
+    # 5. Lightweight synthetic USDM & CPC Weeks 3–4 GeoJSON overlays
+    (sdir / 'usdm.geojson').write_text(json.dumps({
+        'type': 'FeatureCollection',
+        'features': [
+            {
+                'type': 'Feature',
+                'properties': {'DM': 2},
+                'geometry': {'type': 'Polygon', 'coordinates': [[[-114, 33], [-104, 33], [-104, 39], [-114, 39], [-114, 33]]]},
+            },
+            {
+                'type': 'Feature',
+                'properties': {'DM': 1},
+                'geometry': {'type': 'Polygon', 'coordinates': [[[-103, 35], [-96, 35], [-96, 41], [-103, 41], [-103, 35]]]},
+            },
+        ],
+    }) + '\n', encoding='utf-8')
+
+    (sdir / 'cpc_outlooks.json').write_text(json.dumps({
+        'source': 'NOAA CPC (synthetic)',
+        'updated': now.strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'wk34_temp': {
+            'type': 'FeatureCollection',
+            'features': [{
+                'type': 'Feature',
+                'properties': {'name': 'Above Normal 55%', 'desc': 'CPC Weeks 3–4 Temperature Outlook'},
+                'geometry': {'type': 'Polygon', 'coordinates': [[[-122, 34], [-90, 34], [-90, 47], [-122, 47], [-122, 34]]]},
+            }],
+        },
+        'wk34_precip': {
+            'type': 'FeatureCollection',
+            'features': [{
+                'type': 'Feature',
+                'properties': {'name': 'Above Normal 50%', 'desc': 'CPC Weeks 3–4 Precipitation Outlook'},
+                'geometry': {'type': 'Polygon', 'coordinates': [[[-100, 29], [-80, 29], [-80, 38], [-100, 38], [-100, 29]]]},
+            }],
+        },
+    }) + '\n', encoding='utf-8')
+
+
+def run_self_test() -> None:
+    import tempfile
+
+    assert romi_phase(-1.0, -0.5) == 1
+    assert romi_phase(1.0, 0.5) == 5
+    sample_kml = '''<?xml version="1.0" encoding="UTF-8"?>
+    <kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark>
+      <name>Above 60%</name><Polygon><outerBoundaryIs><LinearRing>
+      <coordinates>-100,30,0 -90,30,0 -90,40,0 -100,30,0</coordinates>
+      </LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>'''
+    fc = parse_kml_polygons(sample_kml)
+    assert len(fc['features']) == 1 and fc['features'][0]['properties']['name'] == 'Above 60%'
+
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write_synthetic_signals(root)
+        for name in ('enso_status.json', 'mjo.json', 'seaice.json', 'snow.json', 'usdm.geojson', 'cpc_outlooks.json', 'sst_anom.i16.gz', 'soil_anom.i16.gz'):
+            assert (root / 'signals' / name).is_file(), name
+    print('ingest_signals self-test passed.')
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--out-dir', type=Path, default=Path('data'))
+    ap.add_argument('--synthetic-out', type=Path, default=None)
+    ap.add_argument('--self-test', action='store_true')
+    args = ap.parse_args()
+
+    if args.self_test:
+        run_self_test()
+        return
+
+    if args.synthetic_out:
+        write_synthetic_signals(args.synthetic_out)
+        print(f'Wrote synthetic signals to {args.synthetic_out}/signals')
+        return
+
+    sdir = args.out_dir / 'signals'
+    sdir.mkdir(parents=True, exist_ok=True)
+    tasks = [
+        ('enso_status.json', ingest_enso_status),
+        ('mjo.json', ingest_mjo),
+        ('seaice.json', ingest_seaice),
+        ('snow.json', ingest_snow),
+        ('usdm.geojson', ingest_usdm),
+        ('cpc_outlooks.json', ingest_cpc_outlooks),
+    ]
+    for fname, fn in tasks:
+        try:
+            payload = fn()
+            (sdir / fname).write_text(json.dumps(payload) + '\n', encoding='utf-8')
+            print(f'wrote {fname}')
+        except Exception as exc:
+            print(f'::warning::signal {fname} failed: {exc}')
+
+    for gname, mname, fn in [
+        ('sst_anom.i16.gz', 'sst_meta.json', ingest_sst_anom),
+        ('soil_anom.i16.gz', 'soil_meta.json', ingest_soil_anom),
+    ]:
+        try:
+            grid_bytes, meta = fn()
+            (sdir / gname).write_bytes(grid_bytes)
+            (sdir / mname).write_text(json.dumps(meta, indent=2) + '\n', encoding='utf-8')
+            print(f'wrote {gname} ({meta})')
+        except Exception as exc:
+            print(f'::warning::signal {gname} failed: {exc}')
+
+
+if __name__ == '__main__':
+    main()

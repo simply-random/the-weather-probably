@@ -1,0 +1,22 @@
+import { st } from '../i18n';
+import type { SeasonVar } from '../types';
+
+export function SeasonLegend({ variable }: { variable: SeasonVar }) {
+  const below = variable === 'temp' ? st('colder') : st('drier');
+  const above = variable === 'temp' ? st('warmer') : st('wetter');
+  const gradient =
+    variable === 'temp'
+      ? 'linear-gradient(90deg, #1d4ed8 0%, #3b82f6 25%, #93c5fd 38%, rgba(255,255,255,0.25) 50%, #fdba74 62%, #f97316 75%, #991b1b 100%)'
+      : 'linear-gradient(90deg, #78350f 0%, #d97706 25%, #fcd34d 38%, rgba(255,255,255,0.25) 50%, #86efac 62%, #22c55e 75%, #14532d 100%)';
+
+  return (
+    <div className="season-legend" aria-hidden="true">
+      <div className="season-legend-bar" style={{ background: gradient }} />
+      <div className="season-legend-labels">
+        <span>90% {below}</span>
+        <span>{st('equalChances')}</span>
+        <span>{above} 90%</span>
+      </div>
+    </div>
+  );
+}
