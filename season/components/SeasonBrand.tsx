@@ -1,12 +1,12 @@
 import { st } from '../i18n';
 
-export function SeasonBrand() {
+export function SeasonBrand({ note }: { note?: string }) {
   return (
     <div className="brand">
       <img src="/icon.svg" alt="" width={32} height={32} />
       <div>
         <strong>The Season, Probably</strong>
-        <small>{st('subtitle')}</small>
+        <small>{note ?? st('subtitle')}</small>
       </div>
     </div>
   );

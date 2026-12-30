@@ -1,104 +1,132 @@
 import { Icon } from '../../src/components/Icon';
-import type { UserSettings } from '../../src/weather/units';
+import { SegGroup } from '../../src/components/SettingsDrawer';
+import { isLanguageSetting, t } from '../../src/i18n';
+import type { TempUnit, ThemeSetting, UserSettings } from '../../src/weather/units';
 import { DATA_SOURCES } from '../data/sources';
-import { LANGUAGES, st, type LanguageSetting } from '../i18n';
-import { WEATHER_APP_URL } from '../types';
+import { LANGUAGES, st } from '../i18n';
 import { SeasonBrand } from './SeasonBrand';
 
 interface SeasonSettingsDrawerProps {
   open: boolean;
   settings: UserSettings;
+  showShortcuts: boolean;
   onUpdate: (patch: Partial<UserSettings>) => void;
   onClose: () => void;
 }
 
-export function SeasonSettingsDrawer({ open, settings, onUpdate, onClose }: SeasonSettingsDrawerProps) {
+export function SeasonSettingsDrawer({
+  open,
+  settings,
+  showShortcuts,
+  onUpdate,
+  onClose,
+}: SeasonSettingsDrawerProps) {
   if (!open) return null;
 
   return (
     <div className="drawer-backdrop">
-      <aside className="drawer-sheet season-drawer" aria-label={st('settings')}>
+      <aside className="drawer-sheet drawer-tall" aria-label={st('settings')}>
         <div className="drawer-handle" />
-        <div className="season-drawer-head">
-          <SeasonBrand />
-          <button type="button" className="icon-btn" onClick={onClose} aria-label={st('close')}>
-            <Icon name="close" size={18} />
+        <div className="drawer-header">
+          <strong>{st('settings')}</strong>
+          <button type="button" className="close-btn" onClick={onClose} aria-label={st('close')}>
+            <Icon name="close" size={16} />
           </button>
         </div>
 
-        <div className="season-field">
-          <label>{st('temperatureUnit')}</label>
-          <div className="season-seg">
-            <button
-              type="button"
-              className={settings.temp === 'F' ? 'active' : ''}
-              onClick={() => onUpdate({ temp: 'F' })}
-            >
-              °F
-            </button>
-            <button
-              type="button"
-              className={settings.temp === 'C' ? 'active' : ''}
-              onClick={() => onUpdate({ temp: 'C' })}
-            >
-              °C
-            </button>
+        <div className="settings-scroll">
+          <div className="setting-block">
+            <label>{t('theme')}</label>
+            <SegGroup<ThemeSetting>
+              value={settings.theme}
+              options={[
+                { value: 'auto', label: t('languageAuto') },
+                { value: 'light', label: t('theme.light') },
+                { value: 'dark', label: t('theme.dark') },
+              ]}
+              onSelect={(theme) => onUpdate({ theme })}
+            />
           </div>
-        </div>
 
-        <div className="season-field">
-          <label>{st('theme')}</label>
-          <div className="season-seg">
-            {(['auto', 'light', 'dark'] as const).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                className={settings.theme === mode ? 'active' : ''}
-                onClick={() => onUpdate({ theme: mode })}
-              >
-                {st(mode === 'auto' ? 'themeAuto' : mode === 'light' ? 'themeLight' : 'themeDark')}
-              </button>
-            ))}
+          <div className="setting-block">
+            <label>{st('temperatureUnit')}</label>
+            <SegGroup<TempUnit>
+              value={settings.temp}
+              options={[
+                { value: 'F', label: '°F' },
+                { value: 'C', label: '°C' },
+              ]}
+              onSelect={(temp) => onUpdate({ temp })}
+            />
           </div>
-        </div>
 
-        <div className="season-field">
-          <label htmlFor="season-lang">{st('language')}</label>
-          <select
-            id="season-lang"
-            className="season-select"
-            value={settings.language}
-            onChange={(e) => onUpdate({ language: e.target.value as LanguageSetting })}
-          >
-            <option value="auto">{st('languageAuto')}</option>
-            {LANGUAGES.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </select>
-        </div>
+          {showShortcuts && (
+            <div className="setting-block">
+              <label>{t('shortcuts')}</label>
+              <dl className="shortcut-list">
+                <dt>
+                  <kbd>←</kbd> <kbd>→</kbd>
+                </dt>
+                <dd>{t('period')}</dd>
+                <dt>
+                  <kbd>T</kbd>
+                </dt>
+                <dd>{st('varTemp')}</dd>
+                <dt>
+                  <kbd>P</kbd>
+                </dt>
+                <dd>{st('varPrecip')}</dd>
+                <dt>
+                  <kbd>Esc</kbd>
+                </dt>
+                <dd>{st('close')}</dd>
+              </dl>
+            </div>
+          )}
 
-        <div className="season-field">
-          <label>{st('about')}</label>
-          <p className="season-note">{st('aboutText')}</p>
-          <details className="season-sources-details">
-            <summary>Data sources &amp; attribution ({DATA_SOURCES.length})</summary>
-            <ul className="season-sources-list">
-              {DATA_SOURCES.map((src) => (
-                <li key={src.id}>
-                  <a className="season-source-link" href={src.url} target="_blank" rel="noreferrer">
-                    <strong>{src.name}</strong>
-                  </a>{' '}
-                  <span>— {src.agency}</span>
-                  <small>{src.scope}</small>
-                </li>
+          <div className="setting-block">
+            <label htmlFor="season-lang">{st('language')}</label>
+            <select
+              id="season-lang"
+              className="language-select"
+              value={settings.language}
+              onChange={(e) => isLanguageSetting(e.target.value) && onUpdate({ language: e.target.value })}
+            >
+              <option value="auto">{t('languageAuto')}</option>
+              {LANGUAGES.map((l) => (
+                <option key={l.id} value={l.id} lang={l.id}>
+                  {l.name}
+                </option>
               ))}
-            </ul>
+            </select>
+          </div>
+
+          <SeasonBrand note={`© 2026 simply-random. ${t('allRights')}`} />
+
+          <div className="setting-block">
+            <label>{st('about')}</label>
+            <p className="setting-note">{st('aboutText')}</p>
+          </div>
+
+          <details className="setting-section">
+            <summary>
+              {t('sources')} ({DATA_SOURCES.length})
+              <Icon name="chevron" size={16} />
+            </summary>
+            <div className="setting-section-body">
+              <ul className="season-sources-list">
+                {DATA_SOURCES.map((src) => (
+                  <li key={src.id}>
+                    <a className="season-source-link" href={src.url} target="_blank" rel="noreferrer">
+                      <strong>{src.name}</strong>
+                    </a>{' '}
+                    <span>— {src.agency}</span>
+                    <small>{src.scope}</small>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </details>
-          <a className="season-link" href={WEATHER_APP_URL} target="_blank" rel="noreferrer">
-            {st('days1to10')} →
-          </a>
         </div>
       </aside>
     </div>

@@ -948,6 +948,7 @@ export function SeasonApp() {
       <SeasonSettingsDrawer
         open={drawer === 'settings'}
         settings={settings}
+        showShortcuts={mouse}
         onUpdate={updateSettings}
         onClose={() => setDrawer('none')}
       />

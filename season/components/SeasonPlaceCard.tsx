@@ -18,7 +18,7 @@ import { skillSentence } from '../data/skill';
 import type { VerificationPeriod } from '../data/verification';
 import { regionIdForCoords } from '../data/verification';
 import { st } from '../i18n';
-import { PERIODS, WEATHER_APP_URL, type SeasonVar } from '../types';
+import { PERIODS, type SeasonVar } from '../types';
 import { PastYearsChart } from './PastYearsChart';
 
 interface SeasonPlaceCardProps {
@@ -145,7 +145,6 @@ export function SeasonPlaceCard({
   const [showHistory, setShowHistory] = useState(false);
   const historyVisible = showHistory || historyActive;
   const period = PERIODS[periodIndex] ?? PERIODS[0];
-  const weatherHref = `${WEATHER_APP_URL}/#lat=${place.lat.toFixed(3)}&lon=${place.lon.toFixed(3)}`;
   const periodOutlook = outlooks?.[period.id];
   const periodMeta = manifest?.periods.find((p) => p.id === period.id);
 
@@ -321,10 +320,6 @@ export function SeasonPlaceCard({
           );
         })()}
       </p>
-
-      <a className="season-link" href={weatherHref} target="_blank" rel="noreferrer">
-        {st('days1to10')} →
-      </a>
     </aside>
   );
 }
