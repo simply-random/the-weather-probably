@@ -2,6 +2,7 @@ import type { FeatureCollection } from 'geojson';
 import type { SourceCredit } from '../../shared/SisterDrawerParts';
 
 export type HazardCategory = 'all' | 'quakes' | 'volcanoes' | 'fires' | 'floods';
+export type QuakeWindow = 'day' | 'week' | 'month';
 
 export interface QuakeItem {
   id: string;
@@ -9,6 +10,7 @@ export interface QuakeItem {
   place: string;
   time: number;
   depthKm: number;
+  tsunami: boolean;
   lat: number;
   lon: number;
   url: string;
@@ -20,6 +22,9 @@ export interface RiverFloodInfo {
   meanM3s: number | null;
   ratio: number | null;
   status: string;
+  dailyDates: string[];
+  dailyFlow: number[];
+  dailyMean: number[];
 }
 
 export const GROUND_SOURCES: readonly SourceCredit[] = [
@@ -64,9 +69,10 @@ export function classifyFloodRatio(ratio: number | null): string {
   return 'Normal flow';
 }
 
-export async function fetchQuakes(): Promise<{ fc: FeatureCollection; items: QuakeItem[] }> {
+export async function fetchQuakes(window: QuakeWindow = 'week', minMag: 2.5 | 4.5 = 2.5): Promise<{ fc: FeatureCollection; items: QuakeItem[] }> {
   try {
-    const res = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson');
+    const feed = minMag === 4.5 ? `4.5_${window}` : `2.5_${window}`;
+    const res = await fetch(`https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/${feed}.geojson`);
     if (!res.ok) return { fc: { type: 'FeatureCollection', features: [] }, items: [] };
     const fc = (await res.json()) as FeatureCollection;
     const items: QuakeItem[] = (fc.features ?? [])
@@ -80,6 +86,7 @@ export async function fetchQuakes(): Promise<{ fc: FeatureCollection; items: Qua
           place: String(p.place ?? 'Earthquake'),
           time: Number(p.time ?? 0),
           depthKm: Number(coords[2] ?? 0),
+          tsunami: Number(p.tsunami ?? 0) === 1,
           lon: Number(coords[0]),
           lat: Number(coords[1]),
           url: String(p.url ?? 'https://earthquake.usgs.gov/'),
@@ -126,21 +133,41 @@ export async function fetchEonetHazards(): Promise<{
 }
 
 export async function fetchRiverFlood(lat: number, lon: number): Promise<RiverFloodInfo> {
+  const empty: RiverFloodInfo = {
+    currentM3s: null,
+    peak7dM3s: null,
+    meanM3s: null,
+    ratio: null,
+    status: 'No river gauge',
+    dailyDates: [],
+    dailyFlow: [],
+    dailyMean: [],
+  };
   try {
     const url = `https://flood-api.open-meteo.com/v1/flood?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&daily=river_discharge,river_discharge_mean&forecast_days=7`;
     const res = await fetch(url);
-    if (!res.ok) return { currentM3s: null, peak7dM3s: null, meanM3s: null, ratio: null, status: 'No river gauge' };
+    if (!res.ok) return empty;
     const j = await res.json();
     const d = j?.daily;
+    const rawDates: string[] = d?.time ?? [];
     const arr: number[] = (d?.river_discharge ?? []).filter(Number.isFinite);
     const means: number[] = (d?.river_discharge_mean ?? []).filter(Number.isFinite);
-    if (!arr.length) return { currentM3s: null, peak7dM3s: null, meanM3s: null, ratio: null, status: 'No river gauge' };
+    if (!arr.length) return empty;
     const currentM3s = arr[0];
     const peak7dM3s = Math.max(...arr);
     const meanM3s = means.length ? means[0] : null;
     const ratio = meanM3s && meanM3s > 0.1 ? peak7dM3s / meanM3s : null;
-    return { currentM3s, peak7dM3s, meanM3s, ratio, status: classifyFloodRatio(ratio) };
+    return {
+      currentM3s,
+      peak7dM3s,
+      meanM3s,
+      ratio,
+      status: classifyFloodRatio(ratio),
+      dailyDates: rawDates.slice(0, arr.length),
+      dailyFlow: arr,
+      dailyMean: means,
+    };
   } catch {
-    return { currentM3s: null, peak7dM3s: null, meanM3s: null, ratio: null, status: 'No river gauge' };
+    return empty;
   }
 }

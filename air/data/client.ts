@@ -22,6 +22,7 @@ export interface AirPointForecast {
   ozone: number[];
   no2: number[];
   uvIndex: number[];
+  pollenSummary: string;
   cleanestWindow: string;
 }
 
@@ -128,7 +129,7 @@ export async function fetchAirPoint(lat: number, lon: number): Promise<AirPointF
     const params = new URLSearchParams({
       latitude: lat.toFixed(3),
       longitude: lon.toFixed(3),
-      hourly: 'us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,uv_index',
+      hourly: 'us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,uv_index,grass_pollen,birch_pollen,ragweed_pollen',
       forecast_days: '3',
     });
     const res = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${params}`);
@@ -136,6 +137,23 @@ export async function fetchAirPoint(lat: number, lon: number): Promise<AirPointF
     const j = await res.json();
     const h = j?.hourly;
     if (!h?.time?.length) return null;
+    const maxPol = (arr: unknown): number => {
+      if (!Array.isArray(arr)) return 0;
+      const nums = arr.slice(0, 24).filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+      return nums.length ? Math.max(...nums) : 0;
+    };
+    const grass = maxPol(h.grass_pollen);
+    const birch = maxPol(h.birch_pollen);
+    const ragweed = maxPol(h.ragweed_pollen);
+    const peakPol = Math.max(grass, birch, ragweed);
+    const pollenSummary =
+      peakPol <= 0
+        ? 'Low / N/A'
+        : peakPol >= 50
+          ? `High (${Math.round(peakPol)} gr/m³)`
+          : peakPol >= 15
+            ? `Moderate (${Math.round(peakPol)} gr/m³)`
+            : `Low (${Math.round(peakPol)} gr/m³)`;
     return {
       times: h.time,
       usAqi: h.us_aqi ?? [],
@@ -144,6 +162,7 @@ export async function fetchAirPoint(lat: number, lon: number): Promise<AirPointF
       ozone: h.ozone ?? [],
       no2: h.nitrogen_dioxide ?? [],
       uvIndex: h.uv_index ?? [],
+      pollenSummary,
       cleanestWindow: findCleanestWindow(h.time, h.us_aqi ?? []),
     };
   } catch {

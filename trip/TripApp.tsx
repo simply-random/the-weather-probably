@@ -40,6 +40,8 @@ export function TripApp() {
   const [departIdx, setDepartIdx] = useState(0);
   const [plan, setPlan] = useState<TripPlan | null>(null);
   const [loading, setLoading] = useState(false);
+  const [optimizing, setOptimizing] = useState(false);
+  const [bestAdvice, setBestAdvice] = useState<string | null>(null);
   const [drawer, setDrawer] = useState<DrawerKind>('none');
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null);
 
@@ -54,6 +56,37 @@ export function TripApp() {
   useClickOutside(drawer !== 'none', () => setDrawer('none'));
 
   const departHours = DEPART_OFFSETS[departIdx] ?? 0;
+
+  useEffect(() => {
+    const hash = `#${origin.lat.toFixed(2)},${origin.lon.toFixed(2)},${dest.lat.toFixed(2)},${dest.lon.toFixed(2)},${departHours}`;
+    if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
+  }, [origin, dest, departHours]);
+
+  const handleOptimizeDeparture = useCallback(async () => {
+    setOptimizing(true);
+    try {
+      const results = await Promise.all(
+        DEPART_OFFSETS.map(async (hrs, idx) => {
+          const p = await planTripWeather(origin, dest, hrs);
+          const avgRain = p.stops.reduce((s, x) => s + (x.precipProb ?? 0), 0) / Math.max(1, p.stops.length);
+          const penalty = p.worstHazard === 'severe' ? 200 : p.worstHazard === 'caution' ? 60 : 0;
+          return { idx, hrs, score: penalty + avgRain, worst: p.worstHazard, avgRain: Math.round(avgRain) };
+        }),
+      );
+      results.sort((a, b) => a.score - b.score);
+      const best = results[0];
+      if (best) {
+        setDepartIdx(best.idx);
+        setBestAdvice(
+          best.hrs === 0
+            ? `Best window: Leave Now (${best.worst}, avg ${best.avgRain}% rain)`
+            : `Best window: Leave in +${best.hrs}h (${best.worst}, avg ${best.avgRain}% rain)`,
+        );
+      }
+    } finally {
+      setOptimizing(false);
+    }
+  }, [origin, dest]);
 
   useEffect(() => {
     let live = true;
@@ -299,21 +332,49 @@ export function TripApp() {
             <span>{loading ? 'Updating…' : `Worst: ${plan?.worstHazard.toUpperCase() ?? '—'}`}</span>
           </div>
           {plan && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {plan.stops.map((s) => (
-                <div key={s.index} className="sister-pill-bar">
-                  <span>
-                    {s.index === 0 ? 'Start' : s.index === plan.stops.length - 1 ? 'Arrive' : `Leg ${s.index}`} (+
-                    {s.etaHours.toFixed(1)}h)
-                  </span>
-                  <strong>
-                    {fmtTemp(s.tempC)} · {s.precipProb ?? 0}% rain
-                  </strong>
-                </div>
-              ))}
-            </div>
+            <>
+              <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 38, marginBottom: 4 }}>
+                {plan.stops.map((s) => (
+                  <div
+                    key={s.index}
+                    title={`+${s.etaHours.toFixed(1)}h: ${fmtTemp(s.tempC)}, ${s.precipProb ?? 0}% rain`}
+                    style={{
+                      flex: 1,
+                      height: `${Math.max(14, s.precipProb ?? 10)}%`,
+                      borderRadius: 4,
+                      background: s.hazard === 'severe' ? '#ef4444' : s.hazard === 'caution' ? '#f59e0b' : '#14b8a6',
+                    }}
+                  />
+                ))}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {plan.stops.map((s) => (
+                  <div key={s.index} className="sister-pill-bar">
+                    <span>
+                      {s.index === 0 ? 'Start' : s.index === plan.stops.length - 1 ? 'Arrive' : `Leg ${s.index}`} (+
+                      {s.etaHours.toFixed(1)}h)
+                    </span>
+                    <strong>
+                      {fmtTemp(s.tempC)} · {s.precipProb ?? 0}% rain
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
         </div>
+
+        <div className="season-card-toggles">
+          <button
+            type="button"
+            className="season-timeline-toggle"
+            disabled={optimizing}
+            onClick={() => void handleOptimizeDeparture()}
+          >
+            {optimizing ? 'Scanning next 48h…' : 'Find best departure time'}
+          </button>
+        </div>
+        {bestAdvice && <p className="season-note">{bestAdvice}</p>}
       </aside>
 
       <SisterScale title="Road" description="Driving weather hazard" cells={HAZARD_CELLS} />

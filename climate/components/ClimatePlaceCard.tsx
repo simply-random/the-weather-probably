@@ -312,6 +312,34 @@ export function ClimatePlaceCard({
                 {manifest ? ` · ${manifest.models.length}m CMIP6` : ''}
               </span>
             </div>
+
+            {(() => {
+              const p245 = summary.trajectory.ssp245.find((p) => p.decade === decade)?.tempAnom;
+              const p585 = summary.trajectory.ssp585.find((p) => p.decade === decade)?.tempAnom;
+              const savedC = p245 !== undefined && p585 !== undefined ? p585 - p245 : NaN;
+              const local2090 = summary.trajectory.ssp245[summary.trajectory.ssp245.length - 1]?.tempAnom ?? 2.0;
+              const global2090 = stripes?.projectedGlobal?.ssp245?.['2090'] ?? 2.05;
+              const localScale = Math.max(0.5, Math.min(2.2, local2090 / Math.max(global2090, 0.5)));
+              const localHist = (stripes?.globalAnom ?? []).filter((_, i) => i % 2 === 0).map((v) => v * localScale);
+              const futBars = (summary.trajectory[scenario] ?? []).flatMap((p) => [p.tempAnom, p.tempAnom]);
+              const allBars = [...localHist, ...futBars];
+              return (
+                <>
+                  {allBars.length > 0 && (
+                    <div className="climate-stripes" style={{ height: 18, marginTop: 4 }} title="Local warming stripes (1950–2100)">
+                      {allBars.map((v, i) => (
+                        <div key={i} className="climate-stripe-bar" style={{ background: stripeColor(v) }} />
+                      ))}
+                    </div>
+                  )}
+                  {Number.isFinite(savedC) && savedC > 0.1 && (
+                    <div className="season-source-line" style={{ marginTop: 4 }}>
+                      SSP2-4.5 vs SSP5-8.5: saves {fmtDelta(savedC, unit).replace('+', '')} by the {decade}s
+                    </div>
+                  )}
+                </>
+              );
+            })()}
           </div>
 
           {analog && (

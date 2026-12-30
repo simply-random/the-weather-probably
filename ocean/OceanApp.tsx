@@ -1,6 +1,6 @@
 import * as maplibregl from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SisterSavedDrawer, SisterScale, SisterSettingsDrawer } from '../shared/SisterDrawerParts';
 import { HoverReadout } from '../src/components/HoverReadout';
 import { Icon } from '../src/components/Icon';
@@ -15,6 +15,7 @@ import { isFavorite, loadFavorites, mergeFavorites, saveFavorites, toggleFavorit
 import { sampleField } from '../src/weather/fieldData';
 import { FieldLayer } from '../src/weather/fieldGl';
 import { loadHere, loadHome, saveHere, saveHome, type Place } from '../src/weather/home';
+import { fetchTides, tideAt, tideDay, type Tides } from '../src/weather/tides';
 import type { WeatherGrid } from '../src/weather/types';
 import { loadSettings, MAP_STYLES, saveSettings, type UserSettings } from '../src/weather/units';
 import {
@@ -51,19 +52,117 @@ const PERIOD_CELLS = [
   { label: '20', colour: '#ef4444', ink: '#ffffff' },
 ];
 
+function parseOceanHash(): { lat?: number; lon?: number; layer?: OceanLayer } {
+  const parts = window.location.hash.replace(/^#/, '').split(',');
+  const lat = Number(parts[0]);
+  const lon = Number(parts[1]);
+  const lay = parts[2] as OceanLayer | undefined;
+  return {
+    ...(Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 85 && Math.abs(lon) <= 180 ? { lat, lon } : {}),
+    ...(lay === 'wave_height' || lay === 'swell_height' || lay === 'wave_period' ? { layer: lay } : {}),
+  };
+}
+
+function TideCurveSvg({ tides }: { tides: Tides }) {
+  const now = Date.now();
+  const start = now - 3 * 3600e3;
+  const end = now + 21 * 3600e3;
+  const W = 290;
+  const H = 68;
+  const pts: Array<[number, number]> = [];
+  for (let i = 0; i <= 48; i += 1) {
+    const ms = start + (i / 48) * (end - start);
+    const h = tideAt(tides.turns, ms);
+    if (Number.isFinite(h)) pts.push([(i / 48) * W, h]);
+  }
+  if (pts.length < 2) return null;
+  const minH = Math.min(...pts.map((p) => p[1])) - 0.2;
+  const maxH = Math.max(...pts.map((p) => p[1])) + 0.2;
+  const yOf = (h: number) => H - 12 - ((h - minH) / Math.max(0.2, maxH - minH)) * (H - 22);
+  const path = pts.map(([x, h], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${yOf(h).toFixed(1)}`).join(' ');
+  const nowX = ((now - start) / (end - start)) * W;
+  const nowH = tideAt(tides.turns, now);
+
+  return (
+    <div className="season-outlook-box">
+      <div className="season-period-meta">
+        <strong>NOAA Tides · {tides.station.name}</strong>
+        <span>{Math.round(tides.km)} km</span>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label="24-hour tide curve">
+        <path d={path} fill="none" stroke="#38bdf8" strokeWidth={2.2} />
+        <line x1={nowX} x2={nowX} y1={4} y2={H - 10} stroke="currentColor" strokeOpacity={0.35} strokeDasharray="3 3" />
+        {Number.isFinite(nowH) && <circle cx={nowX} cy={yOf(nowH)} r={4} fill="#38bdf8" stroke="#fff" strokeWidth={1.5} />}
+        <text x={2} y={H - 2} fontSize="8" fill="currentColor" opacity={0.6}>
+          -3h
+        </text>
+        <text x={nowX} y={H - 2} textAnchor="middle" fontSize="8" fill="currentColor" opacity={0.85}>
+          Now ({Number.isFinite(nowH) ? `${nowH.toFixed(1)}m` : '—'})
+        </text>
+        <text x={W - 2} y={H - 2} textAnchor="end" fontSize="8" fill="currentColor" opacity={0.6}>
+          +21h
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+function SurfWindowChart({ marine }: { marine: MarinePointData }) {
+  const step = 3;
+  const pts: Array<{ label: string; wave: number; score: number }> = [];
+  for (let i = 0; i < Math.min(120, marine.times.length); i += step) {
+    const w = marine.waveHeightM[i] ?? 0;
+    const p = marine.wavePeriodS[i] ?? 0;
+    pts.push({ label: marine.times[i].slice(5, 16), wave: w, score: surfQualityLabel(w, p).score });
+  }
+  if (!pts.length) return null;
+  const maxW = Math.max(2.5, ...pts.map((p) => p.wave));
+  const best = pts.reduce((a, b) => (b.score > a.score ? b : a), pts[0]);
+
+  return (
+    <div className="season-outlook-box">
+      <div className="season-period-meta">
+        <strong>5-Day Surf Window</strong>
+        <span>Best: {best.label} ({best.score}/100)</span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2, height: 54 }}>
+        {pts.map((p, i) => (
+          <div
+            key={i}
+            title={`${p.label}: ${p.wave.toFixed(1)}m (Surf ${p.score}/100)`}
+            style={{
+              flex: 1,
+              height: `${Math.max(8, (p.wave / maxW) * 100)}%`,
+              borderRadius: 2,
+              background: p.score >= 75 ? '#14b8a6' : p.score >= 50 ? '#38bdf8' : '#64748b',
+            }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function OceanApp() {
+  const init = useRef(parseOceanHash());
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
   const theme = useTheme(settings.theme);
   const mouse = useMouse();
 
   const [favorites, setFavorites] = useState<SavedLocation[]>(() => loadFavorites());
   const [here, setHere] = useState<Place | null>(() => loadHere());
-  const [place, setPlace] = useState<Place | null>(() => loadHome());
-  const [layer, setLayer] = useState<OceanLayer>('wave_height');
+  const [place, setPlace] = useState<Place | null>(() =>
+    init.current.lat !== undefined && init.current.lon !== undefined
+      ? { lat: init.current.lat, lon: init.current.lon, label: formatCoords(init.current.lat, init.current.lon) }
+      : loadHome(),
+  );
+  const [layer, setLayer] = useState<OceanLayer>(() => init.current.layer ?? 'wave_height');
   const [drawer, setDrawer] = useState<DrawerKind>('none');
   const [manifest, setManifest] = useState<WaveManifest | null>(null);
   const [hourIdx, setHourIdx] = useState(0);
   const [marine, setMarine] = useState<MarinePointData | null>(null);
+  const [tides, setTides] = useState<Tides | null>(null);
+  const [showSurfChart, setShowSurfChart] = useState(false);
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null);
 
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -76,6 +175,11 @@ export function OceanApp() {
   layerRef.current = layer;
 
   useClickOutside(drawer !== 'none', () => setDrawer('none'));
+
+  useEffect(() => {
+    const hash = place ? `#${place.lat.toFixed(2)},${place.lon.toFixed(2)},${layer}` : `#,,${layer}`;
+    if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
+  }, [place, layer]);
 
   useEffect(() => {
     fetchWaveManifest().then(setManifest);
@@ -172,12 +276,20 @@ export function OceanApp() {
   useEffect(() => {
     if (!place) {
       setMarine(null);
+      setTides(null);
       return;
     }
     let live = true;
     fetchMarinePoint(place.lat, place.lon).then((d) => {
       if (live) setMarine(d);
     });
+    fetchTides(place.lon, place.lat, tideDay(Date.now()))
+      .then((td) => {
+        if (live) setTides(td);
+      })
+      .catch(() => {
+        if (live) setTides(null);
+      });
     return () => {
       live = false;
     };
@@ -234,7 +346,7 @@ export function OceanApp() {
   const sstC = marine?.sstC[marineIdx];
   const curMs = marine?.currentSpeedMs[marineIdx];
   const curDir = marine?.currentDirDeg[marineIdx];
-  const surf = surfQualityLabel(waveM ?? NaN, periodS ?? NaN);
+  const surf = useMemo(() => surfQualityLabel(waveM ?? NaN, periodS ?? NaN), [waveM, periodS]);
   const fmtSst = (c: number | undefined) =>
     c === undefined || !Number.isFinite(c) ? '—' : settings.temp === 'F' ? `${Math.round(c * 1.8 + 32)}°F` : `${c.toFixed(1)}°C`;
 
@@ -320,9 +432,7 @@ export function OceanApp() {
             <div className="sister-grid-2">
               <div className="sister-tile">
                 <span>Wave / Swell</span>
-                <strong>
-                  {waveM !== undefined && Number.isFinite(waveM) ? `${waveM.toFixed(1)} m` : '—'}
-                </strong>
+                <strong>{waveM !== undefined && Number.isFinite(waveM) ? `${waveM.toFixed(1)} m` : '—'}</strong>
                 <small>
                   Swell: {swellM !== undefined && Number.isFinite(swellM) ? `${swellM.toFixed(1)} m` : '—'} ·{' '}
                   {compassDir(marine?.waveDirDeg[marineIdx])}
@@ -330,9 +440,7 @@ export function OceanApp() {
               </div>
               <div className="sister-tile">
                 <span>Peak Period</span>
-                <strong>
-                  {periodS !== undefined && Number.isFinite(periodS) ? `${periodS.toFixed(1)} s` : '—'}
-                </strong>
+                <strong>{periodS !== undefined && Number.isFinite(periodS) ? `${periodS.toFixed(1)} s` : '—'}</strong>
                 <small>≥ 12s = clean groundswell</small>
               </div>
               <div className="sister-tile">
@@ -349,6 +457,23 @@ export function OceanApp() {
               </div>
             </div>
           </div>
+
+          {tides && <TideCurveSvg tides={tides} />}
+
+          {marine && (
+            <>
+              <div className="season-card-toggles">
+                <button
+                  type="button"
+                  className={`season-timeline-toggle ${showSurfChart ? 'active' : ''}`}
+                  onClick={() => setShowSurfChart((v) => !v)}
+                >
+                  {showSurfChart ? 'Hide 5-day surf window' : '5-day surf window'}
+                </button>
+              </div>
+              {showSurfChart && <SurfWindowChart marine={marine} />}
+            </>
+          )}
         </aside>
       )}
 

@@ -22,6 +22,7 @@ import {
   haversineKm,
   type HazardCategory,
   type QuakeItem,
+  type QuakeWindow,
   type RiverFloodInfo,
 } from './data/client';
 
@@ -46,10 +47,13 @@ export function GroundApp() {
   const [here, setHere] = useState<Place | null>(() => loadHere());
   const [place, setPlace] = useState<Place | null>(() => loadHome());
   const [filter, setFilter] = useState<HazardCategory>('all');
+  const [quakeWindow, setQuakeWindow] = useState<QuakeWindow>('week');
+  const [minMag, setMinMag] = useState<2.5 | 4.5>(2.5);
   const [drawer, setDrawer] = useState<DrawerKind>('none');
   const [quakes, setQuakes] = useState<{ fc: FeatureCollection; items: QuakeItem[] }>({ fc: EMPTY_FC, items: [] });
   const [hazards, setHazards] = useState({ volcanoes: EMPTY_FC, fires: EMPTY_FC, floods: EMPTY_FC });
   const [river, setRiver] = useState<RiverFloodInfo | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<{ title: string; detail: string; url?: string } | null>(null);
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null);
 
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -60,7 +64,10 @@ export function GroundApp() {
   useClickOutside(drawer !== 'none', () => setDrawer('none'));
 
   useEffect(() => {
-    fetchQuakes().then(setQuakes);
+    fetchQuakes(quakeWindow, minMag).then(setQuakes);
+  }, [quakeWindow, minMag]);
+
+  useEffect(() => {
     fetchEonetHazards().then(setHazards);
   }, []);
 
@@ -138,6 +145,32 @@ export function GroundApp() {
     map.on('load', attach);
     map.on('style.load', attach);
     map.on('click', (e) => {
+      const hitLayers = ['tg-quakes-circle', 'tg-volcanoes-circle', 'tg-fires-circle', 'tg-floods-circle'].filter((id) =>
+        map.getLayer(id),
+      );
+      if (hitLayers.length) {
+        const hits = map.queryRenderedFeatures(e.point, { layers: hitLayers });
+        const top = hits[0];
+        if (top?.properties) {
+          const p = top.properties as Record<string, unknown>;
+          if (top.layer.id === 'tg-quakes-circle') {
+            const m = Number(p.mag ?? 0).toFixed(1);
+            const tStr = p.time ? new Date(Number(p.time)).toISOString().slice(0, 16).replace('T', ' ') + 'Z' : '';
+            setSelectedEvent({
+              title: `M${m} · ${String(p.place ?? 'Earthquake')}`,
+              detail: `${tStr}${Number(p.tsunami) === 1 ? ' · TSUNAMI ALERT' : ''}`,
+              url: typeof p.url === 'string' ? p.url : undefined,
+            });
+          } else {
+            setSelectedEvent({
+              title: String(p.title ?? 'Hazard event'),
+              detail: `${String(p.category ?? '')} · ${String(p.date ?? '').slice(0, 10)}`,
+            });
+          }
+        } else {
+          setSelectedEvent(null);
+        }
+      }
       const lon = ((e.lngLat.lng + 540) % 360) - 180;
       const lat = Math.max(-85, Math.min(85, e.lngLat.lat));
       const next: Place = { lat, lon, label: formatCoords(lat, lon) };
@@ -268,6 +301,20 @@ export function GroundApp() {
         onLocate={handleLocate}
       />
 
+      {selectedEvent && (
+        <div className="season-toast">
+          <strong>{selectedEvent.title}</strong> · {selectedEvent.detail}
+          {selectedEvent.url && (
+            <>
+              {' '}
+              <a href={selectedEvent.url} target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>
+                USGS →
+              </a>
+            </>
+          )}
+        </div>
+      )}
+
       <aside className="action-rail" aria-label={t('mapControls')}>
         <button
           type="button"
@@ -357,6 +404,32 @@ export function GroundApp() {
                 </small>
               </div>
             </div>
+            {river && river.dailyFlow.length >= 2 && (
+              <div style={{ marginTop: 8 }}>
+                <div className="season-period-meta" style={{ fontSize: 11 }}>
+                  <span>7-Day River Discharge</span>
+                  <span>Normal: {river.meanM3s ? `${river.meanM3s.toFixed(1)} m³/s` : '—'}</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 42 }}>
+                  {river.dailyFlow.map((val, i) => {
+                    const maxV = Math.max(...river.dailyFlow, river.meanM3s ?? 1, 0.5);
+                    const high = river.meanM3s && val > river.meanM3s * 1.6;
+                    return (
+                      <div
+                        key={i}
+                        title={`${river.dailyDates[i] ?? ''}: ${val.toFixed(1)} m³/s`}
+                        style={{
+                          flex: 1,
+                          height: `${Math.max(10, (val / maxV) * 100)}%`,
+                          borderRadius: 3,
+                          background: high ? '#ef4444' : '#0ea5e9',
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </aside>
       )}
@@ -421,6 +494,25 @@ export function GroundApp() {
                 ))}
               </div>
             </div>
+            <div className="season-field">
+              <label>Quake Time Window &amp; Magnitude</label>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <div className="season-seg">
+                  {(['day', 'week', 'month'] as const).map((w) => (
+                    <button key={w} type="button" className={quakeWindow === w ? 'active' : ''} onClick={() => setQuakeWindow(w)}>
+                      {w === 'day' ? '24h' : w === 'week' ? '7d' : '30d'}
+                    </button>
+                  ))}
+                </div>
+                <div className="season-seg">
+                  {([2.5, 4.5] as const).map((m) => (
+                    <button key={m} type="button" className={minMag === m ? 'active' : ''} onClick={() => setMinMag(m)}>
+                      M{m}+
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
           </aside>
         </div>
       )}
@@ -430,7 +522,7 @@ export function GroundApp() {
           <aside className="drawer-sheet drawer-tall season-drawer" aria-label="Strongest Earthquakes">
             <div className="drawer-handle" />
             <div className="season-drawer-head">
-              <h3>Strongest Quakes (7d)</h3>
+              <h3>Strongest Quakes ({quakeWindow === 'day' ? '24h' : quakeWindow === 'week' ? '7d' : '30d'})</h3>
               <button type="button" className="icon-btn" onClick={() => setDrawer('none')}>
                 <Icon name="close" size={18} />
               </button>
@@ -452,6 +544,25 @@ export function GroundApp() {
                     <span className="season-saved-chip">M{q.mag.toFixed(1)}</span>
                   </button>
                 ))}
+              </div>
+            </div>
+            <div className="season-field">
+              <label>Quake Time Window &amp; Magnitude</label>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <div className="season-seg">
+                  {(['day', 'week', 'month'] as const).map((w) => (
+                    <button key={w} type="button" className={quakeWindow === w ? 'active' : ''} onClick={() => setQuakeWindow(w)}>
+                      {w === 'day' ? '24h' : w === 'week' ? '7d' : '30d'}
+                    </button>
+                  ))}
+                </div>
+                <div className="season-seg">
+                  {([2.5, 4.5] as const).map((m) => (
+                    <button key={m} type="button" className={minMag === m ? 'active' : ''} onClick={() => setMinMag(m)}>
+                      M{m}+
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </aside>

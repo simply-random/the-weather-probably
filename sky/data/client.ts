@@ -1,8 +1,9 @@
+import type { SourceCredit } from '../../shared/SisterDrawerParts';
+import { decodeField, sampleField } from '../../src/weather/fieldData';
 import type { RampTexels } from '../../src/weather/ramps';
 import type { WeatherGrid } from '../../src/weather/types';
-import type { SourceCredit } from '../../shared/SisterDrawerParts';
 
-export type SkyLayer = 'aurora' | 'night';
+export type SkyLayer = 'aurora' | 'aurora_clear' | 'night';
 
 export const SKY_GRID: WeatherGrid = {
   type: 'll',
@@ -25,6 +26,8 @@ export interface SolarWindSnapshot {
   bzNt: number | null;
   btNt: number | null;
   updatedAt: string | null;
+  speedSeries: number[];
+  bzSeries: number[];
 }
 
 export interface NoaaScales {
@@ -35,12 +38,20 @@ export interface NoaaScales {
 
 export interface SpaceWeatherData {
   auroraGrid: Float32Array;
+  auroraClearGrid: Float32Array;
+  hasLiveClouds: boolean;
   auroraTime: string | null;
   kpSeries: KpForecastPoint[];
   currentKp: number;
   maxKp3d: number;
   solarWind: SolarWindSnapshot;
   scales: NoaaScales;
+}
+
+export interface HourlySkyPoint {
+  hourLabel: string;
+  cloudPct: number;
+  score: number;
 }
 
 export interface PlaceSkyConditions {
@@ -52,6 +63,7 @@ export interface PlaceSkyConditions {
   moonPhaseName: string;
   magLatDeg: number;
   nextShower: { name: string; peak: string; zhr: number; daysAway: number };
+  hourly: HourlySkyPoint[];
 }
 
 export const SKY_SOURCES: readonly SourceCredit[] = [
@@ -63,10 +75,17 @@ export const SKY_SOURCES: readonly SourceCredit[] = [
     url: 'https://www.swpc.noaa.gov/',
   },
   {
+    id: 'gfs',
+    name: 'NOAA GFS 0.25° Clouds',
+    agency: 'U.S. Government Public Domain',
+    scope: 'Live global cloud cover mask for clear-sky aurora viewability',
+    url: 'https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast',
+  },
+  {
     id: 'open-meteo',
     name: 'Open-Meteo',
     agency: 'CC BY 4.0',
-    scope: 'Live cloud cover and visibility for cloud-adjusted stargazing & aurora viewing scores',
+    scope: 'Hourly cloud cover and visibility for tonight stargazing & aurora scores',
     url: 'https://open-meteo.com/',
   },
 ];
@@ -82,24 +101,19 @@ const METEOR_SHOWERS = [
   { name: 'Ursids', month: 12, day: 22, zhr: 10 },
 ];
 
-/** Approximate geomagnetic latitude from geographic coordinates (IGRF dipole pole ~80.7°N, 72.7°W). */
 export function magneticLatitude(lat: number, lon: number): number {
   const rad = Math.PI / 180;
   const pLat = 80.7 * rad;
-  const pLon = -72.7 * rad;
   const s =
     Math.sin(lat * rad) * Math.sin(pLat) +
     Math.cos(lat * rad) * Math.cos(pLat) * Math.cos((lon - -72.7) * rad);
-  void pLon;
   return Math.asin(Math.max(-1, Math.min(1, s))) / rad;
 }
 
-/** Synodic moon phase & illumination % for any UTC date. */
 export function moonPhaseInfo(now: Date = new Date()): { illumPct: number; name: string } {
-  // Known new moon: 2000-01-06T18:14Z
   const synodic = 29.53058867;
   const days = (now.getTime() - Date.UTC(2000, 0, 6, 18, 14, 0)) / 86400000;
-  const phase = (((days % synodic) + synodic) % synodic) / synodic; // 0..1
+  const phase = (((days % synodic) + synodic) % synodic) / synodic;
   const illumPct = Math.round(((1 - Math.cos(phase * 2 * Math.PI)) / 2) * 100);
   const names = [
     'New Moon',
@@ -120,19 +134,14 @@ export function nextMeteorShower(now: Date = new Date()): { name: string; peak: 
   let best: { name: string; peak: string; zhr: number; daysAway: number } | null = null;
   for (const sh of METEOR_SHOWERS) {
     let dt = Date.UTC(y, sh.month - 1, sh.day);
-    if (dt < now.getTime() - 2 * 86400000) {
-      dt = Date.UTC(y + 1, sh.month - 1, sh.day);
-    }
+    if (dt < now.getTime() - 2 * 86400000) dt = Date.UTC(y + 1, sh.month - 1, sh.day);
     const daysAway = Math.max(0, Math.round((dt - now.getTime()) / 86400000));
     const peak = new Date(dt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-    if (!best || daysAway < best.daysAway) {
-      best = { name: sh.name, peak, zhr: sh.zhr, daysAway };
-    }
+    if (!best || daysAway < best.daysAway) best = { name: sh.name, peak, zhr: sh.zhr, daysAway };
   }
   return best ?? { name: 'Perseids', peak: 'Aug 12', zhr: 100, daysAway: 0 };
 }
 
-/** Build a synthetic night/darkness overlay grid (solar elevation < 0° = night). */
 export function buildNightGrid(now: Date = new Date()): Float32Array {
   const out = new Float32Array(SKY_GRID.nx * SKY_GRID.ny);
   const dayOfYear = Math.floor((now.getTime() - Date.UTC(now.getUTCFullYear(), 0, 0)) / 86400000);
@@ -150,15 +159,12 @@ export function buildNightGrid(now: Date = new Date()): Float32Array {
       const ha = (lon - subSolarLon) * rad;
       const sinEl = sinLat * Math.sin(decl) + cosLat * Math.cos(decl) * Math.cos(ha);
       const elDeg = Math.asin(Math.max(-1, Math.min(1, sinEl))) / rad;
-      // Darkness index 0 (day) -> 100 (astronomical night <= -18°)
-      const darkness = Math.max(0, Math.min(100, (-elDeg / 18) * 100));
-      out[r * SKY_GRID.nx + c] = darkness;
+      out[r * SKY_GRID.nx + c] = Math.max(0, Math.min(100, (-elDeg / 18) * 100));
     }
   }
   return out;
 }
 
-/** Rasterize NOAA SWPC OVATION JSON coordinates into a 360x181 Float32Array. */
 export function rasterizeOvation(coords: Array<[number, number, number]>): Float32Array {
   const out = new Float32Array(SKY_GRID.nx * SKY_GRID.ny);
   for (const [lonRaw, latRaw, prob] of coords) {
@@ -169,7 +175,6 @@ export function rasterizeOvation(coords: Array<[number, number, number]>): Float
   return out;
 }
 
-/** Build fallback aurora oval grid from Kp when OVATION endpoint is unreachable. */
 export function syntheticAuroraGrid(kp: number): Float32Array {
   const out = new Float32Array(SKY_GRID.nx * SKY_GRID.ny);
   const ovalLat = Math.max(48, 68 - kp * 2.3);
@@ -184,6 +189,55 @@ export function syntheticAuroraGrid(kp: number): Float32Array {
     }
   }
   return out;
+}
+
+async function gunzipIfNeeded(buf: ArrayBuffer): Promise<ArrayBuffer> {
+  const bytes = new Uint8Array(buf);
+  if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b && typeof DecompressionStream !== 'undefined') {
+    const ds = new DecompressionStream('gzip');
+    const w = ds.writable.getWriter();
+    w.write(bytes).catch(() => {});
+    w.close().catch(() => {});
+    return new Response(ds.readable).arrayBuffer();
+  }
+  return buf;
+}
+
+/** Fetch live GFS cloud cover grid from theweatherprobably-gfs.pages.dev and mask aurora by clear-sky fraction. */
+async function fetchGfsCloudMaskedAurora(aurora: Float32Array): Promise<{ masked: Float32Array; ok: boolean }> {
+  try {
+    const base = 'https://theweatherprobably-gfs.pages.dev/forecast/gfs';
+    const latest = await fetch(`${base}/latest.json`).then((r) => (r.ok ? r.json() : null));
+    if (!latest?.run) return { masked: aurora, ok: false };
+    const manifest = await fetch(`${base}/${latest.run}/manifest.json`).then((r) => (r.ok ? r.json() : null));
+    const spec = manifest?.layers?.cloud;
+    const grid: WeatherGrid | undefined = manifest?.halfGrid ?? manifest?.grid;
+    if (!spec || !grid) return { masked: aurora, ok: false };
+    const sub = manifest.halfGrid ? 'half/' : '';
+    const hour = manifest.hours?.[0] ?? 0;
+    const hh = String(hour).padStart(3, '0');
+    const res = await fetch(`${base}/${latest.run}/${sub}cloud/${hh}.i16.gz`);
+    if (!res.ok) return { masked: aurora, ok: false };
+    const raw = await gunzipIfNeeded(await res.arrayBuffer());
+    const [cloud] = decodeField(raw, grid, { scale: spec.scale, offset: spec.offset ?? 0, vector: false });
+
+    const masked = new Float32Array(aurora.length);
+    for (let r = 0; r < SKY_GRID.ny; r += 1) {
+      const lat = 90 - r;
+      for (let c = 0; c < SKY_GRID.nx; c += 1) {
+        const idx = r * SKY_GRID.nx + c;
+        const a = aurora[idx];
+        if (a <= 0) continue;
+        const lon = c > 180 ? c - 360 : c;
+        const cld = sampleField(cloud, grid, lon, lat);
+        const clear = Number.isFinite(cld) ? Math.max(0, Math.min(1, 1 - cld / 100)) : 1;
+        masked[idx] = a * clear;
+      }
+    }
+    return { masked, ok: true };
+  } catch {
+    return { masked: aurora, ok: false };
+  }
 }
 
 export async function fetchSpaceWeather(): Promise<SpaceWeatherData> {
@@ -215,32 +269,36 @@ export async function fetchSpaceWeather(): Promise<SpaceWeatherData> {
       ? rasterizeOvation(ovRes.coordinates as Array<[number, number, number]>)
       : syntheticAuroraGrid(currentKp);
 
+  const { masked: auroraClearGrid, ok: hasLiveClouds } = await fetchGfsCloudMaskedAurora(auroraGrid);
+
   let speedKms: number | null = null;
   let density: number | null = null;
   let updatedAt: string | null = null;
+  const speedSeries: number[] = [];
   if (Array.isArray(plasmaRes) && plasmaRes.length > 1) {
-    for (let i = plasmaRes.length - 1; i >= 1; i -= 1) {
+    for (let i = 1; i < plasmaRes.length; i += 1) {
       const sp = Number(plasmaRes[i]?.[2]);
       const den = Number(plasmaRes[i]?.[1]);
       if (Number.isFinite(sp)) {
+        speedSeries.push(sp);
         speedKms = Math.round(sp);
-        density = Number.isFinite(den) ? Number(den.toFixed(1)) : null;
+        density = Number.isFinite(den) ? Number(den.toFixed(1)) : density;
         updatedAt = String(plasmaRes[i]?.[0] ?? '');
-        break;
       }
     }
   }
 
   let bzNt: number | null = null;
   let btNt: number | null = null;
+  const bzSeries: number[] = [];
   if (Array.isArray(magRes) && magRes.length > 1) {
-    for (let i = magRes.length - 1; i >= 1; i -= 1) {
+    for (let i = 1; i < magRes.length; i += 1) {
       const bz = Number(magRes[i]?.[3]);
       const bt = Number(magRes[i]?.[6]);
       if (Number.isFinite(bz)) {
+        bzSeries.push(bz);
         bzNt = Number(bz.toFixed(1));
-        btNt = Number.isFinite(bt) ? Number(bt.toFixed(1)) : null;
-        break;
+        btNt = Number.isFinite(bt) ? Number(bt.toFixed(1)) : btNt;
       }
     }
   }
@@ -254,11 +312,21 @@ export async function fetchSpaceWeather(): Promise<SpaceWeatherData> {
 
   return {
     auroraGrid,
+    auroraClearGrid,
+    hasLiveClouds,
     auroraTime: ovRes?.['Forecast Time'] ?? null,
     kpSeries: kpSeries.slice(-24),
     currentKp,
     maxKp3d,
-    solarWind: { speedKms, density, bzNt, btNt, updatedAt },
+    solarWind: {
+      speedKms,
+      density,
+      bzNt,
+      btNt,
+      updatedAt,
+      speedSeries: speedSeries.slice(-30),
+      bzSeries: bzSeries.slice(-30),
+    },
     scales,
   };
 }
@@ -274,20 +342,29 @@ export async function fetchPlaceSkyConditions(
 
   let cloudCoverPct: number | null = null;
   let visibilityKm: number | null = null;
+  const hourly: HourlySkyPoint[] = [];
+  const moonFactor = 1 - (moon.illumPct / 100) * 0.35;
+
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=cloud_cover,visibility`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=cloud_cover,visibility&hourly=cloud_cover&forecast_days=2`;
     const res = await fetch(url);
     if (res.ok) {
       const j = await res.json();
       if (Number.isFinite(j?.current?.cloud_cover)) cloudCoverPct = Math.round(j.current.cloud_cover);
       if (Number.isFinite(j?.current?.visibility)) visibilityKm = Math.round(j.current.visibility / 1000);
+      const times: string[] = j?.hourly?.time ?? [];
+      const clouds: number[] = j?.hourly?.cloud_cover ?? [];
+      for (let i = 0; i < Math.min(18, times.length); i += 1) {
+        const c = Number.isFinite(clouds[i]) ? Math.round(clouds[i]) : 50;
+        const score = Math.round(((100 - c) / 100) * moonFactor * 100);
+        hourly.push({ hourLabel: times[i].slice(11, 16), cloudPct: c, score });
+      }
     }
   } catch {
     // ignore network fallback
   }
 
   const clearFactor = cloudCoverPct !== null ? (100 - cloudCoverPct) / 100 : 0.7;
-  const moonFactor = 1 - (moon.illumPct / 100) * 0.35;
   const stargazingScore = Math.round(Math.max(0, Math.min(100, clearFactor * moonFactor * 100)));
   const auroraViewingScore = Math.round(Math.max(0, Math.min(100, auroraProbPct * clearFactor)));
 
@@ -300,6 +377,7 @@ export async function fetchPlaceSkyConditions(
     moonPhaseName: moon.name,
     magLatDeg,
     nextShower,
+    hourly,
   };
 }
 
@@ -343,19 +421,22 @@ function buildRamp(stops: Array<[number, string, number]>, min: number, max: num
   return { rgba, min, max };
 }
 
+const AURORA_RAMP = buildRamp(
+  [
+    [0, '#22c55e', 0.0],
+    [6, '#22c55e', 0.0],
+    [15, '#22c55e', 0.55],
+    [35, '#10b981', 0.78],
+    [60, '#a855f7', 0.88],
+    [90, '#ec4899', 0.94],
+  ],
+  0,
+  100,
+);
+
 export const SKY_RAMPS: Record<SkyLayer, RampTexels> = {
-  aurora: buildRamp(
-    [
-      [0, '#22c55e', 0.0],
-      [6, '#22c55e', 0.0],
-      [15, '#22c55e', 0.55],
-      [35, '#10b981', 0.78],
-      [60, '#a855f7', 0.88],
-      [90, '#ec4899', 0.94],
-    ],
-    0,
-    100,
-  ),
+  aurora: AURORA_RAMP,
+  aurora_clear: AURORA_RAMP,
   night: buildRamp(
     [
       [0, '#0f172a', 0.0],

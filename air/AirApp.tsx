@@ -59,6 +59,8 @@ export function AirApp() {
   const [fires, setFires] = useState<FeatureCollection>({ type: 'FeatureCollection', features: [] });
   const [hourIdx, setHourIdx] = useState(0);
   const [airPoint, setAirPoint] = useState<AirPointForecast | null>(null);
+  const [showAqiChart, setShowAqiChart] = useState(false);
+  const [selectedFire, setSelectedFire] = useState<{ title: string; date: string } | null>(null);
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null);
 
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -125,6 +127,15 @@ export function AirApp() {
     map.on('load', attach);
     map.on('style.load', attach);
     map.on('click', (e) => {
+      if (map.getLayer('tair-fires-circle')) {
+        const hits = map.queryRenderedFeatures(e.point, { layers: ['tair-fires-circle'] });
+        const props = hits[0]?.properties as { title?: string; date?: string } | undefined;
+        if (props?.title) {
+          setSelectedFire({ title: props.title, date: (props.date ?? '').slice(0, 10) });
+        } else {
+          setSelectedFire(null);
+        }
+      }
       const lon = ((e.lngLat.lng + 540) % 360) - 180;
       const lat = Math.max(-85, Math.min(85, e.lngLat.lat));
       const next: Place = { lat, lon, label: formatCoords(lat, lon) };
@@ -268,6 +279,11 @@ export function AirApp() {
       />
 
       {mouse && <HoverReadout map={mapInstance} format={formatHover} />}
+      {selectedFire && (
+        <div className="season-toast">
+          🔥 {selectedFire.title} {selectedFire.date ? `(${selectedFire.date})` : ''}
+        </div>
+      )}
 
       <aside className="action-rail" aria-label={t('mapControls')}>
         <button
@@ -365,12 +381,51 @@ export function AirApp() {
                 <small>Lowest 3-hour AQI today</small>
               </div>
               <div className="sister-tile">
-                <span>Active Fires (Global)</span>
-                <strong>{fires.features.length}</strong>
-                <small>NASA EONET live feed</small>
+                <span>Pollen (24h peak)</span>
+                <strong>{airPoint?.pollenSummary ?? '—'}</strong>
+                <small>Grass · Birch · Ragweed</small>
               </div>
             </div>
           </div>
+
+          {airPoint && airPoint.usAqi.length > 0 && (
+            <>
+              <div className="season-card-toggles">
+                <button
+                  type="button"
+                  className={`season-timeline-toggle ${showAqiChart ? 'active' : ''}`}
+                  onClick={() => setShowAqiChart((v) => !v)}
+                >
+                  {showAqiChart ? 'Hide 48h AQI chart' : '48-hour AQI chart'}
+                </button>
+              </div>
+              {showAqiChart && (
+                <div className="season-outlook-box">
+                  <div className="season-period-meta">
+                    <strong>48-Hour US AQI Forecast</strong>
+                    <span>Peak {Math.round(Math.max(...airPoint.usAqi.slice(0, 48).filter(Number.isFinite), 0))}</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2, height: 52 }}>
+                    {airPoint.usAqi.slice(0, 48).map((v, i) => {
+                      const c = aqiCategory(v).color;
+                      return (
+                        <div
+                          key={i}
+                          title={`${airPoint.times[i]?.slice(5, 16)}: AQI ${Math.round(v)}`}
+                          style={{
+                            flex: 1,
+                            height: `${Math.max(8, Math.min(100, (v / 200) * 100))}%`,
+                            borderRadius: 2,
+                            background: c,
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         </aside>
       )}
 
