@@ -6,13 +6,13 @@ export type SeasonMapLayer = 'temp' | 'precip' | 'past30' | 'sst' | 'soil';
 
 export const SEASON_LAYER_META: Record<
   SeasonMapLayer,
-  { icon: IconName; label: () => string; shortLabel: () => string }
+  { icon: IconName; label: () => string; shortLabel: () => string; source: string }
 > = {
-  temp: { icon: 'temperature', label: () => st('varTemp'), shortLabel: () => t('short.temp2m') },
-  precip: { icon: 'precipitation', label: () => st('varPrecip'), shortLabel: () => t('short.precip') },
-  past30: { icon: 'unusual', label: () => st('overlayPast30'), shortLabel: () => '30d' },
-  sst: { icon: 'wave', label: () => st('overlaySst'), shortLabel: () => 'SST' },
-  soil: { icon: 'humidity', label: () => st('overlaySoil'), shortLabel: () => 'Soil' },
+  temp: { icon: 'temperature', label: () => st('varTemp'), shortLabel: () => t('short.temp2m'), source: 'GEFS · C3S · CFSv2' },
+  precip: { icon: 'precipitation', label: () => st('varPrecip'), shortLabel: () => t('short.precip'), source: 'GEFS · C3S · CFSv2' },
+  past30: { icon: 'unusual', label: () => st('overlayPast30'), shortLabel: () => '30d', source: 'NOAA CPC' },
+  sst: { icon: 'wave', label: () => st('overlaySst'), shortLabel: () => 'SST', source: 'NOAA OISST v2.1' },
+  soil: { icon: 'humidity', label: () => st('overlaySoil'), shortLabel: () => 'Soil', source: 'NOAA CPC Soil' },
 };
 
 const LAYER_ORDER: readonly SeasonMapLayer[] = ['temp', 'precip', 'past30', 'sst', 'soil'];
@@ -65,7 +65,10 @@ export function SeasonLayersDrawer({
                   onClick={() => onSelectLayer(id)}
                 >
                   <Icon name={meta.icon} size={18} />
-                  <span>{meta.label()}</span>
+                  <span className="season-layer-text">
+                    <span>{meta.label()}</span>
+                    <small className="season-layer-src">{meta.source}</small>
+                  </span>
                 </button>
               );
             })}
@@ -77,19 +80,21 @@ export function SeasonLayersDrawer({
           <div className="season-overlay-grid">
             <button
               type="button"
-              className={`season-chip ${showUsdm ? 'active' : ''}`}
+              className={`season-chip season-overlay-chip ${showUsdm ? 'active' : ''}`}
               aria-pressed={showUsdm}
               onClick={onToggleUsdm}
             >
-              {st('overlayUsdm')}
+              <span>{st('overlayUsdm')}</span>
+              <small className="season-layer-src">USDM / NDMC</small>
             </button>
             <button
               type="button"
-              className={`season-chip ${showCpc ? 'active' : ''}`}
+              className={`season-chip season-overlay-chip ${showCpc ? 'active' : ''}`}
               aria-pressed={showCpc}
               onClick={onToggleCpc}
             >
-              {st('overlayCpc')}
+              <span>{st('overlayCpc')}</span>
+              <small className="season-layer-src">NOAA CPC</small>
             </button>
           </div>
         </div>

@@ -9,6 +9,7 @@ import {
   type PlaceHistory,
   type YearBarPoint,
 } from '../data/history';
+import { SOURCE_URLS } from '../data/sources';
 import { st } from '../i18n';
 import type { SeasonVar } from '../types';
 
@@ -201,6 +202,19 @@ export function PastYearsChart({
               )}
             </span>
           )}
+          <span className="season-source-line">
+            <a className="season-source-link" href={SOURCE_URLS.era5} target="_blank" rel="noreferrer">
+              Copernicus {manifest.source}
+            </a>
+            {hasOni && (
+              <>
+                {' · '}
+                <a className="season-source-link" href={SOURCE_URLS.cpc} target="_blank" rel="noreferrer">
+                  NOAA CPC ONI
+                </a>
+              </>
+            )}
+          </span>
         </div>
       )}
     </div>

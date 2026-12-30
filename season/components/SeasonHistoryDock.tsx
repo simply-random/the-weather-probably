@@ -105,7 +105,7 @@ export function SeasonHistoryDock({ manifest, state, loading, onChange, onExit }
             <div className="season-period-label">
               <span>{clampedYear}</span>
               <small>
-                {formatHistoryWindowLabel(state.month, state.span)}
+                {formatHistoryWindowLabel(state.month, state.span)} · Copernicus {manifest.source}
                 {loading ? ' …' : ''}
               </small>
             </div>
@@ -123,8 +123,8 @@ export function SeasonHistoryDock({ manifest, state, loading, onChange, onExit }
         ) : state.mode === 'avg' ? (
           <div className="season-hdock-avg-row">
             <span className="season-hdock-label">
-              {st('historyLastYears', { n: state.windowYears })} ({formatHistoryWindowLabel(state.month, state.span)}
-              {loading ? ' …' : ''})
+              {st('historyLastYears', { n: state.windowYears })} ({formatHistoryWindowLabel(state.month, state.span)}) · Copernicus {manifest.source}
+              {loading ? ' …' : ''}
             </span>
             <div className="season-hdock-modes">
               {WINDOWS.map((w) => (
@@ -167,7 +167,7 @@ export function SeasonHistoryDock({ manifest, state, loading, onChange, onExit }
               ))}
             </select>
             <span className="season-hdock-status">
-              {formatHistoryWindowLabel(state.month, state.span)}
+              {formatHistoryWindowLabel(state.month, state.span)} · Copernicus {manifest.source}
               {loading ? ' …' : ''}
             </span>
           </div>

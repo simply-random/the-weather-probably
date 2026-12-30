@@ -1,5 +1,6 @@
 import { Icon } from '../../src/components/Icon';
 import type { UserSettings } from '../../src/weather/units';
+import { DATA_SOURCES } from '../data/sources';
 import { LANGUAGES, st, type LanguageSetting } from '../i18n';
 import { WEATHER_APP_URL } from '../types';
 import { SeasonBrand } from './SeasonBrand';
@@ -81,6 +82,20 @@ export function SeasonSettingsDrawer({ open, settings, onUpdate, onClose }: Seas
         <div className="season-field">
           <label>{st('about')}</label>
           <p className="season-note">{st('aboutText')}</p>
+          <details className="season-sources-details">
+            <summary>Data sources &amp; attribution ({DATA_SOURCES.length})</summary>
+            <ul className="season-sources-list">
+              {DATA_SOURCES.map((src) => (
+                <li key={src.id}>
+                  <a className="season-source-link" href={src.url} target="_blank" rel="noreferrer">
+                    <strong>{src.name}</strong>
+                  </a>{' '}
+                  <span>— {src.agency}</span>
+                  <small>{src.scope}</small>
+                </li>
+              ))}
+            </ul>
+          </details>
           <a className="season-link" href={WEATHER_APP_URL} target="_blank" rel="noreferrer">
             {st('days1to10')} →
           </a>

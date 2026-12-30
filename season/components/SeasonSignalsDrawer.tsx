@@ -9,6 +9,7 @@ import type {
   SnowData,
   TeleconnectionsData,
 } from '../data/signals';
+import { formatSourceDate, SOURCE_URLS } from '../data/sources';
 import { st } from '../i18n';
 import { EnsoPlumeChart } from './EnsoPlumeChart';
 import { MjoPhaseChart } from './MjoPhaseChart';
@@ -67,6 +68,12 @@ export function SeasonSignalsDrawer({
                 `Pacific warmth: ${ensoStatus.nino34Ssta >= 0 ? '+' : ''}${ensoStatus.nino34Ssta.toFixed(1)} °C`}
               {ensoStatus.oniAnom !== null &&
                 ` · 3-month index (ONI): ${ensoStatus.oniAnom >= 0 ? '+' : ''}${ensoStatus.oniAnom.toFixed(1)} °C`}
+            </div>
+            <div className="season-source-line">
+              <a className="season-source-link" href={SOURCE_URLS.cpc} target="_blank" rel="noreferrer">
+                {ensoStatus.source || 'NOAA CPC'}
+              </a>
+              {formatSourceDate(ensoStatus.updated) && ` · ${formatSourceDate(ensoStatus.updated)}`}
             </div>
           </div>
         )}
@@ -148,7 +155,12 @@ export function SeasonSignalsDrawer({
                 </small>
               </div>
             )}
-            <div className="season-source-line">{teleconnections.source}</div>
+            <div className="season-source-line">
+              <a className="season-source-link" href={SOURCE_URLS.cpc} target="_blank" rel="noreferrer">
+                {teleconnections.source}
+              </a>
+              {formatSourceDate(teleconnections.updated) && ` · ${formatSourceDate(teleconnections.updated)}`}
+            </div>
           </div>
         )}
 
@@ -181,9 +193,17 @@ export function SeasonSignalsDrawer({
               </div>
             )}
             <div className="season-source-line">
-              {seaIce?.source}
+              {seaIce && (
+                <a className="season-source-link" href={SOURCE_URLS.nsidc} target="_blank" rel="noreferrer">
+                  {seaIce.source}
+                </a>
+              )}
               {seaIce && snow ? ' · ' : ''}
-              {snow?.source}
+              {snow && (
+                <a className="season-source-link" href={SOURCE_URLS.rutgers} target="_blank" rel="noreferrer">
+                  {snow.source}
+                </a>
+              )}
             </div>
           </div>
         )}

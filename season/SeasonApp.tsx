@@ -23,7 +23,7 @@ import { loadSettings, saveSettings, type UserSettings } from '../src/weather/un
 import { SeasonActionRail } from './components/SeasonActionRail';
 import { SeasonBottomDock } from './components/SeasonBottomDock';
 import { SeasonHistoryDock } from './components/SeasonHistoryDock';
-import { SeasonLayersDrawer, type SeasonMapLayer } from './components/SeasonLayersDrawer';
+import { SeasonLayersDrawer, SEASON_LAYER_META, type SeasonMapLayer } from './components/SeasonLayersDrawer';
 import { SeasonLegend } from './components/SeasonLegend';
 import { SeasonPlaceCard } from './components/SeasonPlaceCard';
 import { SeasonSavedDrawer, type SavedPlaceChip } from './components/SeasonSavedDrawer';
@@ -634,6 +634,12 @@ export function SeasonApp() {
   const dateRange = activeMeta
     ? activeMeta.label ?? `${activeMeta.start.slice(5)} – ${activeMeta.end.slice(5)}`
     : undefined;
+  const activeSourceLabel =
+    mapLayer === 'past30' || mapLayer === 'sst' || mapLayer === 'soil'
+      ? SEASON_LAYER_META[mapLayer].source
+      : activeRun
+        ? activeRun.manifest.label ?? `${activeRun.manifest.model.toUpperCase()} ${activeRun.manifest.members}m`
+        : undefined;
   const placeSkillRpss = place && activeSkillGrid ? sampleSkillAt(activeSkillGrid, place.lon, place.lat) : null;
   const usualTemp =
     place && normalTempGrid ? sampleNormalTemp(normalTempGrid, place.lon, place.lat, settings.temp) : null;
@@ -742,6 +748,7 @@ export function SeasonApp() {
         <SeasonBottomDock
           periodIndex={periodIndex}
           dateRange={dateRange}
+          sourceLabel={activeSourceLabel}
           onPeriodIndex={setPeriodIndex}
         />
       )}
