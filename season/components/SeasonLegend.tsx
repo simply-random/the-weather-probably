@@ -1,6 +1,5 @@
-import type { SignalOverlay } from '../data/signals';
 import { st } from '../i18n';
-import type { SeasonVar } from '../types';
+import type { SeasonMapLayer } from './SeasonLayersDrawer';
 
 interface LegendCell {
   label: string;
@@ -73,23 +72,21 @@ const HIST_PRECIP_CELLS: LegendCell[] = [
 ];
 
 export function SeasonLegend({
-  variable,
-  overlay,
+  layer,
   historyActive,
 }: {
-  variable: SeasonVar;
-  overlay: SignalOverlay;
+  layer: SeasonMapLayer;
   historyActive?: boolean;
 }) {
   let unit = '%';
-  let cells = variable === 'temp' ? TEMP_CELLS : PRECIP_CELLS;
+  let cells = layer === 'precip' ? PRECIP_CELLS : TEMP_CELLS;
   let description =
-    variable === 'temp'
-      ? `${st('colder')} – ${st('equalChances')} – ${st('warmer')}`
-      : `${st('drier')} – ${st('equalChances')} – ${st('wetter')}`;
+    layer === 'precip'
+      ? `${st('drier')} – ${st('equalChances')} – ${st('wetter')}`
+      : `${st('colder')} – ${st('equalChances')} – ${st('warmer')}`;
 
-  if (historyActive && overlay === 'none') {
-    if (variable === 'temp') {
+  if (historyActive && (layer === 'temp' || layer === 'precip')) {
+    if (layer === 'temp') {
       unit = '°C';
       cells = PAST30_CELLS;
       description = `${st('pastYears')} (${st('varTemp')}, °C)`;
@@ -98,15 +95,15 @@ export function SeasonLegend({
       cells = HIST_PRECIP_CELLS;
       description = `${st('pastYears')} (${st('varPrecip')}, %)`;
     }
-  } else if (overlay === 'past30') {
+  } else if (layer === 'past30') {
     unit = '°C';
     cells = PAST30_CELLS;
     description = st('overlayPast30');
-  } else if (overlay === 'sst') {
+  } else if (layer === 'sst') {
     unit = '°C';
     cells = SST_CELLS;
     description = st('overlaySst');
-  } else if (overlay === 'soil') {
+  } else if (layer === 'soil') {
     unit = 'mm';
     cells = SOIL_CELLS;
     description = st('overlaySoil');

@@ -6,7 +6,6 @@ import type {
   MjoData,
   PolarVortexData,
   SeaIceData,
-  SignalOverlay,
   SnowData,
   TeleconnectionsData,
 } from '../data/signals';
@@ -25,19 +24,8 @@ interface SeasonSignalsDrawerProps {
   mjo: MjoData | null;
   seaIce: SeaIceData | null;
   snow: SnowData | null;
-  overlay: SignalOverlay;
-  onOverlay: (next: SignalOverlay) => void;
   onClose: () => void;
 }
-
-const OVERLAY_OPTIONS: Array<{ id: SignalOverlay; label: () => string }> = [
-  { id: 'none', label: () => st('overlayForecast') },
-  { id: 'past30', label: () => st('overlayPast30') },
-  { id: 'sst', label: () => st('overlaySst') },
-  { id: 'soil', label: () => st('overlaySoil') },
-  { id: 'usdm', label: () => st('overlayUsdm') },
-  { id: 'cpc', label: () => st('overlayCpc') },
-];
 
 export function SeasonSignalsDrawer({
   open,
@@ -49,8 +37,6 @@ export function SeasonSignalsDrawer({
   mjo,
   seaIce,
   snow,
-  overlay,
-  onOverlay,
   onClose,
 }: SeasonSignalsDrawerProps) {
   if (!open) return null;
@@ -66,23 +52,6 @@ export function SeasonSignalsDrawer({
           <button type="button" className="icon-btn" onClick={onClose} aria-label={st('close')}>
             <Icon name="close" size={18} />
           </button>
-        </div>
-
-        {/* Map overlay switcher */}
-        <div className="season-field">
-          <label>{st('mapOverlay')}</label>
-          <div className="season-overlay-grid">
-            {OVERLAY_OPTIONS.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                className={`season-chip ${overlay === opt.id ? 'active' : ''}`}
-                onClick={() => onOverlay(opt.id)}
-              >
-                {opt.label()}
-              </button>
-            ))}
-          </div>
         </div>
 
         {/* ENSO Status */}

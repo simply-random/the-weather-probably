@@ -1,16 +1,15 @@
 import { Icon } from '../../src/components/Icon';
 import { t } from '../../src/i18n';
-import type { SignalOverlay } from '../data/signals';
 import { st } from '../i18n';
-import type { SeasonVar } from '../types';
+import { SEASON_LAYER_META, type SeasonMapLayer } from './SeasonLayersDrawer';
 
 interface SeasonActionRailProps {
-  variable: SeasonVar;
-  overlay: SignalOverlay;
+  layer: SeasonMapLayer;
+  layersOpen: boolean;
   historyActive: boolean;
   signalsOpen: boolean;
   settingsOpen: boolean;
-  onSelectLayer: (v: SeasonVar) => void;
+  onOpenLayers: () => void;
   onToggleHistory: () => void;
   onOpenSignals: () => void;
   onOpenSettings: () => void;
@@ -18,42 +17,30 @@ interface SeasonActionRailProps {
 }
 
 export function SeasonActionRail({
-  variable,
-  overlay,
+  layer,
+  layersOpen,
   historyActive,
   signalsOpen,
   settingsOpen,
-  onSelectLayer,
+  onOpenLayers,
   onToggleHistory,
   onOpenSignals,
   onOpenSettings,
   onZoom,
 }: SeasonActionRailProps) {
-  const tempActive = overlay === 'none' && variable === 'temp';
-  const precipActive = overlay === 'none' && variable === 'precip';
+  const meta = SEASON_LAYER_META[layer];
 
   return (
     <aside className="action-rail" aria-label={t('mapControls')}>
       <button
         type="button"
-        className={`rail-btn ${tempActive ? 'rail-primary' : ''}`}
-        onClick={() => onSelectLayer('temp')}
-        title={st('varTemp')}
-        aria-pressed={tempActive}
+        className={`rail-btn rail-primary ${layersOpen ? 'rail-on' : ''}`}
+        onClick={onOpenLayers}
+        title={t('layers')}
+        aria-expanded={layersOpen}
       >
-        <Icon name="temperature" size={20} />
-        <span className="rail-sub">{t('short.temp2m')}</span>
-      </button>
-
-      <button
-        type="button"
-        className={`rail-btn ${precipActive ? 'rail-primary' : ''}`}
-        onClick={() => onSelectLayer('precip')}
-        title={st('varPrecip')}
-        aria-pressed={precipActive}
-      >
-        <Icon name="precipitation" size={20} />
-        <span className="rail-sub">{t('short.precip')}</span>
+        <Icon name={meta.icon} size={20} />
+        <span className="rail-sub">{meta.shortLabel()}</span>
       </button>
 
       <button
@@ -69,7 +56,7 @@ export function SeasonActionRail({
 
       <button
         type="button"
-        className={`rail-btn ${overlay !== 'none' || signalsOpen ? 'rail-on' : ''}`}
+        className={`rail-btn ${signalsOpen ? 'rail-on' : ''}`}
         onClick={onOpenSignals}
         title={st('signals')}
       >

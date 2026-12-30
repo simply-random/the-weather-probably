@@ -23,6 +23,7 @@ import { loadSettings, saveSettings, type UserSettings } from '../src/weather/un
 import { SeasonActionRail } from './components/SeasonActionRail';
 import { SeasonBottomDock } from './components/SeasonBottomDock';
 import { SeasonHistoryDock } from './components/SeasonHistoryDock';
+import { SeasonLayersDrawer, type SeasonMapLayer } from './components/SeasonLayersDrawer';
 import { SeasonLegend } from './components/SeasonLegend';
 import { SeasonPlaceCard } from './components/SeasonPlaceCard';
 import { SeasonSavedDrawer, type SavedPlaceChip } from './components/SeasonSavedDrawer';
@@ -110,9 +111,15 @@ export function SeasonApp() {
     return loadHome();
   });
   const [variable, setVariable] = useState<SeasonVar>(() => initialHash.current.variable ?? 'temp');
+  const [mapLayer, setMapLayer] = useState<SeasonMapLayer>(() => {
+    const o = initialHash.current.overlay;
+    if (o === 'past30' || o === 'sst' || o === 'soil') return o;
+    return initialHash.current.variable ?? 'temp';
+  });
+  const [showUsdm, setShowUsdm] = useState(() => initialHash.current.overlay === 'usdm');
+  const [showCpc, setShowCpc] = useState(() => initialHash.current.overlay === 'cpc');
   const [periodIndex, setPeriodIndex] = useState(() => initialHash.current.periodIndex ?? 3);
-  const [drawer, setDrawer] = useState<'none' | 'saved' | 'signals' | 'settings'>('none');
-  const [overlay, setOverlay] = useState<SignalOverlay>(() => initialHash.current.overlay ?? 'none');
+  const [drawer, setDrawer] = useState<'none' | 'layers' | 'saved' | 'signals' | 'settings'>('none');
   const [toast, setToast] = useState<string | null>(null);
   const [mapReady, setMapReady] = useState<SeasonMap | null>(null);
   const mouse = useMouse();
@@ -322,8 +329,10 @@ export function SeasonApp() {
         setPeriodIndex((i) => Math.max(0, i - 1));
       } else if (e.key === 't' || e.key === 'T') {
         setVariable('temp');
+        setMapLayer('temp');
       } else if (e.key === 'p' || e.key === 'P') {
         setVariable('precip');
+        setMapLayer('precip');
       }
     };
     window.addEventListener('keydown', onKey);
@@ -336,18 +345,26 @@ export function SeasonApp() {
   const currentSeason = seasonOfDate();
 
   // Sync shareable URL hash
+  const hashOverlay: SignalOverlay =
+    mapLayer === 'past30' || mapLayer === 'sst' || mapLayer === 'soil'
+      ? mapLayer
+      : showUsdm
+        ? 'usdm'
+        : showCpc
+          ? 'cpc'
+          : 'none';
   useEffect(() => {
     const nextHash = formatSeasonHash({
       lat: place?.lat,
       lon: place?.lon,
       periodId: activePeriod.id,
       variable,
-      overlay,
+      overlay: hashOverlay,
     });
     if (window.location.hash !== nextHash) {
       window.history.replaceState(null, '', nextHash);
     }
-  }, [place?.lat, place?.lon, activePeriod.id, variable, overlay]);
+  }, [place?.lat, place?.lon, activePeriod.id, variable, hashOverlay]);
 
   // Load skill grid for active (season, variable, period)
   useEffect(() => {
@@ -419,23 +436,23 @@ export function SeasonApp() {
 
   // Render active map layer + GeoJSON overlays
   useEffect(() => {
-    mapRef.current?.setUsdm(overlay === 'usdm' ? usdm : null);
-    mapRef.current?.setCpc(overlay === 'cpc' ? pickCpcForPeriod(cpcOutlooks, activePeriod.id, variable) : null);
+    mapRef.current?.setUsdm(showUsdm ? usdm : null);
+    mapRef.current?.setCpc(showCpc ? pickCpcForPeriod(cpcOutlooks, activePeriod.id, variable) : null);
 
-    if (overlay === 'sst' || overlay === 'soil' || overlay === 'past30') {
-      const cacheKey = `signal:${overlay}`;
+    if (mapLayer === 'sst' || mapLayer === 'soil' || mapLayer === 'past30') {
+      const cacheKey = `signal:${mapLayer}`;
       const cached = fieldCacheRef.current.get(cacheKey);
       if (cached) {
-        activeGridRef.current = { grid: SIGNAL_GRID, values: cached, kind: overlay };
-        mapRef.current?.setField(SIGNAL_GRID, cached, overlay);
+        activeGridRef.current = { grid: SIGNAL_GRID, values: cached, kind: mapLayer };
+        mapRef.current?.setField(SIGNAL_GRID, cached, mapLayer);
         return;
       }
       const ac = new AbortController();
-      fetchSignalGrid(overlay, ac.signal).then((vals) => {
+      fetchSignalGrid(mapLayer, ac.signal).then((vals) => {
         if (ac.signal.aborted || !vals) return;
         fieldCacheRef.current.set(cacheKey, vals);
-        activeGridRef.current = { grid: SIGNAL_GRID, values: vals, kind: overlay };
-        mapRef.current?.setField(SIGNAL_GRID, vals, overlay);
+        activeGridRef.current = { grid: SIGNAL_GRID, values: vals, kind: mapLayer };
+        mapRef.current?.setField(SIGNAL_GRID, vals, mapLayer);
       });
       return () => ac.abort();
     }
@@ -509,7 +526,7 @@ export function SeasonApp() {
         }
       });
     return () => ac.abort();
-  }, [activeRun, variable, activePeriod.id, activeSkillGrid, overlay, usdm, cpcOutlooks, historyView, historyRun]);
+  }, [activeRun, variable, mapLayer, activePeriod.id, activeSkillGrid, showUsdm, showCpc, usdm, cpcOutlooks, historyView, historyRun]);
 
   // Fetch 30-year point history for the selected place
   useEffect(() => {
@@ -643,23 +660,25 @@ export function SeasonApp() {
       {toast && <div className="season-toast">{toast}</div>}
 
       <SeasonActionRail
-        variable={variable}
-        overlay={overlay}
+        layer={mapLayer}
+        layersOpen={drawer === 'layers'}
         historyActive={historyView.active}
         signalsOpen={drawer === 'signals'}
         settingsOpen={drawer === 'settings'}
-        onSelectLayer={(v) => {
-          setVariable(v);
-          setOverlay('none');
-        }}
+        onOpenLayers={() => setDrawer((d) => (d === 'layers' ? 'none' : 'layers'))}
         onToggleHistory={() => {
-          setOverlay('none');
-          setHistoryView((prev) => ({
-            ...prev,
-            active: !prev.active,
-            month: prev.active ? prev.month : targetMonth,
-            span: activePeriod.group === 'seasonal' ? 'season' : 'month',
-          }));
+          setHistoryView((prev) => {
+            const nextActive = !prev.active;
+            if (nextActive && mapLayer !== 'temp' && mapLayer !== 'precip') {
+              setMapLayer(variable);
+            }
+            return {
+              ...prev,
+              active: nextActive,
+              month: prev.active ? prev.month : targetMonth,
+              span: activePeriod.group === 'seasonal' ? 'season' : 'month',
+            };
+          });
         }}
         onOpenSignals={() => setDrawer((d) => (d === 'signals' ? 'none' : 'signals'))}
         onOpenSettings={() => setDrawer((d) => (d === 'settings' ? 'none' : 'settings'))}
@@ -690,7 +709,7 @@ export function SeasonApp() {
           historySelectedYear={historyView.active && historyView.mode === 'single' ? historyView.year : null}
           onHistoryWindow={(w) => setHistoryView((prev) => ({ ...prev, windowYears: w }))}
           onPickHistoryYear={(year) => {
-            setOverlay('none');
+            if (mapLayer !== 'temp' && mapLayer !== 'precip') setMapLayer(variable);
             setHistoryView((prev) => ({
               ...prev,
               active: true,
@@ -709,7 +728,7 @@ export function SeasonApp() {
         />
       )}
 
-      <SeasonLegend variable={variable} overlay={overlay} historyActive={historyView.active} />
+      <SeasonLegend layer={mapLayer} historyActive={historyView.active} />
 
       {historyView.active ? (
         <SeasonHistoryDock
@@ -726,6 +745,25 @@ export function SeasonApp() {
           onPeriodIndex={setPeriodIndex}
         />
       )}
+
+      <SeasonLayersDrawer
+        open={drawer === 'layers'}
+        layer={mapLayer}
+        showUsdm={showUsdm}
+        showCpc={showCpc}
+        onSelectLayer={(next) => {
+          setMapLayer(next);
+          if (next === 'temp' || next === 'precip') {
+            setVariable(next);
+          } else {
+            setHistoryView((prev) => (prev.active ? { ...prev, active: false } : prev));
+          }
+          setDrawer('none');
+        }}
+        onToggleUsdm={() => setShowUsdm((v) => !v)}
+        onToggleCpc={() => setShowCpc((v) => !v)}
+        onClose={() => setDrawer('none')}
+      />
 
       <SeasonSavedDrawer
         open={drawer === 'saved'}
@@ -757,8 +795,6 @@ export function SeasonApp() {
         mjo={mjo}
         seaIce={seaIce}
         snow={snow}
-        overlay={overlay}
-        onOverlay={setOverlay}
         onClose={() => setDrawer('none')}
       />
 
