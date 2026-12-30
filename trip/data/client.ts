@@ -55,11 +55,44 @@ export function sampleRouteCoords(coords: Array<[number, number]>, count = 6): A
   return out;
 }
 
-export async function planTripWeather(
+export interface StopForecast {
+  lat: number;
+  lon: number;
+  time: string[];
+  tempC: Array<number | null>;
+  precipProb: Array<number | null>;
+  precipMm: Array<number | null>;
+  gustKmh: Array<number | null>;
+}
+
+export interface TripCorridor {
+  distanceKm: number;
+  durationHours: number;
+  geometry: Array<[number, number]>;
+  stops: StopForecast[];
+}
+
+export function nearestIsoIndex(times: readonly string[], targetMs: number): number {
+  if (!times.length) return 0;
+  let best = 0;
+  let bestDiff = Infinity;
+  for (let i = 0; i < times.length; i += 1) {
+    const raw = times[i];
+    const ms = Date.parse(raw.endsWith('Z') ? raw : `${raw}Z`);
+    if (!Number.isFinite(ms)) continue;
+    const diff = Math.abs(ms - targetMs);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      best = i;
+    }
+  }
+  return best;
+}
+
+export async function fetchTripCorridor(
   from: { lat: number; lon: number },
   to: { lat: number; lon: number },
-  departOffsetHours: number,
-): Promise<TripPlan> {
+): Promise<TripCorridor> {
   let coords: Array<[number, number]> = [
     [from.lon, from.lat],
     [to.lon, to.lat],
@@ -95,37 +128,55 @@ export async function planTripWeather(
   }
 
   const sampled = sampleRouteCoords(coords, 6);
-  const nowMs = Date.now() + departOffsetHours * 3600 * 1000;
-
-  const stops: RouteStop[] = await Promise.all(
-    sampled.map(async ([lon, lat], idx) => {
-      const frac = sampled.length > 1 ? idx / (sampled.length - 1) : 0;
-      const etaHours = departOffsetHours + frac * durationHours;
-      const targetHourIdx = Math.max(0, Math.min(160, Math.round(etaHours)));
-      const etaIso = new Date(nowMs + frac * durationHours * 3600 * 1000).toISOString();
-      let tempC: number | null = null;
-      let precipProb: number | null = null;
-      let precipMm: number | null = null;
-      let gustKmh: number | null = null;
+  const stops: StopForecast[] = await Promise.all(
+    sampled.map(async ([lon, lat]) => {
       try {
         const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&hourly=temperature_2m,precipitation_probability,precipitation,wind_gusts_10m&forecast_days=7`;
         const wRes = await fetch(wUrl);
         if (wRes.ok) {
           const wj = await wRes.json();
           const h = wj?.hourly;
-          if (h?.temperature_2m?.[targetHourIdx] !== undefined) tempC = Number(h.temperature_2m[targetHourIdx]);
-          if (h?.precipitation_probability?.[targetHourIdx] !== undefined)
-            precipProb = Number(h.precipitation_probability[targetHourIdx]);
-          if (h?.precipitation?.[targetHourIdx] !== undefined) precipMm = Number(h.precipitation[targetHourIdx]);
-          if (h?.wind_gusts_10m?.[targetHourIdx] !== undefined) gustKmh = Number(h.wind_gusts_10m[targetHourIdx]);
+          return {
+            lat,
+            lon,
+            time: Array.isArray(h?.time) ? h.time : [],
+            tempC: Array.isArray(h?.temperature_2m) ? h.temperature_2m : [],
+            precipProb: Array.isArray(h?.precipitation_probability) ? h.precipitation_probability : [],
+            precipMm: Array.isArray(h?.precipitation) ? h.precipitation : [],
+            gustKmh: Array.isArray(h?.wind_gusts_10m) ? h.wind_gusts_10m : [],
+          };
         }
       } catch {
         // ignore single stop failure
       }
-      const hazard = classifyRoadHazard(precipMm, precipProb, gustKmh);
-      return { index: idx, lat, lon, etaHours, etaIso, tempC, precipProb, precipMm, gustKmh, hazard };
+      return { lat, lon, time: [], tempC: [], precipProb: [], precipMm: [], gustKmh: [] };
     }),
   );
+
+  return { distanceKm, durationHours, geometry: coords, stops };
+}
+
+export function evaluateTripCorridor(
+  corridor: TripCorridor,
+  departOffsetHours: number,
+  nowMs = Date.now(),
+): TripPlan {
+  const departMs = nowMs + departOffsetHours * 3600 * 1000;
+  const stops: RouteStop[] = corridor.stops.map((sf, idx) => {
+    const frac = corridor.stops.length > 1 ? idx / (corridor.stops.length - 1) : 0;
+    const etaHours = departOffsetHours + frac * corridor.durationHours;
+    const targetMs = departMs + frac * corridor.durationHours * 3600 * 1000;
+    const etaIso = new Date(targetMs).toISOString();
+    const hIdx = nearestIsoIndex(sf.time, targetMs);
+    const numOrNull = (v: number | null | undefined): number | null =>
+      typeof v === 'number' && Number.isFinite(v) ? v : null;
+    const tempC = numOrNull(sf.tempC[hIdx]);
+    const precipProb = numOrNull(sf.precipProb[hIdx]);
+    const precipMm = numOrNull(sf.precipMm[hIdx]);
+    const gustKmh = numOrNull(sf.gustKmh[hIdx]);
+    const hazard = classifyRoadHazard(precipMm, precipProb, gustKmh);
+    return { index: idx, lat: sf.lat, lon: sf.lon, etaHours, etaIso, tempC, precipProb, precipMm, gustKmh, hazard };
+  });
 
   const worstHazard = stops.some((s) => s.hazard === 'severe')
     ? 'severe'
@@ -133,7 +184,22 @@ export async function planTripWeather(
       ? 'caution'
       : 'clear';
 
-  return { distanceKm, durationHours, geometry: coords, stops, worstHazard };
+  return {
+    distanceKm: corridor.distanceKm,
+    durationHours: corridor.durationHours,
+    geometry: corridor.geometry,
+    stops,
+    worstHazard,
+  };
+}
+
+export async function planTripWeather(
+  from: { lat: number; lon: number },
+  to: { lat: number; lon: number },
+  departOffsetHours: number,
+): Promise<TripPlan> {
+  const corridor = await fetchTripCorridor(from, to);
+  return evaluateTripCorridor(corridor, departOffsetHours);
 }
 
 export function tripToGeoJson(plan: TripPlan | null): FeatureCollection {

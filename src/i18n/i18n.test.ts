@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { findCities, parseCities } from '../weather/citySearch';
 import { DEFAULT_SETTINGS, formatBySettings, regionalDefaults } from '../weather/units';
-import { LANGUAGES, resolveLanguage, setLanguage, t } from './index';
+import { LANGUAGES, resolveLanguage, setAppTitle, setLanguage, t } from './index';
 import { messages as english, type Messages } from './en';
 
 const others = LANGUAGES.map((l) => l.id).filter((id) => id !== 'en');
@@ -10,6 +10,7 @@ const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
 
 afterEach(async () => {
   vi.unstubAllGlobals();
+  setAppTitle(null);
   await setLanguage('en');
 });
 
@@ -42,6 +43,16 @@ describe('translations', () => {
   it('ends on the last language picked, however they arrive', async () => {
     await Promise.all([setLanguage('ja'), setLanguage('en')]);
     expect(t('now')).toBe('Now');
+  });
+
+  it('preserves pinned app title across language switches', async () => {
+    const fakeDoc = { documentElement: { lang: 'en' }, title: '' };
+    vi.stubGlobal('document', fakeDoc);
+    setAppTitle('The Air, Probably');
+    expect(fakeDoc.title).toBe('The Air, Probably');
+    await setLanguage('fr');
+    expect(fakeDoc.title).toBe('The Air, Probably');
+    expect(fakeDoc.documentElement.lang).toBe('fr');
   });
 });
 

@@ -38,14 +38,26 @@ const QUAKE_CELLS = [
   { label: 'M6.5+', colour: '#991b1b', ink: '#ffffff' },
 ];
 
+function parseGroundHash(): { lat?: number; lon?: number } {
+  const parts = window.location.hash.replace(/^#/, '').split(',');
+  const lat = Number(parts[0]);
+  const lon = Number(parts[1]);
+  return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 85 && Math.abs(lon) <= 180 ? { lat, lon } : {};
+}
+
 export function GroundApp() {
+  const init = useRef(parseGroundHash());
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
   const theme = useTheme(settings.theme);
   const mouse = useMouse();
 
   const [favorites, setFavorites] = useState<SavedLocation[]>(() => loadFavorites());
   const [here, setHere] = useState<Place | null>(() => loadHere());
-  const [place, setPlace] = useState<Place | null>(() => loadHome());
+  const [place, setPlace] = useState<Place | null>(() =>
+    init.current.lat !== undefined && init.current.lon !== undefined
+      ? { lat: init.current.lat, lon: init.current.lon, label: formatCoords(init.current.lat, init.current.lon) }
+      : loadHome(),
+  );
   const [filter, setFilter] = useState<HazardCategory>('all');
   const [quakeWindow, setQuakeWindow] = useState<QuakeWindow>('week');
   const [minMag, setMinMag] = useState<2.5 | 4.5>(2.5);
@@ -60,8 +72,20 @@ export function GroundApp() {
   const mapElRef = useRef<HTMLDivElement | null>(null);
   const pinRef = useRef<maplibregl.Marker | null>(null);
   const userRef = useRef<maplibregl.Marker | null>(null);
+  const quakesRef = useRef(quakes);
+  const hazardsRef = useRef(hazards);
+  const filterRef = useRef(filter);
+  const themeRef = useRef(theme);
+  quakesRef.current = quakes;
+  hazardsRef.current = hazards;
+  filterRef.current = filter;
 
   useClickOutside(drawer !== 'none', () => setDrawer('none'));
+
+  useEffect(() => {
+    const hash = place ? `#${place.lat.toFixed(2)},${place.lon.toFixed(2)}` : '';
+    if (hash && window.location.hash !== hash) window.history.replaceState(null, '', hash);
+  }, [place]);
 
   useEffect(() => {
     fetchQuakes(quakeWindow, minMag).then(setQuakes);
@@ -86,8 +110,12 @@ export function GroundApp() {
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
 
     const attach = () => {
+      const f = filterRef.current;
       if (!map.getSource('tg-quakes')) {
-        map.addSource('tg-quakes', { type: 'geojson', data: EMPTY_FC });
+        map.addSource('tg-quakes', {
+          type: 'geojson',
+          data: f === 'all' || f === 'quakes' ? quakesRef.current.fc : EMPTY_FC,
+        });
         map.addLayer({
           id: 'tg-quakes-circle',
           type: 'circle',
@@ -114,7 +142,10 @@ export function GroundApp() {
         });
       }
       if (!map.getSource('tg-volcanoes')) {
-        map.addSource('tg-volcanoes', { type: 'geojson', data: EMPTY_FC });
+        map.addSource('tg-volcanoes', {
+          type: 'geojson',
+          data: f === 'all' || f === 'volcanoes' ? hazardsRef.current.volcanoes : EMPTY_FC,
+        });
         map.addLayer({
           id: 'tg-volcanoes-circle',
           type: 'circle',
@@ -123,7 +154,10 @@ export function GroundApp() {
         });
       }
       if (!map.getSource('tg-fires')) {
-        map.addSource('tg-fires', { type: 'geojson', data: EMPTY_FC });
+        map.addSource('tg-fires', {
+          type: 'geojson',
+          data: f === 'all' || f === 'fires' ? hazardsRef.current.fires : EMPTY_FC,
+        });
         map.addLayer({
           id: 'tg-fires-circle',
           type: 'circle',
@@ -132,7 +166,10 @@ export function GroundApp() {
         });
       }
       if (!map.getSource('tg-floods')) {
-        map.addSource('tg-floods', { type: 'geojson', data: EMPTY_FC });
+        map.addSource('tg-floods', {
+          type: 'geojson',
+          data: f === 'all' || f === 'floods' ? hazardsRef.current.floods : EMPTY_FC,
+        });
         map.addLayer({
           id: 'tg-floods-circle',
           type: 'circle',
@@ -188,7 +225,9 @@ export function GroundApp() {
   }, []);
 
   useEffect(() => {
-    if (mapInstance) mapInstance.setStyle(MAP_STYLES[theme].url);
+    if (!mapInstance || themeRef.current === theme) return;
+    themeRef.current = theme;
+    mapInstance.setStyle(MAP_STYLES[theme].url);
   }, [mapInstance, theme]);
 
   // Sync filtered GeoJSON layers
@@ -386,7 +425,9 @@ export function GroundApp() {
           <div className="season-outlook-box">
             <div className="season-period-meta">
               <strong>Local Hazard Check (500 km)</strong>
-              <span>{nearbyQuakes.length} M2.5+ quakes (7d)</span>
+              <span>
+                {nearbyQuakes.length} M{minMag}+ quakes ({quakeWindow === 'day' ? '24h' : quakeWindow === 'week' ? '7d' : '30d'})
+              </span>
             </div>
             <div className="sister-grid-2">
               <div className="sister-tile">

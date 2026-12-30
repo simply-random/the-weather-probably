@@ -12,7 +12,7 @@ import { useMouse } from '../src/state/useDesktop';
 import { useTheme } from '../src/state/useTheme';
 import type { CityResult } from '../src/weather/citySearch';
 import { isFavorite, loadFavorites, mergeFavorites, saveFavorites, toggleFavorite, type SavedLocation } from '../src/weather/favorites';
-import { sampleField } from '../src/weather/fieldData';
+import { nearestHourIndex, sampleField, validTime } from '../src/weather/fieldData';
 import { FieldLayer } from '../src/weather/fieldGl';
 import { loadHere, loadHome, saveHere, saveHome, type Place } from '../src/weather/home';
 import { fetchTides, tideAt, tideDay, type Tides } from '../src/weather/tides';
@@ -23,9 +23,12 @@ import {
   fetchMarinePoint,
   fetchWaveField,
   fetchWaveManifest,
+  nearestIsoIndex,
+  normalizeOceanLayer,
   OCEAN_RAMPS,
   OCEAN_SOURCES,
   surfQualityLabel,
+  waveHours,
   type MarinePointData,
   type OceanLayer,
   type WaveManifest,
@@ -52,14 +55,22 @@ const PERIOD_CELLS = [
   { label: '20', colour: '#ef4444', ink: '#ffffff' },
 ];
 
+const SST_CELLS = [
+  { label: '0°', colour: '#1e3a8a', ink: '#ffffff' },
+  { label: '8°', colour: '#0284c7', ink: '#ffffff' },
+  { label: '16°', colour: '#14b8a6', ink: '#0f172a' },
+  { label: '24°', colour: '#f59e0b', ink: '#0f172a' },
+  { label: '30°', colour: '#dc2626', ink: '#ffffff' },
+];
+
 function parseOceanHash(): { lat?: number; lon?: number; layer?: OceanLayer } {
   const parts = window.location.hash.replace(/^#/, '').split(',');
   const lat = Number(parts[0]);
   const lon = Number(parts[1]);
-  const lay = parts[2] as OceanLayer | undefined;
+  const lay = normalizeOceanLayer(parts[2]);
   return {
     ...(Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 85 && Math.abs(lon) <= 180 ? { lat, lon } : {}),
-    ...(lay === 'wave_height' || lay === 'swell_height' || lay === 'wave_period' ? { layer: lay } : {}),
+    ...(lay ? { layer: lay } : {}),
   };
 }
 
@@ -111,9 +122,10 @@ function SurfWindowChart({ marine }: { marine: MarinePointData }) {
   const step = 3;
   const pts: Array<{ label: string; wave: number; score: number }> = [];
   for (let i = 0; i < Math.min(120, marine.times.length); i += step) {
-    const w = marine.waveHeightM[i] ?? 0;
-    const p = marine.wavePeriodS[i] ?? 0;
-    pts.push({ label: marine.times[i].slice(5, 16), wave: w, score: surfQualityLabel(w, p).score });
+    const w = marine.waveHeightM[i];
+    const p = marine.wavePeriodS[i];
+    if (typeof w !== 'number' || !Number.isFinite(w)) continue;
+    pts.push({ label: marine.times[i].slice(5, 16), wave: w, score: surfQualityLabel(w, p ?? NaN).score });
   }
   if (!pts.length) return null;
   const maxW = Math.max(2.5, ...pts.map((p) => p.wave));
@@ -156,7 +168,7 @@ export function OceanApp() {
       ? { lat: init.current.lat, lon: init.current.lon, label: formatCoords(init.current.lat, init.current.lon) }
       : loadHome(),
   );
-  const [layer, setLayer] = useState<OceanLayer>(() => init.current.layer ?? 'wave_height');
+  const [layer, setLayer] = useState<OceanLayer>(() => init.current.layer ?? 'wave');
   const [drawer, setDrawer] = useState<DrawerKind>('none');
   const [manifest, setManifest] = useState<WaveManifest | null>(null);
   const [hourIdx, setHourIdx] = useState(0);
@@ -172,6 +184,7 @@ export function OceanApp() {
   const userRef = useRef<maplibregl.Marker | null>(null);
   const activeFieldRef = useRef<{ grid: WeatherGrid; values: Float32Array } | null>(null);
   const layerRef = useRef<OceanLayer>(layer);
+  const themeRef = useRef(theme);
   layerRef.current = layer;
 
   useClickOutside(drawer !== 'none', () => setDrawer('none'));
@@ -182,7 +195,13 @@ export function OceanApp() {
   }, [place, layer]);
 
   useEffect(() => {
-    fetchWaveManifest().then(setManifest);
+    fetchWaveManifest().then((m) => {
+      setManifest(m);
+      if (m) {
+        const hrs = waveHours(m, layerRef.current);
+        if (hrs.length) setHourIdx(nearestHourIndex(m.dir, hrs, Date.now()));
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -227,12 +246,17 @@ export function OceanApp() {
   }, []);
 
   useEffect(() => {
-    if (mapInstance) mapInstance.setStyle(MAP_STYLES[theme].url);
+    if (!mapInstance || themeRef.current === theme) return;
+    themeRef.current = theme;
+    mapInstance.setStyle(MAP_STYLES[theme].url);
   }, [mapInstance, theme]);
 
+  const hours = waveHours(manifest, layer);
+  const clampedHourIdx = Math.min(Math.max(0, hourIdx), Math.max(0, hours.length - 1));
+
   useEffect(() => {
-    if (!manifest || !mapInstance) return;
-    const hour = manifest.hours[hourIdx] ?? manifest.hours[0] ?? 0;
+    if (!manifest || !mapInstance || !hours.length) return;
+    const hour = hours[clampedHourIdx] ?? hours[0] ?? 0;
     let live = true;
     fetchWaveField(manifest, layer, hour).then((res) => {
       if (!live || !res) return;
@@ -244,7 +268,7 @@ export function OceanApp() {
     return () => {
       live = false;
     };
-  }, [manifest, layer, hourIdx, mapInstance]);
+  }, [manifest, layer, clampedHourIdx, hours, mapInstance]);
 
   useEffect(() => {
     if (!mapInstance) return;
@@ -335,11 +359,14 @@ export function OceanApp() {
     if (!f) return '';
     const v = sampleField(f.values, f.grid, lon, lat);
     if (!Number.isFinite(v)) return '';
-    return layerRef.current === 'wave_period' ? `${v.toFixed(1)} s` : `${v.toFixed(1)} m`;
+    if (layerRef.current === 'waveperiod') return `${v.toFixed(1)} s`;
+    if (layerRef.current === 'seatemp') return `${v.toFixed(1)} °C`;
+    return `${v.toFixed(1)} m`;
   }, []);
 
-  const forecastHour = manifest?.hours[hourIdx] ?? 0;
-  const marineIdx = Math.min((marine?.times.length ?? 1) - 1, forecastHour);
+  const forecastHour = hours[clampedHourIdx] ?? 0;
+  const targetMs = manifest ? validTime(manifest.dir, forecastHour) : Date.now();
+  const marineIdx = marine ? nearestIsoIndex(marine.times, targetMs) : 0;
   const waveM = marine?.waveHeightM[marineIdx];
   const periodS = marine?.wavePeriodS[marineIdx];
   const swellM = marine?.swellHeightM[marineIdx];
@@ -370,8 +397,10 @@ export function OceanApp() {
           className={`rail-btn rail-primary ${drawer === 'layers' ? 'rail-on' : ''}`}
           onClick={() => setDrawer((d) => (d === 'layers' ? 'none' : 'layers'))}
         >
-          <Icon name={layer === 'wave_period' ? 'period' : layer === 'swell_height' ? 'swell' : 'wave'} size={20} />
-          <span className="rail-sub">{layer === 'wave_period' ? 'Period' : layer === 'swell_height' ? 'Swell' : 'Waves'}</span>
+          <Icon name={layer === 'waveperiod' ? 'period' : layer === 'swell' ? 'swell' : layer === 'seatemp' ? 'temperature' : 'wave'} size={20} />
+          <span className="rail-sub">
+            {layer === 'waveperiod' ? 'Period' : layer === 'swell' ? 'Swell' : layer === 'seatemp' ? 'SST' : 'Waves'}
+          </span>
         </button>
         <button
           type="button"
@@ -478,25 +507,27 @@ export function OceanApp() {
       )}
 
       <SisterScale
-        title={layer === 'wave_period' ? 's' : 'm'}
-        description={layer === 'wave_period' ? 'Wave period (s)' : 'Wave height (m)'}
-        cells={layer === 'wave_period' ? PERIOD_CELLS : WAVE_CELLS}
+        title={layer === 'waveperiod' ? 's' : layer === 'seatemp' ? '°C' : 'm'}
+        description={
+          layer === 'waveperiod' ? 'Wave period (s)' : layer === 'seatemp' ? 'Water temperature (°C)' : 'Wave height (m)'
+        }
+        cells={layer === 'waveperiod' ? PERIOD_CELLS : layer === 'seatemp' ? SST_CELLS : WAVE_CELLS}
       />
 
       <section className="season-dock" aria-label="Marine forecast timeline">
         <div className="season-slider-row">
           <div className="season-period-label">
             <span>+{forecastHour}h</span>
-            <small>GFS-Wave 0.25° {manifest?.run ? `· ${manifest.run.slice(0, 8)}` : ''}</small>
+            <small>GFS-Wave 0.25° {manifest?.dir ? `· ${manifest.dir.slice(0, 8)}` : ''}</small>
           </div>
-          {manifest && manifest.hours.length > 1 && (
+          {hours.length > 1 && (
             <input
               type="range"
               className="season-slider"
               min={0}
-              max={manifest.hours.length - 1}
+              max={hours.length - 1}
               step={1}
-              value={hourIdx}
+              value={clampedHourIdx}
               onChange={(e) => setHourIdx(Number(e.target.value))}
               aria-label="Forecast hour"
             />
@@ -518,9 +549,10 @@ export function OceanApp() {
               <div className="season-layer-grid">
                 {(
                   [
-                    ['wave_height', 'wave', 'Significant Wave Height', 'GFS-Wave 0.25°'],
-                    ['swell_height', 'swell', 'Primary Swell Height', 'GFS-Wave 0.25°'],
-                    ['wave_period', 'period', 'Peak Wave Period', 'GFS-Wave 0.25°'],
+                    ['wave', 'wave', 'Significant Wave Height', 'GFS-Wave 0.25°'],
+                    ['swell', 'swell', 'Primary Swell Height', 'GFS-Wave 0.25°'],
+                    ['waveperiod', 'period', 'Peak Wave Period', 'GFS-Wave 0.25°'],
+                    ['seatemp', 'temperature', 'Sea Surface Temp', 'GFS-Wave 0.25°'],
                   ] as const
                 ).map(([id, icon, label, src]) => (
                   <button

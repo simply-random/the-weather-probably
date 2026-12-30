@@ -8,10 +8,36 @@ export type AirLayer = 'pm25' | 'pm10' | 'dust';
 
 export interface AeroManifest {
   run: string;
-  hours: number[];
+  dir: string;
+  steps?: number[];
+  hours?: Record<string, number[]> | number[];
   grid: WeatherGrid;
+  half?: { grid: WeatherGrid };
   halfGrid?: WeatherGrid;
   layers: Record<string, { scale: number; offset?: number; vector?: boolean }>;
+}
+
+export function aeroHours(manifest: AeroManifest | null, layer: AirLayer): number[] {
+  if (!manifest) return [];
+  if (Array.isArray(manifest.hours)) return manifest.hours;
+  return manifest.hours?.[layer] ?? manifest.steps ?? [];
+}
+
+export function nearestIsoIndex(times: readonly string[], targetMs: number): number {
+  if (!times.length) return 0;
+  let best = 0;
+  let bestDiff = Infinity;
+  for (let i = 0; i < times.length; i += 1) {
+    const raw = times[i];
+    const ms = Date.parse(raw.endsWith('Z') ? raw : `${raw}Z`);
+    if (!Number.isFinite(ms)) continue;
+    const diff = Math.abs(ms - targetMs);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      best = i;
+    }
+  }
+  return best;
 }
 
 export interface AirPointForecast {
@@ -62,18 +88,23 @@ export function aqiCategory(aqi: number): { label: string; color: string } {
   return { label: 'Hazardous', color: '#7f1d1d' };
 }
 
-export function findCleanestWindow(times: string[], aqi: number[]): string {
+export function findCleanestWindow(times: string[], aqi: Array<number | null | undefined>): string {
   const n = Math.min(24, times.length, aqi.length);
   if (n < 3) return '—';
-  let bestIdx = 0;
+  let bestIdx = -1;
   let bestAvg = Infinity;
   for (let i = 0; i <= n - 3; i += 1) {
-    const avg = (aqi[i] + aqi[i + 1] + aqi[i + 2]) / 3;
+    const a = aqi[i];
+    const b = aqi[i + 1];
+    const c = aqi[i + 2];
+    if (typeof a !== 'number' || typeof b !== 'number' || typeof c !== 'number') continue;
+    const avg = (a + b + c) / 3;
     if (Number.isFinite(avg) && avg < bestAvg) {
       bestAvg = avg;
       bestIdx = i;
     }
   }
+  if (bestIdx < 0) return '—';
   const start = times[bestIdx]?.slice(11, 16) ?? '';
   const end = times[bestIdx + 2]?.slice(11, 16) ?? '';
   return start && end ? `${start}–${end} (AQI ~${Math.round(bestAvg)})` : '—';
@@ -83,10 +114,8 @@ async function gunzipIfNeeded(buf: ArrayBuffer): Promise<ArrayBuffer> {
   const bytes = new Uint8Array(buf);
   if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b && typeof DecompressionStream !== 'undefined') {
     const ds = new DecompressionStream('gzip');
-    const w = ds.writable.getWriter();
-    w.write(bytes).catch(() => {});
-    w.close().catch(() => {});
-    return new Response(ds.readable).arrayBuffer();
+    const stream = new Blob([buf]).stream().pipeThrough(ds);
+    return new Response(stream).arrayBuffer();
   }
   return buf;
 }
@@ -94,10 +123,13 @@ async function gunzipIfNeeded(buf: ArrayBuffer): Promise<ArrayBuffer> {
 export async function fetchAeroManifest(): Promise<AeroManifest | null> {
   try {
     const latest = await fetch(`${AERO_BASE_URL}/forecast/aero/latest.json`).then((r) => (r.ok ? r.json() : null));
-    if (!latest?.run) return null;
-    return (await fetch(`${AERO_BASE_URL}/forecast/aero/${latest.run}/manifest.json`).then((r) =>
+    const dir: string | undefined = latest?.dir ?? latest?.run;
+    if (!dir) return null;
+    const manifest = (await fetch(`${AERO_BASE_URL}/forecast/aero/${dir}/manifest.json`).then((r) =>
       r.ok ? r.json() : null,
     )) as AeroManifest | null;
+    if (manifest && !manifest.dir) manifest.dir = dir;
+    return manifest;
   } catch {
     return null;
   }
@@ -108,13 +140,15 @@ export async function fetchAeroField(
   layer: AirLayer,
   hour: number,
 ): Promise<{ grid: WeatherGrid; values: Float32Array } | null> {
-  const spec = manifest.layers[layer];
+  const spec = manifest.layers?.[layer];
   if (!spec) return null;
   const hh = String(hour).padStart(3, '0');
-  const grid = manifest.halfGrid ?? manifest.grid;
-  const sub = manifest.halfGrid ? 'half/' : '';
+  const halfGrid = manifest.half?.grid ?? manifest.halfGrid;
+  const grid = halfGrid ?? manifest.grid;
+  const sub = halfGrid ? 'half/' : '';
+  const dir = manifest.dir || manifest.run;
   try {
-    const res = await fetch(`${AERO_BASE_URL}/forecast/aero/${manifest.run}/${sub}${layer}/${hh}.i16.gz`);
+    const res = await fetch(`${AERO_BASE_URL}/forecast/aero/${dir}/${sub}${layer}/${hh}.i16.gz`);
     if (!res.ok) return null;
     const raw = await gunzipIfNeeded(await res.arrayBuffer());
     const [values] = decodeField(raw, grid, { scale: spec.scale, offset: spec.offset ?? 0, vector: false });

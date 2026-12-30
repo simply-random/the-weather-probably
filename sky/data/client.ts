@@ -1,5 +1,5 @@
 import type { SourceCredit } from '../../shared/SisterDrawerParts';
-import { decodeField, sampleField } from '../../src/weather/fieldData';
+import { decodeField, nearestHourIndex, sampleField } from '../../src/weather/fieldData';
 import type { RampTexels } from '../../src/weather/ramps';
 import type { WeatherGrid } from '../../src/weather/types';
 
@@ -195,10 +195,8 @@ async function gunzipIfNeeded(buf: ArrayBuffer): Promise<ArrayBuffer> {
   const bytes = new Uint8Array(buf);
   if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b && typeof DecompressionStream !== 'undefined') {
     const ds = new DecompressionStream('gzip');
-    const w = ds.writable.getWriter();
-    w.write(bytes).catch(() => {});
-    w.close().catch(() => {});
-    return new Response(ds.readable).arrayBuffer();
+    const stream = new Blob([buf]).stream().pipeThrough(ds);
+    return new Response(stream).arrayBuffer();
   }
   return buf;
 }
@@ -208,15 +206,20 @@ async function fetchGfsCloudMaskedAurora(aurora: Float32Array): Promise<{ masked
   try {
     const base = 'https://theweatherprobably-gfs.pages.dev/forecast/gfs';
     const latest = await fetch(`${base}/latest.json`).then((r) => (r.ok ? r.json() : null));
-    if (!latest?.run) return { masked: aurora, ok: false };
-    const manifest = await fetch(`${base}/${latest.run}/manifest.json`).then((r) => (r.ok ? r.json() : null));
+    const dir: string | undefined = latest?.dir ?? latest?.run;
+    if (!dir) return { masked: aurora, ok: false };
+    const manifest = await fetch(`${base}/${dir}/manifest.json`).then((r) => (r.ok ? r.json() : null));
     const spec = manifest?.layers?.cloud;
-    const grid: WeatherGrid | undefined = manifest?.halfGrid ?? manifest?.grid;
+    const halfGrid: WeatherGrid | undefined = manifest?.half?.grid ?? manifest?.halfGrid;
+    const grid: WeatherGrid | undefined = halfGrid ?? manifest?.grid;
     if (!spec || !grid) return { masked: aurora, ok: false };
-    const sub = manifest.halfGrid ? 'half/' : '';
-    const hour = manifest.hours?.[0] ?? 0;
+    const sub = halfGrid ? 'half/' : '';
+    const cloudHours: number[] = Array.isArray(manifest.hours)
+      ? manifest.hours
+      : manifest.hours?.cloud ?? manifest.steps ?? [0];
+    const hour = cloudHours[nearestHourIndex(dir, cloudHours, Date.now())] ?? cloudHours[0] ?? 0;
     const hh = String(hour).padStart(3, '0');
-    const res = await fetch(`${base}/${latest.run}/${sub}cloud/${hh}.i16.gz`);
+    const res = await fetch(`${base}/${dir}/${sub}cloud/${hh}.i16.gz`);
     if (!res.ok) return { masked: aurora, ok: false };
     const raw = await gunzipIfNeeded(await res.arrayBuffer());
     const [cloud] = decodeField(raw, grid, { scale: spec.scale, offset: spec.offset ?? 0, vector: false });
@@ -354,7 +357,20 @@ export async function fetchPlaceSkyConditions(
       if (Number.isFinite(j?.current?.visibility)) visibilityKm = Math.round(j.current.visibility / 1000);
       const times: string[] = j?.hourly?.time ?? [];
       const clouds: number[] = j?.hourly?.cloud_cover ?? [];
-      for (let i = 0; i < Math.min(18, times.length); i += 1) {
+      const nowMs = Date.now();
+      let startIdx = 0;
+      let bestDiff = Infinity;
+      for (let i = 0; i < times.length; i += 1) {
+        const ms = Date.parse(times[i].endsWith('Z') ? times[i] : `${times[i]}Z`);
+        if (Number.isFinite(ms)) {
+          const diff = Math.abs(ms - nowMs);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            startIdx = i;
+          }
+        }
+      }
+      for (let i = startIdx; i < Math.min(startIdx + 18, times.length); i += 1) {
         const c = Number.isFinite(clouds[i]) ? Math.round(clouds[i]) : 50;
         const score = Math.round(((100 - c) / 100) * moonFactor * 100);
         hourly.push({ hourLabel: times[i].slice(11, 16), cloudPct: c, score });

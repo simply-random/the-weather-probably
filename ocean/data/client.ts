@@ -3,14 +3,48 @@ import { decodeField } from '../../src/weather/fieldData';
 import type { RampTexels } from '../../src/weather/ramps';
 import type { WeatherGrid } from '../../src/weather/types';
 
-export type OceanLayer = 'wave_height' | 'swell_height' | 'wave_period';
+export type OceanLayer = 'wave' | 'swell' | 'waveperiod' | 'seatemp';
+
+export function normalizeOceanLayer(raw?: string): OceanLayer | undefined {
+  if (raw === 'wave' || raw === 'wave_height') return 'wave';
+  if (raw === 'swell' || raw === 'swell_height') return 'swell';
+  if (raw === 'waveperiod' || raw === 'wave_period') return 'waveperiod';
+  if (raw === 'seatemp') return 'seatemp';
+  return undefined;
+}
 
 export interface WaveManifest {
   run: string;
-  hours: number[];
+  dir: string;
+  steps?: number[];
+  hours?: Record<string, number[]> | number[];
   grid: WeatherGrid;
+  half?: { grid: WeatherGrid };
   halfGrid?: WeatherGrid;
   layers: Record<string, { scale: number; offset?: number; vector?: boolean }>;
+}
+
+export function waveHours(manifest: WaveManifest | null, layer: OceanLayer): number[] {
+  if (!manifest) return [];
+  if (Array.isArray(manifest.hours)) return manifest.hours;
+  return manifest.hours?.[layer] ?? manifest.steps ?? [];
+}
+
+export function nearestIsoIndex(times: readonly string[], targetMs: number): number {
+  if (!times.length) return 0;
+  let best = 0;
+  let bestDiff = Infinity;
+  for (let i = 0; i < times.length; i += 1) {
+    const raw = times[i];
+    const ms = Date.parse(raw.endsWith('Z') ? raw : `${raw}Z`);
+    if (!Number.isFinite(ms)) continue;
+    const diff = Math.abs(ms - targetMs);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      best = i;
+    }
+  }
+  return best;
 }
 
 export interface MarinePointData {
@@ -63,10 +97,8 @@ async function gunzipIfNeeded(buf: ArrayBuffer): Promise<ArrayBuffer> {
   const bytes = new Uint8Array(buf);
   if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b && typeof DecompressionStream !== 'undefined') {
     const ds = new DecompressionStream('gzip');
-    const w = ds.writable.getWriter();
-    w.write(bytes).catch(() => {});
-    w.close().catch(() => {});
-    return new Response(ds.readable).arrayBuffer();
+    const stream = new Blob([buf]).stream().pipeThrough(ds);
+    return new Response(stream).arrayBuffer();
   }
   return buf;
 }
@@ -74,11 +106,13 @@ async function gunzipIfNeeded(buf: ArrayBuffer): Promise<ArrayBuffer> {
 export async function fetchWaveManifest(): Promise<WaveManifest | null> {
   try {
     const latest = await fetch(`${WAVE_BASE_URL}/forecast/wave/latest.json`).then((r) => (r.ok ? r.json() : null));
-    if (!latest?.run) return null;
-    const manifest = await fetch(`${WAVE_BASE_URL}/forecast/wave/${latest.run}/manifest.json`).then((r) =>
+    const dir: string | undefined = latest?.dir ?? latest?.run;
+    if (!dir) return null;
+    const manifest = (await fetch(`${WAVE_BASE_URL}/forecast/wave/${dir}/manifest.json`).then((r) =>
       r.ok ? r.json() : null,
-    );
-    return manifest as WaveManifest | null;
+    )) as WaveManifest | null;
+    if (manifest && !manifest.dir) manifest.dir = dir;
+    return manifest;
   } catch {
     return null;
   }
@@ -89,13 +123,15 @@ export async function fetchWaveField(
   layer: OceanLayer,
   hour: number,
 ): Promise<{ grid: WeatherGrid; values: Float32Array } | null> {
-  const spec = manifest.layers[layer];
+  const spec = manifest.layers?.[layer];
   if (!spec) return null;
   const hh = String(hour).padStart(3, '0');
-  const grid = manifest.halfGrid ?? manifest.grid;
-  const sub = manifest.halfGrid ? 'half/' : '';
+  const halfGrid = manifest.half?.grid ?? manifest.halfGrid;
+  const grid = halfGrid ?? manifest.grid;
+  const sub = halfGrid ? 'half/' : '';
+  const dir = manifest.dir || manifest.run;
   try {
-    const res = await fetch(`${WAVE_BASE_URL}/forecast/wave/${manifest.run}/${sub}${layer}/${hh}.i16.gz`);
+    const res = await fetch(`${WAVE_BASE_URL}/forecast/wave/${dir}/${sub}${layer}/${hh}.i16.gz`);
     if (!res.ok) return null;
     const raw = await gunzipIfNeeded(await res.arrayBuffer());
     const [values] = decodeField(raw, grid, { scale: spec.scale, offset: spec.offset ?? 0, vector: false });
@@ -176,7 +212,7 @@ function buildRamp(stops: Array<[number, string, number]>, min: number, max: num
 }
 
 export const OCEAN_RAMPS: Record<OceanLayer, RampTexels> = {
-  wave_height: buildRamp(
+  wave: buildRamp(
     [
       [0, '#0284c7', 0.12],
       [1, '#0ea5e9', 0.55],
@@ -188,7 +224,7 @@ export const OCEAN_RAMPS: Record<OceanLayer, RampTexels> = {
     0,
     10,
   ),
-  swell_height: buildRamp(
+  swell: buildRamp(
     [
       [0, '#0284c7', 0.12],
       [1, '#38bdf8', 0.55],
@@ -199,7 +235,7 @@ export const OCEAN_RAMPS: Record<OceanLayer, RampTexels> = {
     0,
     8,
   ),
-  wave_period: buildRamp(
+  waveperiod: buildRamp(
     [
       [4, '#1e3a8a', 0.35],
       [8, '#0284c7', 0.62],
@@ -209,5 +245,16 @@ export const OCEAN_RAMPS: Record<OceanLayer, RampTexels> = {
     ],
     4,
     20,
+  ),
+  seatemp: buildRamp(
+    [
+      [-2, '#1e3a8a', 0.72],
+      [6, '#0284c7', 0.72],
+      [14, '#14b8a6', 0.74],
+      [22, '#f59e0b', 0.78],
+      [30, '#dc2626', 0.85],
+    ],
+    -2,
+    30,
   ),
 };

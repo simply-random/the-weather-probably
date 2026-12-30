@@ -1,6 +1,6 @@
 import * as maplibregl from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SisterSavedDrawer, SisterScale, SisterSettingsDrawer } from '../shared/SisterDrawerParts';
 import { Icon } from '../src/components/Icon';
 import { TopBar } from '../src/components/TopBar';
@@ -13,7 +13,14 @@ import type { CityResult } from '../src/weather/citySearch';
 import { isFavorite, loadFavorites, mergeFavorites, saveFavorites, toggleFavorite, type SavedLocation } from '../src/weather/favorites';
 import { loadHere, loadHome, saveHere, type Place } from '../src/weather/home';
 import { loadSettings, MAP_STYLES, saveSettings, type UserSettings } from '../src/weather/units';
-import { planTripWeather, TRIP_SOURCES, tripToGeoJson, type TripPlan } from './data/client';
+import {
+  evaluateTripCorridor,
+  fetchTripCorridor,
+  TRIP_SOURCES,
+  tripToGeoJson,
+  type TripCorridor,
+  type TripPlan,
+} from './data/client';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
@@ -27,18 +34,49 @@ const HAZARD_CELLS = [
   { label: 'Severe', colour: '#ef4444', ink: '#ffffff' },
 ];
 
+function parseTripHash(): {
+  origin?: { lat: number; lon: number };
+  dest?: { lat: number; lon: number };
+  departIdx?: number;
+} {
+  const parts = window.location.hash.replace(/^#/, '').split(',').map(Number);
+  const validCoord = (lat: number, lon: number) =>
+    Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 85 && Math.abs(lon) <= 180;
+  const out: { origin?: { lat: number; lon: number }; dest?: { lat: number; lon: number }; departIdx?: number } = {};
+  if (parts.length >= 2 && validCoord(parts[0], parts[1])) {
+    out.origin = { lat: parts[0], lon: parts[1] };
+  }
+  if (parts.length >= 4 && validCoord(parts[2], parts[3])) {
+    out.dest = { lat: parts[2], lon: parts[3] };
+  }
+  if (parts.length >= 5 && Number.isFinite(parts[4])) {
+    const idx = DEPART_OFFSETS.indexOf(parts[4] as (typeof DEPART_OFFSETS)[number]);
+    if (idx >= 0) out.departIdx = idx;
+  }
+  return out;
+}
+
 export function TripApp() {
+  const init = useRef(parseTripHash());
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
   const theme = useTheme(settings.theme);
   const mouse = useMouse();
 
   const [favorites, setFavorites] = useState<SavedLocation[]>(() => loadFavorites());
   const [here, setHere] = useState<Place | null>(() => loadHere());
-  const [origin, setOrigin] = useState<Place>(() => loadHome() ?? { lat: 40.7128, lon: -74.006, label: 'New York' });
-  const [dest, setDest] = useState<Place>({ lat: 42.3601, lon: -71.0589, label: 'Boston' });
+  const [origin, setOrigin] = useState<Place>(() =>
+    init.current.origin
+      ? { ...init.current.origin, label: formatCoords(init.current.origin.lat, init.current.origin.lon) }
+      : loadHome() ?? { lat: 40.7128, lon: -74.006, label: 'New York' },
+  );
+  const [dest, setDest] = useState<Place>(() =>
+    init.current.dest
+      ? { ...init.current.dest, label: formatCoords(init.current.dest.lat, init.current.dest.lon) }
+      : { lat: 42.3601, lon: -71.0589, label: 'Boston' },
+  );
   const [pickTarget, setPickTarget] = useState<'origin' | 'dest'>('dest');
-  const [departIdx, setDepartIdx] = useState(0);
-  const [plan, setPlan] = useState<TripPlan | null>(null);
+  const [departIdx, setDepartIdx] = useState(() => init.current.departIdx ?? 0);
+  const [corridor, setCorridor] = useState<TripCorridor | null>(null);
   const [loading, setLoading] = useState(false);
   const [optimizing, setOptimizing] = useState(false);
   const [bestAdvice, setBestAdvice] = useState<string | null>(null);
@@ -51,11 +89,18 @@ export function TripApp() {
   const destPinRef = useRef<maplibregl.Marker | null>(null);
   const userRef = useRef<maplibregl.Marker | null>(null);
   const pickTargetRef = useRef<'origin' | 'dest'>(pickTarget);
+  const themeRef = useRef(theme);
   pickTargetRef.current = pickTarget;
 
   useClickOutside(drawer !== 'none', () => setDrawer('none'));
 
   const departHours = DEPART_OFFSETS[departIdx] ?? 0;
+  const plan: TripPlan | null = useMemo(
+    () => (corridor ? evaluateTripCorridor(corridor, departHours) : null),
+    [corridor, departHours],
+  );
+  const planRef = useRef<TripPlan | null>(plan);
+  planRef.current = plan;
 
   useEffect(() => {
     const hash = `#${origin.lat.toFixed(2)},${origin.lon.toFixed(2)},${dest.lat.toFixed(2)},${dest.lon.toFixed(2)},${departHours}`;
@@ -65,14 +110,15 @@ export function TripApp() {
   const handleOptimizeDeparture = useCallback(async () => {
     setOptimizing(true);
     try {
-      const results = await Promise.all(
-        DEPART_OFFSETS.map(async (hrs, idx) => {
-          const p = await planTripWeather(origin, dest, hrs);
-          const avgRain = p.stops.reduce((s, x) => s + (x.precipProb ?? 0), 0) / Math.max(1, p.stops.length);
-          const penalty = p.worstHazard === 'severe' ? 200 : p.worstHazard === 'caution' ? 60 : 0;
-          return { idx, hrs, score: penalty + avgRain, worst: p.worstHazard, avgRain: Math.round(avgRain) };
-        }),
-      );
+      const activeCorridor = corridor ?? (await fetchTripCorridor(origin, dest));
+      if (!corridor) setCorridor(activeCorridor);
+      const nowMs = Date.now();
+      const results = DEPART_OFFSETS.map((hrs, idx) => {
+        const p = evaluateTripCorridor(activeCorridor, hrs, nowMs);
+        const avgRain = p.stops.reduce((s, x) => s + (x.precipProb ?? 0), 0) / Math.max(1, p.stops.length);
+        const penalty = p.worstHazard === 'severe' ? 200 : p.worstHazard === 'caution' ? 60 : 0;
+        return { idx, hrs, score: penalty + avgRain, worst: p.worstHazard, avgRain: Math.round(avgRain) };
+      });
       results.sort((a, b) => a.score - b.score);
       const best = results[0];
       if (best) {
@@ -86,14 +132,15 @@ export function TripApp() {
     } finally {
       setOptimizing(false);
     }
-  }, [origin, dest]);
+  }, [corridor, origin, dest]);
 
   useEffect(() => {
     let live = true;
     setLoading(true);
-    planTripWeather(origin, dest, departHours)
+    setBestAdvice(null);
+    fetchTripCorridor(origin, dest)
       .then((res) => {
-        if (live) setPlan(res);
+        if (live) setCorridor(res);
       })
       .finally(() => {
         if (live) setLoading(false);
@@ -101,7 +148,7 @@ export function TripApp() {
     return () => {
       live = false;
     };
-  }, [origin, dest, departHours]);
+  }, [origin, dest]);
 
   useEffect(() => {
     const el = mapElRef.current;
@@ -119,7 +166,7 @@ export function TripApp() {
 
     const attach = () => {
       if (!map.getSource('ttrip-route')) {
-        map.addSource('ttrip-route', { type: 'geojson', data: tripToGeoJson(null) });
+        map.addSource('ttrip-route', { type: 'geojson', data: tripToGeoJson(planRef.current) });
         map.addLayer({
           id: 'ttrip-line',
           type: 'line',
@@ -166,7 +213,9 @@ export function TripApp() {
   }, []);
 
   useEffect(() => {
-    if (mapInstance) mapInstance.setStyle(MAP_STYLES[theme].url);
+    if (!mapInstance || themeRef.current === theme) return;
+    themeRef.current = theme;
+    mapInstance.setStyle(MAP_STYLES[theme].url);
   }, [mapInstance, theme]);
 
   useEffect(() => {

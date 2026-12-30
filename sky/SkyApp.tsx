@@ -139,6 +139,7 @@ export function SkyApp() {
   const userRef = useRef<maplibregl.Marker | null>(null);
   const gridRef = useRef<Float32Array | null>(null);
   const layerRef = useRef<SkyLayer>(layer);
+  const themeRef = useRef(theme);
   layerRef.current = layer;
 
   useClickOutside(drawer !== 'none', () => setDrawer('none'));
@@ -206,7 +207,9 @@ export function SkyApp() {
   }, []);
 
   useEffect(() => {
-    if (mapInstance) mapInstance.setStyle(MAP_STYLES[theme].url);
+    if (!mapInstance || themeRef.current === theme) return;
+    themeRef.current = theme;
+    mapInstance.setStyle(MAP_STYLES[theme].url);
   }, [mapInstance, theme]);
 
   useEffect(() => {

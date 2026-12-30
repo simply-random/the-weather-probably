@@ -13,12 +13,13 @@ import { useMouse } from '../src/state/useDesktop';
 import { useTheme } from '../src/state/useTheme';
 import type { CityResult } from '../src/weather/citySearch';
 import { isFavorite, loadFavorites, mergeFavorites, saveFavorites, toggleFavorite, type SavedLocation } from '../src/weather/favorites';
-import { sampleField } from '../src/weather/fieldData';
+import { nearestHourIndex, sampleField, validTime } from '../src/weather/fieldData';
 import { FieldLayer } from '../src/weather/fieldGl';
 import { loadHere, loadHome, saveHere, saveHome, type Place } from '../src/weather/home';
 import type { WeatherGrid } from '../src/weather/types';
 import { loadSettings, MAP_STYLES, saveSettings, type UserSettings } from '../src/weather/units';
 import {
+  aeroHours,
   AIR_RAMPS,
   AIR_SOURCES,
   aqiCategory,
@@ -26,6 +27,7 @@ import {
   fetchAeroField,
   fetchAeroManifest,
   fetchAirPoint,
+  nearestIsoIndex,
   type AeroManifest,
   type AirLayer,
   type AirPointForecast,
@@ -44,15 +46,31 @@ const PM25_CELLS = [
   { label: '180+', colour: '#a855f7', ink: '#ffffff' },
 ];
 
+function parseAirHash(): { lat?: number; lon?: number; layer?: AirLayer } {
+  const parts = window.location.hash.replace(/^#/, '').split(',');
+  const lat = Number(parts[0]);
+  const lon = Number(parts[1]);
+  const lay = parts[2] as AirLayer | undefined;
+  return {
+    ...(Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 85 && Math.abs(lon) <= 180 ? { lat, lon } : {}),
+    ...(lay === 'pm25' || lay === 'pm10' || lay === 'dust' ? { layer: lay } : {}),
+  };
+}
+
 export function AirApp() {
+  const init = useRef(parseAirHash());
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
   const theme = useTheme(settings.theme);
   const mouse = useMouse();
 
   const [favorites, setFavorites] = useState<SavedLocation[]>(() => loadFavorites());
   const [here, setHere] = useState<Place | null>(() => loadHere());
-  const [place, setPlace] = useState<Place | null>(() => loadHome());
-  const [layer, setLayer] = useState<AirLayer>('pm25');
+  const [place, setPlace] = useState<Place | null>(() =>
+    init.current.lat !== undefined && init.current.lon !== undefined
+      ? { lat: init.current.lat, lon: init.current.lon, label: formatCoords(init.current.lat, init.current.lon) }
+      : loadHome(),
+  );
+  const [layer, setLayer] = useState<AirLayer>(() => init.current.layer ?? 'pm25');
   const [showFires, setShowFires] = useState(true);
   const [drawer, setDrawer] = useState<DrawerKind>('none');
   const [manifest, setManifest] = useState<AeroManifest | null>(null);
@@ -72,6 +90,7 @@ export function AirApp() {
   const firesRef = useRef<FeatureCollection>(fires);
   const showFiresRef = useRef<boolean>(showFires);
   const layerRef = useRef<AirLayer>(layer);
+  const themeRef = useRef(theme);
   firesRef.current = fires;
   showFiresRef.current = showFires;
   layerRef.current = layer;
@@ -79,7 +98,18 @@ export function AirApp() {
   useClickOutside(drawer !== 'none', () => setDrawer('none'));
 
   useEffect(() => {
-    fetchAeroManifest().then(setManifest);
+    const hash = place ? `#${place.lat.toFixed(2)},${place.lon.toFixed(2)},${layer}` : `#,,${layer}`;
+    if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
+  }, [place, layer]);
+
+  useEffect(() => {
+    fetchAeroManifest().then((m) => {
+      setManifest(m);
+      if (m) {
+        const hrs = aeroHours(m, layerRef.current);
+        if (hrs.length) setHourIdx(nearestHourIndex(m.dir, hrs, Date.now()));
+      }
+    });
     fetchActiveFires().then(setFires);
   }, []);
 
@@ -153,7 +183,9 @@ export function AirApp() {
   }, []);
 
   useEffect(() => {
-    if (mapInstance) mapInstance.setStyle(MAP_STYLES[theme].url);
+    if (!mapInstance || themeRef.current === theme) return;
+    themeRef.current = theme;
+    mapInstance.setStyle(MAP_STYLES[theme].url);
   }, [mapInstance, theme]);
 
   useEffect(() => {
@@ -162,9 +194,12 @@ export function AirApp() {
     if (src) src.setData(showFires ? fires : { type: 'FeatureCollection', features: [] });
   }, [mapInstance, fires, showFires]);
 
+  const hours = aeroHours(manifest, layer);
+  const clampedHourIdx = Math.min(Math.max(0, hourIdx), Math.max(0, hours.length - 1));
+
   useEffect(() => {
-    if (!manifest || !mapInstance) return;
-    const hour = manifest.hours[hourIdx] ?? manifest.hours[0] ?? 0;
+    if (!manifest || !mapInstance || !hours.length) return;
+    const hour = hours[clampedHourIdx] ?? hours[0] ?? 0;
     let live = true;
     fetchAeroField(manifest, layer, hour).then((res) => {
       if (!live || !res) return;
@@ -176,7 +211,7 @@ export function AirApp() {
     return () => {
       live = false;
     };
-  }, [manifest, layer, hourIdx, mapInstance]);
+  }, [manifest, layer, clampedHourIdx, hours, mapInstance]);
 
   useEffect(() => {
     if (!mapInstance) return;
@@ -261,10 +296,15 @@ export function AirApp() {
     return Number.isFinite(v) ? `${Math.round(v)} µg/m³` : '';
   }, []);
 
-  const forecastHour = manifest?.hours[hourIdx] ?? 0;
-  const ptIdx = Math.min((airPoint?.times.length ?? 1) - 1, forecastHour);
+  const forecastHour = hours[clampedHourIdx] ?? 0;
+  const targetMs = manifest ? validTime(manifest.dir, forecastHour) : Date.now();
+  const ptIdx = airPoint ? nearestIsoIndex(airPoint.times, targetMs) : 0;
   const aqiVal = airPoint?.usAqi[ptIdx] ?? NaN;
   const cat = aqiCategory(aqiVal);
+  const pm25Val = airPoint?.pm25[ptIdx];
+  const pm10Val = airPoint?.pm10[ptIdx];
+  const ozoneVal = airPoint?.ozone[ptIdx];
+  const no2Val = airPoint?.no2[ptIdx];
 
   return (
     <div className={`app-shell ${drawer !== 'none' ? 'drawer-open' : ''}`}>
@@ -364,16 +404,16 @@ export function AirApp() {
               <div className="sister-tile">
                 <span>PM2.5 / PM10</span>
                 <strong>
-                  {airPoint?.pm25[ptIdx] !== undefined ? `${airPoint.pm25[ptIdx].toFixed(1)} µg/m³` : '—'}
+                  {typeof pm25Val === 'number' && Number.isFinite(pm25Val) ? `${pm25Val.toFixed(1)} µg/m³` : '—'}
                 </strong>
-                <small>PM10: {airPoint?.pm10[ptIdx] !== undefined ? `${Math.round(airPoint.pm10[ptIdx])} µg/m³` : '—'}</small>
+                <small>PM10: {typeof pm10Val === 'number' && Number.isFinite(pm10Val) ? `${Math.round(pm10Val)} µg/m³` : '—'}</small>
               </div>
               <div className="sister-tile">
                 <span>Ozone (O₃) / NO₂</span>
                 <strong>
-                  {airPoint?.ozone[ptIdx] !== undefined ? `${Math.round(airPoint.ozone[ptIdx])} µg/m³` : '—'}
+                  {typeof ozoneVal === 'number' && Number.isFinite(ozoneVal) ? `${Math.round(ozoneVal)} µg/m³` : '—'}
                 </strong>
-                <small>NO₂: {airPoint?.no2[ptIdx] !== undefined ? `${Math.round(airPoint.no2[ptIdx])} µg/m³` : '—'}</small>
+                <small>NO₂: {typeof no2Val === 'number' && Number.isFinite(no2Val) ? `${Math.round(no2Val)} µg/m³` : '—'}</small>
               </div>
               <div className="sister-tile">
                 <span>Cleanest window</span>
@@ -437,14 +477,14 @@ export function AirApp() {
             <span>+{forecastHour}h</span>
             <small>GEFS-Aerosols · {fires.features.length} active fires</small>
           </div>
-          {manifest && manifest.hours.length > 1 && (
+          {hours.length > 1 && (
             <input
               type="range"
               className="season-slider"
               min={0}
-              max={manifest.hours.length - 1}
+              max={hours.length - 1}
               step={1}
-              value={hourIdx}
+              value={clampedHourIdx}
               onChange={(e) => setHourIdx(Number(e.target.value))}
               aria-label="Forecast hour"
             />

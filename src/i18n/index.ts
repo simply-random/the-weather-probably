@@ -57,7 +57,16 @@ let decimalPoint = '.';
 let messages: Messages = english;
 let cities: CityNames = {};
 let latestRequest = 0;
+let appTitle: string | null = null;
 const listeners = new Set<() => void>();
+
+/** Pin `document.title` for sister apps that share this i18n module without using Weather's title. */
+export function setAppTitle(title: string | null): void {
+  appTitle = title;
+  if (typeof document !== 'undefined' && title !== null) {
+    document.title = title;
+  }
+}
 
 /** Switch language. Its text is downloaded first; if that fails the current one stays. */
 export async function setLanguage(setting: LanguageSetting): Promise<void> {
@@ -73,7 +82,7 @@ export async function setLanguage(setting: LanguageSetting): Promise<void> {
   language = next;
   if (typeof document !== 'undefined') {
     document.documentElement.lang = next === 'zh' ? 'zh-Hans' : next;
-    document.title = t('title');
+    document.title = appTitle ?? t('title');
   }
   listeners.forEach((l) => l());
 }
