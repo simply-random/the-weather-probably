@@ -2,7 +2,7 @@ import type { FeatureCollection, Position } from 'geojson';
 import { decodeField, sampleField } from '../../src/weather/fieldData';
 import type { SeasonVar } from '../types';
 import { dataBaseUrl, summarizeTercile, type PlacePeriodOutlooks } from './client';
-import type { CpcOutlooksData, EnsoStatusData } from './signals';
+import type { CpcOutlooksData, EnsoStatusData, PolarVortexData } from './signals';
 import { SKILL_GRID } from './skill';
 
 /** Point-in-ring ray casting for [lon, lat] polygons. */
@@ -151,6 +151,23 @@ export function ensoContextNote(
     return `${kind} (${sign} °C) is active — tropical rainfall and temperatures are strongly linked to ENSO.`;
   }
   return `${kind} (${sign} °C) is active — a major driver of seasonal shifts at this lead.`;
+}
+
+/** Winter mid/high-latitude SSW & Polar Vortex note for the Place Card (quiet in summer or strong vortex). */
+export function polarVortexContextNote(
+  pv: PolarVortexData | null,
+  lat: number,
+  month: number = new Date().getUTCMonth() + 1,
+): string | null {
+  if (!pv || pv.isSummer || lat < 35) return null;
+  if (month >= 5 && month <= 10) return null;
+  if (pv.currentU10 < 0) {
+    return `Major SSW underway (10 hPa wind ${pv.currentU10.toFixed(0)} m/s): elevated odds of cold swings and blocking here over the next 2–4 weeks.`;
+  }
+  if (pv.sswChance35d >= 30 || pv.currentU10 < 10) {
+    return `Polar vortex is weakening (35-day SSW chance ${pv.sswChance35d}%): higher odds of late-winter cold swings here in 2–4 weeks.`;
+  }
+  return null;
 }
 
 const normalCache = new Map<number, Float32Array | null>();

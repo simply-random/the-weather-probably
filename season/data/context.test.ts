@@ -1,6 +1,6 @@
 import type { FeatureCollection } from 'geojson';
 import { describe, expect, it } from 'vitest';
-import { compareModels, droughtAtPoint, ensoContextNote } from './context';
+import { compareModels, droughtAtPoint, ensoContextNote, polarVortexContextNote } from './context';
 import type { PlacePeriodOutlooks } from './client';
 
 describe('place context helpers', () => {
@@ -47,5 +47,23 @@ describe('place context helpers', () => {
     const base = { updated: '', week: '', nino34Sst: 29, oniSeason: 'SON', oniAnom: 1.5, alertStatus: 'El Niño', synopsis: '', source: '' };
     expect(ensoContextNote({ ...base, nino34Ssta: 2.1 }, 40)).toContain('Strong El Niño');
     expect(ensoContextNote({ ...base, nino34Ssta: 0.2 }, 40)).toBeNull();
+  });
+
+  it('shows Polar Vortex SSW note only in winter mid/high latitudes when weak or reversed', () => {
+    const pv = {
+      run: '2026122900',
+      initTime: '2026-12-29T00:00:00Z',
+      currentU10: -4.2,
+      status: 'Major SSW (Reversed)',
+      sswChance35d: 85,
+      isSummer: false,
+      members: 31,
+      source: 'GEFS',
+      points: [],
+    };
+    expect(polarVortexContextNote(pv, 45, 1)).toContain('Major SSW underway');
+    expect(polarVortexContextNote(pv, 20, 1)).toBeNull(); // tropics
+    expect(polarVortexContextNote(pv, 45, 7)).toBeNull(); // summer
+    expect(polarVortexContextNote({ ...pv, currentU10: 38, sswChance35d: 5 }, 45, 1)).toBeNull(); // strong vortex
   });
 });

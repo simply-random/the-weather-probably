@@ -29,6 +29,7 @@ interface SeasonPlaceCardProps {
   modelAgreement: 'agree' | 'split' | null;
   droughtLevel: number | null;
   ensoHint: string | null;
+  vortexHint: string | null;
   onSelectPeriod: (i: number) => void;
   onToggleSave: () => void;
   onClose: () => void;
@@ -104,6 +105,7 @@ export function SeasonPlaceCard({
   modelAgreement,
   droughtLevel,
   ensoHint,
+  vortexHint,
   onSelectPeriod,
   onToggleSave,
   onClose,
@@ -200,6 +202,7 @@ export function SeasonPlaceCard({
       )}
 
       {ensoHint && <p className="season-note">{ensoHint}</p>}
+      {vortexHint && <p className="season-note">{vortexHint}</p>}
 
       {outlooks && (
         <div>

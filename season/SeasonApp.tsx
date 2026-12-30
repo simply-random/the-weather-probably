@@ -38,21 +38,26 @@ import {
   fetchEnsoComposite,
   fetchMonthlyNormalTemp,
   pickCpcForPeriod,
+  polarVortexContextNote,
   sampleNormalTemp,
 } from './data/context';
 import { chipTint } from './data/ramps';
 import {
+  fetchAoNao,
   fetchCpcOutlooks,
   fetchEnsoStatus,
   fetchMjo,
+  fetchPolarVortex,
   fetchSeaIce,
   fetchSignalGrid,
   fetchSnow,
   fetchUsdm,
   SIGNAL_GRID,
+  type AoNaoData,
   type CpcOutlooksData,
   type EnsoStatusData,
   type MjoData,
+  type PolarVortexData,
   type SeaIceData,
   type SignalOverlay,
   type SnowData,
@@ -106,6 +111,8 @@ export function SeasonApp() {
   // Signals state
   const [ensoStatus, setEnsoStatus] = useState<EnsoStatusData | null>(null);
   const [ensoPlume, setEnsoPlume] = useState<EnsoPlumeData | null>(null);
+  const [polarVortex, setPolarVortex] = useState<PolarVortexData | null>(null);
+  const [aoNao, setAoNao] = useState<AoNaoData | null>(null);
   const [mjo, setMjo] = useState<MjoData | null>(null);
   const [seaIce, setSeaIce] = useState<SeaIceData | null>(null);
   const [snow, setSnow] = useState<SnowData | null>(null);
@@ -134,6 +141,8 @@ export function SeasonApp() {
     fetchLongrangeManifest('seasonal', 'cfs', ac.signal).then((r) => !ac.signal.aborted && r && setCfsRun(r));
     fetchEnsoStatus(ac.signal).then((d) => !ac.signal.aborted && d && setEnsoStatus(d));
     fetchEnsoPlume(ac.signal).then((d) => !ac.signal.aborted && d && setEnsoPlume(d));
+    fetchPolarVortex(ac.signal).then((d) => !ac.signal.aborted && d && setPolarVortex(d));
+    fetchAoNao(ac.signal).then((d) => !ac.signal.aborted && d && setAoNao(d));
     fetchMjo(ac.signal).then((d) => !ac.signal.aborted && d && setMjo(d));
     fetchSeaIce(ac.signal).then((d) => !ac.signal.aborted && d && setSeaIce(d));
     fetchSnow(ac.signal).then((d) => !ac.signal.aborted && d && setSnow(d));
@@ -464,6 +473,7 @@ export function SeasonApp() {
   const modelAgreement = compareModels(activePeriod.id, variable, c3sPlaceOutlooks, cfsPlaceOutlooks);
   const droughtLevel = place ? droughtAtPoint(usdm, place.lon, place.lat) : null;
   const ensoHint = place ? ensoContextNote(ensoStatus, place.lat, place.lon, ensoCompGrid) : null;
+  const vortexHint = place ? polarVortexContextNote(polarVortex, place.lat) : null;
 
   return (
     <div className="app-shell">
@@ -494,6 +504,7 @@ export function SeasonApp() {
           modelAgreement={modelAgreement}
           droughtLevel={droughtLevel}
           ensoHint={ensoHint}
+          vortexHint={vortexHint}
           onSelectPeriod={setPeriodIndex}
           onToggleSave={handleToggleSave}
           onClose={() => {
@@ -538,6 +549,8 @@ export function SeasonApp() {
         open={drawer === 'signals'}
         ensoStatus={ensoStatus}
         ensoPlume={ensoPlume}
+        polarVortex={polarVortex}
+        aoNao={aoNao}
         mjo={mjo}
         seaIce={seaIce}
         snow={snow}

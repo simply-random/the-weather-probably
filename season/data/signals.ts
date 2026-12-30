@@ -49,6 +49,44 @@ export interface SnowData {
   source: string;
 }
 
+export interface PolarVortexPoint {
+  day: number;
+  date: string;
+  mean: number;
+  p10: number;
+  p25: number;
+  p50: number;
+  p75: number;
+  p90: number;
+  pctReversed: number;
+}
+
+export interface PolarVortexData {
+  run: string;
+  initTime: string;
+  currentU10: number;
+  status: string;
+  sswChance35d: number;
+  isSummer: boolean;
+  members: number;
+  source: string;
+  points: PolarVortexPoint[];
+}
+
+export interface IndexPoint {
+  date: string;
+  val: number;
+}
+
+export interface AoNaoData {
+  updated: string;
+  ao: IndexPoint | null;
+  nao: IndexPoint | null;
+  aoTrack: IndexPoint[];
+  naoTrack: IndexPoint[];
+  source: string;
+}
+
 export interface CpcOutlooksData {
   source: string;
   updated: string;
@@ -124,6 +162,8 @@ export const fetchEnsoStatus = (s?: AbortSignal) => fetchJson<EnsoStatusData>('s
 export const fetchMjo = (s?: AbortSignal) => fetchJson<MjoData>('signals/mjo.json', s);
 export const fetchSeaIce = (s?: AbortSignal) => fetchJson<SeaIceData>('signals/seaice.json', s);
 export const fetchSnow = (s?: AbortSignal) => fetchJson<SnowData>('signals/snow.json', s);
+export const fetchPolarVortex = (s?: AbortSignal) => fetchJson<PolarVortexData>('signals/polar_vortex.json', s);
+export const fetchAoNao = (s?: AbortSignal) => fetchJson<AoNaoData>('signals/ao_nao.json', s);
 export const fetchUsdm = (s?: AbortSignal) => fetchJson<FeatureCollection>('signals/usdm.geojson', s);
 export const fetchCpcOutlooks = (s?: AbortSignal) => fetchJson<CpcOutlooksData>('signals/cpc_outlooks.json', s);
 

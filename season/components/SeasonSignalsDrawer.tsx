@@ -1,14 +1,25 @@
 import { Icon } from '../../src/components/Icon';
 import type { EnsoPlumeData } from '../data/client';
-import type { EnsoStatusData, MjoData, SeaIceData, SignalOverlay, SnowData } from '../data/signals';
+import type {
+  AoNaoData,
+  EnsoStatusData,
+  MjoData,
+  PolarVortexData,
+  SeaIceData,
+  SignalOverlay,
+  SnowData,
+} from '../data/signals';
 import { st } from '../i18n';
 import { EnsoPlumeChart } from './EnsoPlumeChart';
 import { MjoPhaseChart } from './MjoPhaseChart';
+import { PolarVortexChart } from './PolarVortexChart';
 
 interface SeasonSignalsDrawerProps {
   open: boolean;
   ensoStatus: EnsoStatusData | null;
   ensoPlume: EnsoPlumeData | null;
+  polarVortex: PolarVortexData | null;
+  aoNao: AoNaoData | null;
   mjo: MjoData | null;
   seaIce: SeaIceData | null;
   snow: SnowData | null;
@@ -30,6 +41,8 @@ export function SeasonSignalsDrawer({
   open,
   ensoStatus,
   ensoPlume,
+  polarVortex,
+  aoNao,
   mjo,
   seaIce,
   snow,
@@ -87,6 +100,9 @@ export function SeasonSignalsDrawer({
 
         {/* ENSO Plume */}
         {ensoPlume && <EnsoPlumeChart data={ensoPlume} />}
+
+        {/* Polar Vortex & SSW */}
+        {polarVortex && <PolarVortexChart data={polarVortex} aoNao={aoNao} />}
 
         {/* MJO 8-phase wheel */}
         {mjo && <MjoPhaseChart data={mjo} />}

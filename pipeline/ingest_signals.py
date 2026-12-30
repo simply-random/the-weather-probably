@@ -33,6 +33,7 @@ import tempfile
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -40,6 +41,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ingest_grib as ig  # noqa: E402
+import ingest_longrange as ilr  # noqa: E402
 import longrange_math as lm  # noqa: E402
 
 UA = 'the-season-probably-signals/1.0'
@@ -503,6 +505,126 @@ def ingest_soil_anom() -> Tuple[bytes, Dict[str, Any]]:
     raise RuntimeError('No recent CPC Global Soil Moisture GeoTIFF found')
 
 
+def _fetch_gefs_u10_60n(ymd: str, member: str, step: int) -> Optional[float]:
+    """Fetch 10 hPa zonal-mean zonal wind at 60°N (m/s) for one GEFS 00Z member & forecast hour."""
+    grib_url, idx_url = ilr.gefs_0p5_url(ymd, member, step)
+    try:
+        entries = ig.parse_noaa_idx(ig.http_get_bytes(idx_url, timeout=20, retries=2).decode('utf-8', errors='replace'))
+        rec = next((r for r in entries if r['var'] == 'UGRD' and r['level'] == '10 mb'), None)
+        if not rec:
+            return None
+        raw = ig.http_get_bytes(grib_url, byte_range=(rec['start'], rec['end']), timeout=20, retries=2)
+        arr, _ = ig.decode_grib_message(raw)
+        # On 0.5° global (361x720, row 0 = 90°N), 60°N is row 60; on 1.0° (181x360), row 30.
+        row = 60 if arr.shape[0] == 361 else int(round((90.0 - 60.0) / (180.0 / (arr.shape[0] - 1))))
+        return float(np.nanmean(arr[row, :]))
+    except Exception:
+        return None
+
+
+def classify_vortex(u10: float, month: int) -> str:
+    if 5 <= month <= 9:
+        return 'Summer easterly'
+    if u10 < 0.0:
+        return 'Major SSW (Reversed)'
+    if u10 < 10.0:
+        return 'Weak'
+    if u10 < 35.0:
+        return 'Normal'
+    return 'Strong'
+
+
+def ingest_polar_vortex() -> Dict[str, Any]:
+    """Compute 35-day 31-member GEFS Polar Vortex (10 hPa 60°N zonal wind) plume & Major SSW probability."""
+    run_id = ilr.find_latest_gefs_run()
+    ymd = run_id[:8]
+    init_time = dt.datetime.strptime(run_id, '%Y%m%d%H').replace(tzinfo=dt.timezone.utc)
+    # Daily steps 0..35 days (every 24h)
+    days = list(range(0, 36))
+    members = ilr.GEFS_MEMBERS
+
+    # member -> day -> u10
+    by_member: Dict[str, Dict[int, float]] = {m: {} for m in members}
+    jobs = [(m, d) for m in members for d in days]
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        futs = {pool.submit(_fetch_gefs_u10_60n, ymd, m, d * 24): (m, d) for m, d in jobs}
+        for fut in as_completed(futs):
+            m, d = futs[fut]
+            val = fut.result()
+            if val is not None and np.isfinite(val):
+                by_member[m][d] = val
+
+    # Compute per-day quantiles & overall 35-day Major SSW probability (winter only: Oct–Apr)
+    points: List[Dict[str, Any]] = []
+    for d in days:
+        vals = np.array([by_member[m][d] for m in members if d in by_member[m]], dtype=np.float32)
+        if len(vals) < 10:
+            continue
+        p10, p25, p50, p75, p90 = [round(float(x), 1) for x in np.percentile(vals, [10, 25, 50, 75, 90])]
+        rev_pct = int(round(100.0 * float(np.mean(vals < 0.0))))
+        valid_d = (init_time + dt.timedelta(days=d)).strftime('%Y-%m-%d')
+        points.append({
+            'day': d,
+            'date': valid_d,
+            'mean': round(float(np.mean(vals)), 1),
+            'p10': p10, 'p25': p25, 'p50': p50, 'p75': p75, 'p90': p90,
+            'pctReversed': rev_pct,
+        })
+
+    if not points:
+        raise RuntimeError('No GEFS 10 hPa UGRD values decoded for Polar Vortex')
+
+    # Probability that any member drops < 0 m/s during days 1..35 (outside summer May–Sep)
+    is_summer = 5 <= init_time.month <= 9
+    full_members = [m for m in members if len(by_member[m]) >= 20]
+    if is_summer or not full_members:
+        ssw_chance = 0
+    else:
+        reversed_members = sum(1 for m in full_members if any(v < 0.0 for d, v in by_member[m].items() if d >= 1))
+        ssw_chance = int(round(100.0 * reversed_members / len(full_members)))
+
+    current_u10 = points[0]['p50']
+    return {
+        'run': run_id,
+        'initTime': init_time.strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'currentU10': current_u10,
+        'status': classify_vortex(current_u10, init_time.month),
+        'sswChance35d': ssw_chance,
+        'isSummer': is_summer,
+        'members': len(full_members),
+        'source': 'NOAA GEFS 35-day (10 hPa 60°N)',
+        'points': points,
+    }
+
+
+def _parse_cpc_teleconnection_csv(url: str) -> List[Dict[str, Any]]:
+    txt = fetch_text(url, timeout=25)
+    out: List[Dict[str, Any]] = []
+    for row in csv.reader(io.StringIO(txt)):
+        if len(row) >= 4 and row[0].strip().isdigit():
+            try:
+                y, m, d = int(row[0].strip()), int(row[1].strip()), int(row[2].strip())
+                v = float(row[3].strip())
+                if abs(v) < 20:
+                    out.append({'date': f'{y:04d}-{m:02d}-{d:02d}', 'val': round(v, 2)})
+            except ValueError:
+                pass
+    return out[-30:]
+
+
+def ingest_ao_nao() -> Dict[str, Any]:
+    ao = _parse_cpc_teleconnection_csv('https://ftp.cpc.ncep.noaa.gov/cwlinks/norm.daily.ao.cdas.z1000.19500101_current.csv')
+    nao = _parse_cpc_teleconnection_csv('https://ftp.cpc.ncep.noaa.gov/cwlinks/norm.daily.nao.cdas.z500.19500101_current.csv')
+    return {
+        'updated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'ao': ao[-1] if ao else None,
+        'nao': nao[-1] if nao else None,
+        'aoTrack': ao,
+        'naoTrack': nao,
+        'source': 'NOAA CPC (CDAS)',
+    }
+
+
 def write_synthetic_signals(out_dir: Path) -> None:
     """Write realistic synthetic signal files for local dev & smoke tests."""
     sdir = out_dir / 'signals'
@@ -548,6 +670,43 @@ def write_synthetic_signals(out_dir: Path) -> None:
         'date': now.strftime('%Y-%m-%d'),
         'nhSnowMkm2': 44.2,
         'source': 'NOAA IMS 24 km (synthetic)',
+    }, indent=2) + '\n', encoding='utf-8')
+
+    # 3b. Synthetic Polar Vortex (weakening -> moderate SSW risk) & AO/NAO
+    pv_pts = []
+    for d in range(36):
+        med = round(28.0 - 0.72 * d + 3.0 * math.sin(d / 5.0), 1)
+        spr = 2.0 + 0.45 * d
+        pv_pts.append({
+            'day': d,
+            'date': (now + dt.timedelta(days=d)).strftime('%Y-%m-%d'),
+            'mean': med,
+            'p10': round(med - 1.5 * spr, 1),
+            'p25': round(med - 0.7 * spr, 1),
+            'p50': med,
+            'p75': round(med + 0.7 * spr, 1),
+            'p90': round(med + 1.5 * spr, 1),
+            'pctReversed': int(max(0, min(100, round((10.0 - med) * 3.0)))),
+        })
+    (sdir / 'polar_vortex.json').write_text(json.dumps({
+        'run': now.strftime('%Y%m%d00'),
+        'initTime': now.strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'currentU10': pv_pts[0]['p50'],
+        'status': classify_vortex(pv_pts[0]['p50'], now.month),
+        'sswChance35d': 38,
+        'isSummer': 5 <= now.month <= 9,
+        'members': 31,
+        'source': 'NOAA GEFS 35-day (synthetic)',
+        'points': pv_pts,
+    }, indent=2) + '\n', encoding='utf-8')
+
+    (sdir / 'ao_nao.json').write_text(json.dumps({
+        'updated': now.strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'ao': {'date': now.strftime('%Y-%m-%d'), 'val': -0.85},
+        'nao': {'date': now.strftime('%Y-%m-%d'), 'val': -0.42},
+        'aoTrack': [{'date': (now - dt.timedelta(days=29 - i)).strftime('%Y-%m-%d'), 'val': round(0.4 - i * 0.04, 2)} for i in range(30)],
+        'naoTrack': [{'date': (now - dt.timedelta(days=29 - i)).strftime('%Y-%m-%d'), 'val': round(0.2 - i * 0.02, 2)} for i in range(30)],
+        'source': 'NOAA CPC (synthetic)',
     }, indent=2) + '\n', encoding='utf-8')
 
     # 4. SST anomaly & soil moisture anomaly 1.0° grids
@@ -616,7 +775,7 @@ def run_self_test() -> None:
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         write_synthetic_signals(root)
-        for name in ('enso_status.json', 'mjo.json', 'seaice.json', 'snow.json', 'usdm.geojson', 'cpc_outlooks.json', 'sst_anom.i16.gz', 'soil_anom.i16.gz'):
+        for name in ('enso_status.json', 'mjo.json', 'seaice.json', 'snow.json', 'polar_vortex.json', 'ao_nao.json', 'usdm.geojson', 'cpc_outlooks.json', 'sst_anom.i16.gz', 'soil_anom.i16.gz'):
             assert (root / 'signals' / name).is_file(), name
     print('ingest_signals self-test passed.')
 
@@ -658,6 +817,8 @@ def main() -> None:
     tasks = [
         ('enso_status.json', ingest_enso_status),
         ('mjo.json', ingest_mjo),
+        ('polar_vortex.json', ingest_polar_vortex),
+        ('ao_nao.json', ingest_ao_nao),
         ('seaice.json', ingest_seaice),
         ('snow.json', ingest_snow),
         ('usdm.geojson', ingest_usdm),
