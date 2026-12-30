@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { HUB_APP_META } from '../../shared/hubApps';
+import { ht, syncHubLanguage, useHubLanguage, type HubMessageKey } from '../../shared/i18n';
+import { useLanguage } from '../i18n';
 import { loadHome } from '../weather/home';
 
 const OPEN_DELAY_MS = 80;
@@ -26,6 +28,12 @@ function supportsPositionArea(): boolean {
 }
 
 export function HubSwitcher() {
+  const lang = useLanguage();
+  useHubLanguage();
+  useEffect(() => {
+    void syncHubLanguage(lang);
+  }, [lang]);
+
   const popoverId = useId();
   const triggerRef = useRef<HTMLAnchorElement | null>(null);
   const popoverRef = useRef<HTMLElement | null>(null);
@@ -186,7 +194,7 @@ export function HubSwitcher() {
         ref={triggerRef}
         href="/"
         className="fab-circle hub-switcher-trigger"
-        aria-label="All Apps"
+        aria-label={ht('switcher.allApps')}
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
         onFocus={handleFocus}
@@ -215,7 +223,7 @@ export function HubSwitcher() {
       <nav
         ref={popoverRef}
         id={popoverId}
-        aria-label="All Apps"
+        aria-label={ht('switcher.allApps')}
         className={`hub-switcher-popover${fallbackOpen ? ' is-open' : ''}`}
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
@@ -224,9 +232,9 @@ export function HubSwitcher() {
         {...({ popover: 'hint' } as Record<string, string>)}
       >
         <div className="hub-switcher-head">
-          <span>Probably Suite</span>
+          <span>{ht('switcher.suite')}</span>
           <a href="/" className="hub-switcher-all">
-            Hub
+            {ht('switcher.hub')}
           </a>
         </div>
         <ul className="hub-switcher-list">
@@ -248,8 +256,8 @@ export function HubSwitcher() {
                     height={26}
                   />
                   <span className="hub-switcher-copy">
-                    <strong>{app.name}</strong>
-                    <small>{app.horizon}</small>
+                    <strong>{ht(`app.${app.id}.name` as HubMessageKey)}</strong>
+                    <small>{ht(`app.${app.id}.horizon` as HubMessageKey)}</small>
                   </span>
                   <span className="hub-switcher-dot" aria-hidden="true" />
                 </a>

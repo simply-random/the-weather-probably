@@ -1,7 +1,9 @@
 import type { SourceCredit } from '../../shared/SisterDrawerParts';
+import { locale } from '../../src/i18n';
 import { decodeField, nearestHourIndex, sampleField } from '../../src/weather/fieldData';
 import type { RampTexels } from '../../src/weather/ramps';
 import type { WeatherGrid } from '../../src/weather/types';
+import { skt } from '../i18n';
 
 export type SkyLayer = 'aurora' | 'aurora_clear' | 'night';
 
@@ -54,51 +56,76 @@ export interface HourlySkyPoint {
   score: number;
 }
 
+export type MoonPhaseKey =
+  | 'moonNew'
+  | 'moonWaxingCrescent'
+  | 'moonFirstQuarter'
+  | 'moonWaxingGibbous'
+  | 'moonFull'
+  | 'moonWaningGibbous'
+  | 'moonLastQuarter'
+  | 'moonWaningCrescent';
+
+export type ShowerKey =
+  | 'showerQuadrantids'
+  | 'showerLyrids'
+  | 'showerEtaAquariids'
+  | 'showerPerseids'
+  | 'showerOrionids'
+  | 'showerLeonids'
+  | 'showerGeminids'
+  | 'showerUrsids';
+
 export interface PlaceSkyConditions {
   cloudCoverPct: number | null;
   visibilityKm: number | null;
   stargazingScore: number;
   auroraViewingScore: number;
   moonIllumPct: number;
+  moonPhaseKey: MoonPhaseKey;
   moonPhaseName: string;
   magLatDeg: number;
-  nextShower: { name: string; peak: string; zhr: number; daysAway: number };
+  nextShower: { id: ShowerKey; name: string; peak: string; peakDateMs: number; zhr: number; daysAway: number };
   hourly: HourlySkyPoint[];
 }
 
-export const SKY_SOURCES: readonly SourceCredit[] = [
-  {
-    id: 'swpc',
-    name: 'NOAA SWPC',
-    agency: 'U.S. Government Public Domain',
-    scope: 'OVATION Prime aurora probability, planetary Kp forecast, DSCOVR solar wind, and R/S/G storm scales',
-    url: 'https://www.swpc.noaa.gov/',
-  },
-  {
-    id: 'gfs',
-    name: 'NOAA GFS 0.25° Clouds',
-    agency: 'U.S. Government Public Domain',
-    scope: 'Live global cloud cover mask for clear-sky aurora viewability',
-    url: 'https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast',
-  },
-  {
-    id: 'open-meteo',
-    name: 'Open-Meteo',
-    agency: 'CC BY 4.0',
-    scope: 'Hourly cloud cover and visibility for tonight stargazing & aurora scores',
-    url: 'https://open-meteo.com/',
-  },
-];
+export function getSkySources(): readonly SourceCredit[] {
+  return [
+    {
+      id: 'swpc',
+      name: 'NOAA SWPC',
+      agency: skt('sourceAgencyUsGov'),
+      scope: skt('sourceScopeSwpc'),
+      url: 'https://www.swpc.noaa.gov/',
+    },
+    {
+      id: 'gfs',
+      name: skt('sourceNameGfs'),
+      agency: skt('sourceAgencyUsGov'),
+      scope: skt('sourceScopeGfs'),
+      url: 'https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast',
+    },
+    {
+      id: 'open-meteo',
+      name: 'Open-Meteo',
+      agency: 'CC BY 4.0',
+      scope: skt('sourceScopeOpenMeteo'),
+      url: 'https://open-meteo.com/',
+    },
+  ];
+}
 
-const METEOR_SHOWERS = [
-  { name: 'Quadrantids', month: 1, day: 4, zhr: 80 },
-  { name: 'Lyrids', month: 4, day: 22, zhr: 18 },
-  { name: 'Eta Aquariids', month: 5, day: 6, zhr: 50 },
-  { name: 'Perseids', month: 8, day: 12, zhr: 100 },
-  { name: 'Orionids', month: 10, day: 21, zhr: 20 },
-  { name: 'Leonids', month: 11, day: 17, zhr: 15 },
-  { name: 'Geminids', month: 12, day: 14, zhr: 120 },
-  { name: 'Ursids', month: 12, day: 22, zhr: 10 },
+export const SKY_SOURCES: readonly SourceCredit[] = getSkySources();
+
+const METEOR_SHOWERS: ReadonlyArray<{ key: ShowerKey; month: number; day: number; zhr: number }> = [
+  { key: 'showerQuadrantids', month: 1, day: 4, zhr: 80 },
+  { key: 'showerLyrids', month: 4, day: 22, zhr: 18 },
+  { key: 'showerEtaAquariids', month: 5, day: 6, zhr: 50 },
+  { key: 'showerPerseids', month: 8, day: 12, zhr: 100 },
+  { key: 'showerOrionids', month: 10, day: 21, zhr: 20 },
+  { key: 'showerLeonids', month: 11, day: 17, zhr: 15 },
+  { key: 'showerGeminids', month: 12, day: 14, zhr: 120 },
+  { key: 'showerUrsids', month: 12, day: 22, zhr: 10 },
 ];
 
 export function magneticLatitude(lat: number, lon: number): number {
@@ -110,36 +137,51 @@ export function magneticLatitude(lat: number, lon: number): number {
   return Math.asin(Math.max(-1, Math.min(1, s))) / rad;
 }
 
-export function moonPhaseInfo(now: Date = new Date()): { illumPct: number; name: string } {
+export function moonPhaseInfo(now: Date = new Date()): { illumPct: number; key: MoonPhaseKey; name: string } {
   const synodic = 29.53058867;
   const days = (now.getTime() - Date.UTC(2000, 0, 6, 18, 14, 0)) / 86400000;
   const phase = (((days % synodic) + synodic) % synodic) / synodic;
   const illumPct = Math.round(((1 - Math.cos(phase * 2 * Math.PI)) / 2) * 100);
-  const names = [
-    'New Moon',
-    'Waxing Crescent',
-    'First Quarter',
-    'Waxing Gibbous',
-    'Full Moon',
-    'Waning Gibbous',
-    'Last Quarter',
-    'Waning Crescent',
+  const keys: readonly MoonPhaseKey[] = [
+    'moonNew',
+    'moonWaxingCrescent',
+    'moonFirstQuarter',
+    'moonWaxingGibbous',
+    'moonFull',
+    'moonWaningGibbous',
+    'moonLastQuarter',
+    'moonWaningCrescent',
   ];
   const idx = Math.floor(((phase + 1 / 16) % 1) * 8);
-  return { illumPct, name: names[idx] ?? 'Moon' };
+  const key = keys[idx] ?? 'moonNew';
+  return { illumPct, key, name: skt(key) };
 }
 
-export function nextMeteorShower(now: Date = new Date()): { name: string; peak: string; zhr: number; daysAway: number } {
+export function nextMeteorShower(
+  now: Date = new Date(),
+): { id: ShowerKey; name: string; peak: string; peakDateMs: number; zhr: number; daysAway: number } {
   const y = now.getUTCFullYear();
-  let best: { name: string; peak: string; zhr: number; daysAway: number } | null = null;
+  let best: { id: ShowerKey; name: string; peak: string; peakDateMs: number; zhr: number; daysAway: number } | null = null;
   for (const sh of METEOR_SHOWERS) {
     let dt = Date.UTC(y, sh.month - 1, sh.day);
     if (dt < now.getTime() - 2 * 86400000) dt = Date.UTC(y + 1, sh.month - 1, sh.day);
     const daysAway = Math.max(0, Math.round((dt - now.getTime()) / 86400000));
-    const peak = new Date(dt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-    if (!best || daysAway < best.daysAway) best = { name: sh.name, peak, zhr: sh.zhr, daysAway };
+    const peak = new Date(dt).toLocaleDateString(locale(), { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    if (!best || daysAway < best.daysAway) {
+      best = { id: sh.key, name: skt(sh.key), peak, peakDateMs: dt, zhr: sh.zhr, daysAway };
+    }
   }
-  return best ?? { name: 'Perseids', peak: 'Aug 12', zhr: 100, daysAway: 0 };
+  const fallbackDt = Date.UTC(y, 7, 12);
+  return (
+    best ?? {
+      id: 'showerPerseids',
+      name: skt('showerPerseids'),
+      peak: new Date(fallbackDt).toLocaleDateString(locale(), { month: 'short', day: 'numeric', timeZone: 'UTC' }),
+      peakDateMs: fallbackDt,
+      zhr: 100,
+      daysAway: 0,
+    }
+  );
 }
 
 export function buildNightGrid(now: Date = new Date()): Float32Array {
@@ -390,6 +432,7 @@ export async function fetchPlaceSkyConditions(
     stargazingScore,
     auroraViewingScore,
     moonIllumPct: moon.illumPct,
+    moonPhaseKey: moon.key,
     moonPhaseName: moon.name,
     magLatDeg,
     nextShower,

@@ -1,0 +1,75 @@
+import type { OceanMessages } from './en';
+
+export const messages: OceanMessages = {
+  appName: 'The Ocean, Probably',
+  title: 'The Ocean, Probably — 해류·서핑·해양 예보',
+  subtitle: '해류·서핑·해양',
+
+  railWaves: '파고',
+  railSwell: '너울',
+  railPeriod: '주기',
+  railSst: '수온',
+
+  layerWave: '유의파고',
+  layerSwell: '주 너울 파고',
+  layerWavePeriod: '피크 파주기',
+  layerSeaTemp: '해수면 온도',
+  layerSourceGfsWave: 'GFS-Wave 0.25°',
+
+  unitM: 'm',
+  unitSec: '초',
+  unitKt: 'kt',
+  scaleWaveDesc: '파고 (m)',
+  scaleSwellDesc: '주 너울 파고 (m)',
+  scalePeriodDesc: '파주기 (초)',
+  scaleSstDesc: '해수면 온도 (°C)',
+
+  surfScoreHour: '서핑 {score}/100 · +{hour}시간',
+  surfFlatInland: '잔잔함 / 내륙',
+  surfCleanGroundswell: '깨끗한 장주기 너울',
+  surfGood: '좋은 서핑 컨디션',
+  surfFairChoppy: '보통 / 거친 풍랑',
+  surfCalmFlat: '잔잔함 / 플랫',
+
+  tileWaveSwell: '파고 / 너울',
+  tileSwellSub: '너울: {swell} · {dir}',
+  tilePeakPeriod: '피크 주기',
+  tilePeriodHint: '≥ 12초 = 깨끗한 장주기 너울',
+  tileCurrent: '해류',
+  tileCurrentFlow: '유향: {dir}',
+  tileSst: '해수면 온도 (SST)',
+  tileSstSource: 'Open-Meteo Marine',
+
+  tideStation: 'NOAA 조위 · {name}',
+  tideDistance: '{km} km',
+  tideCurveAria: '24시간 조위 곡선',
+  tideMinus3h: '-3시간',
+  tidePlus21h: '+21시간',
+  tideNow: '현재 ({height})',
+
+  showSurfWindow: '5일 서핑 윈도우',
+  hideSurfWindow: '5일 서핑 윈도우 숨기기',
+  surfWindowTitle: '5일 서핑 윈도우',
+  surfWindowBest: '최적: {time} ({score}/100)',
+  surfWindowBarTitle: '{time}: {wave} m (서핑 {score}/100)',
+
+  timelineAria: '해양 예보 타임라인',
+  forecastHourAria: '예보 시간',
+  forecastHourOffset: '+{hour}시간',
+
+  dirN: '북',
+  dirNE: '북동',
+  dirE: '동',
+  dirSE: '남동',
+  dirS: '남',
+  dirSW: '남서',
+  dirW: '서',
+  dirNW: '북서',
+
+  sourceGfsName: 'NOAA GFS-Wave 0.25°',
+  sourceGfsAgency: '미국 정부 퍼블릭 도메인',
+  sourceGfsScope: '전 세계 7일 유의파고, 주 너울 및 피크 주기 격자 데이터',
+  sourceOpenMeteoName: 'Open-Meteo Marine',
+  sourceOpenMeteoAgency: 'CC BY 4.0',
+  sourceOpenMeteoScope: '임의 연안 지점의 시간별 해류 속도·방향, 해수면 온도 및 너울 상세 정보',
+};

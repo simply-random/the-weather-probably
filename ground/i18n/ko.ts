@@ -1,0 +1,68 @@
+import type { GroundMessages } from './en';
+
+export const messages: GroundMessages = {
+  title: '아마도 땅',
+  subtitle: '지진, 화산 및 홍수',
+
+  catAll: '전체',
+  catQuakes: '지진',
+  catVolcanoes: '화산',
+  catFires: '산불',
+  catFloods: '홍수',
+  railFeed: '목록',
+  dockAriaLabel: '전 세계 재해 현황',
+  liveEarthHazards: '실시간 지구 재해',
+  hazardCounts: '지진 {quakes} · 화산 {volcanoes} · 산불 {fires} · 홍수 {floods}',
+
+  scaleMagTitle: '규모',
+  scaleMagDesc: '지진 규모 (USGS)',
+
+  earthquakeFallback: '지진',
+  hazardEventFallback: '재해 이벤트',
+  tsunamiAlert: '쓰나미 경보',
+  usgsLink: 'USGS →',
+
+  localHazardCheck: '주변 재해 점검 (500 km)',
+  nearbyQuakesSummary: 'M{mag}+ 지진 {count}건 ({window})',
+  strongestNearbyQuake: '주변 최대 지진',
+  none: '없음',
+  quakeDistancePlace: '{dist} km · {place}',
+  quietNearby: '평온 ({window})',
+  riverFloodOutlook: '하천 홍수 전망',
+  loading: '불러오는 중…',
+  peak7dFlow: '7일 최대: {value} m³/s',
+  glofasModel: 'GloFAS 글로벌 모델',
+  riverDischarge7d: '7일간 하천 유량',
+  normalFlow: '평년: {value}',
+
+  floodNoGauge: '하천 관측소 없음',
+  floodHighRisk: '홍수 위험 높음',
+  floodElevated: '유량 증가',
+  floodLowDry: '저유량 / 건조',
+  floodNormal: '정상 유량',
+
+  hazardLayers: '재해 레이어',
+  layerAllHazards: '모든 실시간 재해',
+  layerEarthquakes: '지진 ({count})',
+  layerVolcanoes: '화산 ({count})',
+  layerWildfires: '산불 ({count})',
+  layerFloods: '홍수 ({count})',
+  srcUsgsEonet: 'USGS + NASA EONET',
+  srcUsgsFeed: 'USGS M{mag}+ ({window})',
+  srcNasaEonet: 'NASA EONET',
+  quakeWindowAndMag: '지진 기간 및 규모',
+  window24h: '24시간',
+  window7d: '7일',
+  window30d: '30일',
+
+  strongestQuakesAria: '최대 규모 지진',
+  strongestQuakesTitle: '최대 규모 지진 ({window})',
+
+  sourceUsgsName: 'USGS 지진 재해',
+  sourceUsgsAgency: '미국 지질조사국 (퍼블릭 도메인)',
+  sourceUsgsScope: '실시간 전 세계 M2.5+ 지진 (최근 7일)',
+  sourceEonetAgency: 'NASA 지구 관측소',
+  sourceEonetScope: '전 세계 활성 화산, 산불 및 홍수 이벤트',
+  sourceGlofasName: 'Open-Meteo 홍수 (GloFAS)',
+  sourceGlofasScope: '전 세계 하천 유량 및 7일 홍수 예보',
+};

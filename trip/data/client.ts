@@ -1,8 +1,10 @@
 import type { Feature, FeatureCollection } from 'geojson';
 import type { SourceCredit } from '../../shared/SisterDrawerParts';
+import { locale } from '../../src/i18n';
 import type { SavedLocation } from '../../src/weather/favorites';
 import { decodeField, nearestHourIndex } from '../../src/weather/fieldData';
 import type { WeatherGrid } from '../../src/weather/types';
+import { trt } from '../i18n';
 
 export type HazardLevel = 'clear' | 'caution' | 'severe';
 
@@ -125,7 +127,9 @@ export interface WeekendCandidate {
   totalPrecipMm: number;
   maxGustKmh: number | null;
   summary: string;
+  summaryKey?: 'wet' | 'breezy' | 'dry' | 'fair';
   datesLabel: string;
+  weekendDates?: string[];
 }
 
 export type TripOverlayKind = 'none' | 'precip' | 'wind';
@@ -138,29 +142,33 @@ export interface TripGfsManifest {
   layers: Record<'precip' | 'wind', { scale: number; offset?: number; vector?: boolean } | undefined>;
 }
 
-export const TRIP_SOURCES: readonly SourceCredit[] = [
-  {
-    id: 'osrm',
-    name: 'OSRM Public Router',
-    agency: 'OpenStreetMap (ODbL)',
-    scope: 'Driving route geometry, alternatives, and segment travel durations',
-    url: 'https://project-osrm.org/',
-  },
-  {
-    id: 'open-meteo',
-    name: 'Open-Meteo Forecast',
-    agency: 'CC BY 4.0 (NOAA / ECMWF / DWD)',
-    scope: 'Batched hourly temperature, rain, snow, icing, visibility, and wind gusts along the route',
-    url: 'https://open-meteo.com/',
-  },
-  {
-    id: 'gfs',
-    name: 'NOAA GFS 0.25° Grids',
-    agency: 'U.S. Government Public Domain',
-    scope: 'Optional live precipitation rate and wind speed map overlays',
-    url: 'https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast',
-  },
-];
+export function getTripSources(): SourceCredit[] {
+  return [
+    {
+      id: 'osrm',
+      name: 'OSRM Public Router',
+      agency: 'OpenStreetMap (ODbL)',
+      scope: trt('source.osrm'),
+      url: 'https://project-osrm.org/',
+    },
+    {
+      id: 'open-meteo',
+      name: 'Open-Meteo Forecast',
+      agency: 'CC BY 4.0 (NOAA / ECMWF / DWD)',
+      scope: trt('source.openMeteo'),
+      url: 'https://open-meteo.com/',
+    },
+    {
+      id: 'gfs',
+      name: 'NOAA GFS 0.25° Grids',
+      agency: 'U.S. Government Public Domain',
+      scope: trt('source.gfs'),
+      url: 'https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast',
+    },
+  ];
+}
+
+export const TRIP_SOURCES: readonly SourceCredit[] = getTripSources();
 
 const RAD = Math.PI / 180;
 
@@ -195,26 +203,37 @@ export function computeCrosswindKmh(
   return Math.abs(gustKmh * Math.sin(angleRad));
 }
 
+export function hazardLevelLabel(level: HazardLevel): string {
+  switch (level) {
+    case 'clear':
+      return trt('hazard.clear');
+    case 'caution':
+      return trt('hazard.caution');
+    case 'severe':
+      return trt('hazard.severe');
+  }
+}
+
 export function hazardReasonLabel(reason: HazardReason): string {
   switch (reason) {
     case 'freezing-rain':
-      return 'Freezing rain';
+      return trt('reason.freezingRain');
     case 'thunderstorm':
-      return 'Thunderstorm';
+      return trt('reason.thunderstorm');
     case 'snow':
-      return 'Snow';
+      return trt('reason.snow');
     case 'icy-road':
-      return 'Icy roads';
+      return trt('reason.icyRoad');
     case 'heavy-rain':
-      return 'Heavy rain';
+      return trt('reason.heavyRain');
     case 'rain':
-      return 'Rain';
+      return trt('reason.rain');
     case 'fog':
-      return 'Low visibility';
+      return trt('reason.fog');
     case 'crosswind':
-      return 'Crosswind';
+      return trt('reason.crosswind');
     case 'gusts':
-      return 'High gusts';
+      return trt('reason.gusts');
   }
 }
 
@@ -481,7 +500,7 @@ export async function fetchTripCorridors(
         const stopCount = recommendedStopCount(durationHours);
         const waypoints = sampleRouteByDistance(coords, stopCount, segDurations);
         rawRoutes.push({
-          label: i === 0 ? 'Fastest' : `Alt ${i}`,
+          label: i === 0 ? trt('routeFastest') : trt('routeAlt', { n: i }),
           distanceKm,
           durationHours,
           isFallback: false,
@@ -509,7 +528,7 @@ export async function fetchTripCorridors(
       dense.push([from.lon + (to.lon - from.lon) * f, from.lat + (to.lat - from.lat) * f]);
     }
     rawRoutes.push({
-      label: 'Direct estimate',
+      label: trt('routeDirect'),
       distanceKm,
       durationHours,
       isFallback: true,
@@ -609,7 +628,7 @@ export function buildReturnCorridor(corridor: TripCorridor): TripCorridor {
   }));
   return {
     ...corridor,
-    label: `${corridor.label} (Return)`,
+    label: trt('routeReturn', { label: corridor.label }),
     geometry,
     stops,
   };
@@ -898,21 +917,31 @@ export async function fetchWeekendRankings(
     const distanceKm = straightKm * 1.22;
     const driveHours = Math.max(0.25, distanceKm / 80);
 
-    const summary =
+    const summaryKey: 'wet' | 'breezy' | 'dry' | 'fair' =
       totalPrecipMm >= 8 || (maxPrecipProb ?? 0) >= 65
-        ? 'Wet weekend'
+        ? 'wet'
         : (maxGustKmh ?? 0) >= 50
-          ? 'Breezy'
+          ? 'breezy'
           : totalPrecipMm < 1 && (maxPrecipProb ?? 0) <= 25
-            ? 'Dry & clear'
-            : 'Mostly fair';
+            ? 'dry'
+            : 'fair';
 
+    const summary =
+      summaryKey === 'wet'
+        ? trt('weekendWet')
+        : summaryKey === 'breezy'
+          ? trt('weekendBreezy')
+          : summaryKey === 'dry'
+            ? trt('weekendDryClear')
+            : trt('weekendMostlyFair');
+
+    const weekendDates = weekendIdxs.map((k) => times[k]);
     const datesLabel =
-      weekendIdxs.length > 0
-        ? weekendIdxs
-            .map((k) => new Date(`${times[k]}T12:00:00Z`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }))
+      weekendDates.length > 0
+        ? weekendDates
+            .map((iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }))
             .join(' – ')
-        : new Date(nowMs).toLocaleDateString();
+        : new Date(nowMs).toLocaleDateString(locale());
 
     out.push({
       place,
@@ -925,7 +954,9 @@ export async function fetchWeekendRankings(
       totalPrecipMm,
       maxGustKmh,
       summary,
+      summaryKey,
       datesLabel,
+      weekendDates,
     });
   }
 

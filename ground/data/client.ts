@@ -1,5 +1,6 @@
 import type { FeatureCollection } from 'geojson';
 import type { SourceCredit } from '../../shared/SisterDrawerParts';
+import { grt } from '../i18n';
 
 export type HazardCategory = 'all' | 'quakes' | 'volcanoes' | 'fires' | 'floods';
 export type QuakeWindow = 'day' | 'week' | 'month';
@@ -27,29 +28,33 @@ export interface RiverFloodInfo {
   dailyMean: number[];
 }
 
-export const GROUND_SOURCES: readonly SourceCredit[] = [
-  {
-    id: 'usgs',
-    name: 'USGS Earthquake Hazards',
-    agency: 'U.S. Geological Survey (Public Domain)',
-    scope: 'Real-time global M2.5+ earthquakes (past 7 days)',
-    url: 'https://earthquake.usgs.gov/',
-  },
-  {
-    id: 'eonet',
-    name: 'NASA EONET',
-    agency: 'NASA Earth Observatory',
-    scope: 'Active global volcanoes, wildfires, and flood events',
-    url: 'https://eonet.gsfc.nasa.gov/',
-  },
-  {
-    id: 'glofas',
-    name: 'Open-Meteo Flood (GloFAS)',
-    agency: 'Copernicus / ECMWF (CC BY 4.0)',
-    scope: 'Global river discharge & 7-day flood forecast',
-    url: 'https://open-meteo.com/en/docs/flood-api',
-  },
-];
+export function getGroundSources(): SourceCredit[] {
+  return [
+    {
+      id: 'usgs',
+      name: grt('sourceUsgsName'),
+      agency: grt('sourceUsgsAgency'),
+      scope: grt('sourceUsgsScope'),
+      url: 'https://earthquake.usgs.gov/',
+    },
+    {
+      id: 'eonet',
+      name: 'NASA EONET',
+      agency: grt('sourceEonetAgency'),
+      scope: grt('sourceEonetScope'),
+      url: 'https://eonet.gsfc.nasa.gov/',
+    },
+    {
+      id: 'glofas',
+      name: grt('sourceGlofasName'),
+      agency: 'Copernicus / ECMWF (CC BY 4.0)',
+      scope: grt('sourceGlofasScope'),
+      url: 'https://open-meteo.com/en/docs/flood-api',
+    },
+  ];
+}
+
+export const GROUND_SOURCES: readonly SourceCredit[] = getGroundSources();
 
 export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371;
@@ -62,11 +67,11 @@ export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: numb
 }
 
 export function classifyFloodRatio(ratio: number | null): string {
-  if (ratio === null || !Number.isFinite(ratio)) return 'No river gauge';
-  if (ratio >= 2.5) return 'High flood risk';
-  if (ratio >= 1.6) return 'Elevated flow';
-  if (ratio <= 0.4) return 'Low flow / Dry';
-  return 'Normal flow';
+  if (ratio === null || !Number.isFinite(ratio)) return grt('floodNoGauge');
+  if (ratio >= 2.5) return grt('floodHighRisk');
+  if (ratio >= 1.6) return grt('floodElevated');
+  if (ratio <= 0.4) return grt('floodLowDry');
+  return grt('floodNormal');
 }
 
 export async function fetchQuakes(window: QuakeWindow = 'week', minMag: 2.5 | 4.5 = 2.5): Promise<{ fc: FeatureCollection; items: QuakeItem[] }> {
@@ -83,7 +88,7 @@ export async function fetchQuakes(window: QuakeWindow = 'week', minMag: 2.5 | 4.
         return {
           id: String(f.id ?? ''),
           mag: Number(p.mag ?? 0),
-          place: String(p.place ?? 'Earthquake'),
+          place: String(p.place ?? grt('earthquakeFallback')),
           time: Number(p.time ?? 0),
           depthKm: Number(coords[2] ?? 0),
           tsunami: Number(p.tsunami ?? 0) === 1,
@@ -119,7 +124,7 @@ export async function fetchEonetHazards(): Promise<{
       if (!g?.coordinates || g.coordinates.length < 2) continue;
       const feat = {
         type: 'Feature' as const,
-        properties: { title: ev.title ?? 'Event', category: cat, date: g.date ?? '' },
+        properties: { title: ev.title ?? grt('hazardEventFallback'), category: cat, date: g.date ?? '' },
         geometry: { type: 'Point' as const, coordinates: g.coordinates },
       };
       if (cat === 'volcanoes') volcanoes.features.push(feat);
@@ -138,7 +143,7 @@ export async function fetchRiverFlood(lat: number, lon: number): Promise<RiverFl
     peak7dM3s: null,
     meanM3s: null,
     ratio: null,
-    status: 'No river gauge',
+    status: grt('floodNoGauge'),
     dailyDates: [],
     dailyFlow: [],
     dailyMean: [],

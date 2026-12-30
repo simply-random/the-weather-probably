@@ -4,15 +4,14 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import '../src/App.css';
 import '../season/Season.css';
 import '../shared/Sister.css';
-import { setAppTitle, setLanguage } from '../src/i18n';
 import { watchBottomStrip } from '../src/state/bottomEdge';
 import { loadSettings } from '../src/weather/units';
+import { setSkyLanguage } from './i18n';
 import { SkyApp } from './SkyApp';
 
 watchBottomStrip();
-setAppTitle('The Sky, Probably');
 
-setLanguage(loadSettings().language)
+setSkyLanguage(loadSettings().language)
   .catch(() => {})
   .then(() => {
     createRoot(document.getElementById('root')!).render(

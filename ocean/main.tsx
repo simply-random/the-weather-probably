@@ -4,15 +4,14 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import '../src/App.css';
 import '../season/Season.css';
 import '../shared/Sister.css';
-import { setAppTitle, setLanguage } from '../src/i18n';
 import { watchBottomStrip } from '../src/state/bottomEdge';
 import { loadSettings } from '../src/weather/units';
+import { setOceanLanguage } from './i18n';
 import { OceanApp } from './OceanApp';
 
 watchBottomStrip();
-setAppTitle('The Ocean, Probably');
 
-setLanguage(loadSettings().language)
+setOceanLanguage(loadSettings().language)
   .catch(() => {})
   .then(() => {
     createRoot(document.getElementById('root')!).render(

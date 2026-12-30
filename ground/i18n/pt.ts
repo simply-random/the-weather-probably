@@ -1,0 +1,68 @@
+import type { GroundMessages } from './en';
+
+export const messages: GroundMessages = {
+  title: 'O solo, provavelmente',
+  subtitle: 'Sismos, vulcões e cheias',
+
+  catAll: 'Tudo',
+  catQuakes: 'Sismos',
+  catVolcanoes: 'Vulcões',
+  catFires: 'Incêndios',
+  catFloods: 'Cheias',
+  railFeed: 'Feed',
+  dockAriaLabel: 'Contagem global de riscos',
+  liveEarthHazards: 'Riscos naturais ao vivo',
+  hazardCounts: '{quakes} sismos · {volcanoes} vulcões · {fires} incêndios · {floods} cheias',
+
+  scaleMagTitle: 'Mag',
+  scaleMagDesc: 'Magnitude sísmica (USGS)',
+
+  earthquakeFallback: 'Terremoto',
+  hazardEventFallback: 'Evento de risco',
+  tsunamiAlert: 'ALERTA DE TSUNAMI',
+  usgsLink: 'USGS →',
+
+  localHazardCheck: 'Verificação local de riscos (500 km)',
+  nearbyQuakesSummary: '{count} sismos M{mag}+ ({window})',
+  strongestNearbyQuake: 'Sismo mais forte próximo',
+  none: 'Nenhum',
+  quakeDistancePlace: '{dist} km · {place}',
+  quietNearby: 'Calmo ({window})',
+  riverFloodOutlook: 'Previsão de cheias fluviais',
+  loading: 'Carregando…',
+  peak7dFlow: 'Pico 7d: {value} m³/s',
+  glofasModel: 'Modelo global GloFAS',
+  riverDischarge7d: 'Vazão fluvial em 7 dias',
+  normalFlow: 'Normal: {value}',
+
+  floodNoGauge: 'Sem estação fluvial',
+  floodHighRisk: 'Alto risco de cheia',
+  floodElevated: 'Vazão elevada',
+  floodLowDry: 'Vazão baixa / Seco',
+  floodNormal: 'Vazão normal',
+
+  hazardLayers: 'Camadas de risco',
+  layerAllHazards: 'Todos os riscos ativos',
+  layerEarthquakes: 'Terremotos ({count})',
+  layerVolcanoes: 'Vulcões ({count})',
+  layerWildfires: 'Incêndios florestais ({count})',
+  layerFloods: 'Inundações ({count})',
+  srcUsgsEonet: 'USGS + NASA EONET',
+  srcUsgsFeed: 'USGS M{mag}+ ({window})',
+  srcNasaEonet: 'NASA EONET',
+  quakeWindowAndMag: 'Período e magnitude dos sismos',
+  window24h: '24 h',
+  window7d: '7 d',
+  window30d: '30 d',
+
+  strongestQuakesAria: 'Terremotos mais fortes',
+  strongestQuakesTitle: 'Sismos mais fortes ({window})',
+
+  sourceUsgsName: 'USGS Riscos Sísmicos',
+  sourceUsgsAgency: 'Serviço Geológico dos EUA (Domínio público)',
+  sourceUsgsScope: 'Terremotos globais M2.5+ em tempo real (últimos 7 dias)',
+  sourceEonetAgency: 'Observatório da Terra da NASA',
+  sourceEonetScope: 'Vulcões, incêndios florestais e inundações ativos no mundo',
+  sourceGlofasName: 'Open-Meteo Cheias (GloFAS)',
+  sourceGlofasScope: 'Vazão fluvial global e previsão de cheias para 7 dias',
+};

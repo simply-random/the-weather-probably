@@ -6,7 +6,7 @@ import { SisterSavedDrawer, SisterScale, SisterSettingsDrawer } from '../shared/
 import { HoverReadout } from '../src/components/HoverReadout';
 import { Icon } from '../src/components/Icon';
 import { TopBar } from '../src/components/TopBar';
-import { formatCoords, setLanguage, t } from '../src/i18n';
+import { formatCoords, locale, t } from '../src/i18n';
 import { createPlacePinElement, createUserLocationElement } from '../src/map/mapMarkers';
 import { useClickOutside } from '../src/state/useClickOutside';
 import { useMouse } from '../src/state/useDesktop';
@@ -21,17 +21,20 @@ import { loadSettings, MAP_STYLES, saveSettings, type UserSettings } from '../sr
 import {
   aeroHours,
   AIR_RAMPS,
-  AIR_SOURCES,
   aqiCategory,
   fetchActiveFires,
   fetchAeroField,
   fetchAeroManifest,
   fetchAirPoint,
+  findCleanestWindow,
+  formatPollenSummary,
+  getAirSources,
   nearestIsoIndex,
   type AeroManifest,
   type AirLayer,
   type AirPointForecast,
 } from './data/client';
+import { art, setAirLanguage, useAirLanguage } from './i18n';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
@@ -58,6 +61,7 @@ function parseAirHash(): { lat?: number; lon?: number; layer?: AirLayer } {
 }
 
 export function AirApp() {
+  useAirLanguage();
   const init = useRef(parseAirHash());
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
   const theme = useTheme(settings.theme);
@@ -258,7 +262,7 @@ export function AirApp() {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
       saveSettings(next);
-      if (patch.language && patch.language !== prev.language) setLanguage(patch.language).catch(() => {});
+      if (patch.language && patch.language !== prev.language) setAirLanguage(patch.language).catch(() => {});
       return next;
     });
   }, []);
@@ -305,6 +309,15 @@ export function AirApp() {
   const pm10Val = airPoint?.pm10[ptIdx];
   const ozoneVal = airPoint?.ozone[ptIdx];
   const no2Val = airPoint?.no2[ptIdx];
+  const layerShort =
+    layer === 'pm25' ? art('layerPm25Short') : layer === 'pm10' ? art('layerPm10Short') : art('layerDustShort');
+  const formattedFireDate = (() => {
+    if (!selectedFire?.date) return '';
+    const ms = Date.parse(`${selectedFire.date}T00:00:00Z`);
+    return Number.isFinite(ms)
+      ? new Date(ms).toLocaleDateString(locale(), { dateStyle: 'medium', timeZone: 'UTC' })
+      : selectedFire.date;
+  })();
 
   return (
     <div className={`app-shell ${drawer !== 'none' ? 'drawer-open' : ''}`}>
@@ -321,7 +334,7 @@ export function AirApp() {
       {mouse && <HoverReadout map={mapInstance} format={formatHover} />}
       {selectedFire && (
         <div className="season-toast">
-          🔥 {selectedFire.title} {selectedFire.date ? `(${selectedFire.date})` : ''}
+          🔥 {selectedFire.title} {formattedFireDate ? `(${formattedFireDate})` : ''}
         </div>
       )}
 
@@ -329,18 +342,20 @@ export function AirApp() {
         <button
           type="button"
           className={`rail-btn rail-primary ${drawer === 'layers' ? 'rail-on' : ''}`}
+          aria-label={art('railLayersLabel')}
           onClick={() => setDrawer((d) => (d === 'layers' ? 'none' : 'layers'))}
         >
           <Icon name={layer === 'dust' ? 'smoke' : 'particles'} size={20} />
-          <span className="rail-sub">{layer.toUpperCase()}</span>
+          <span className="rail-sub">{layerShort}</span>
         </button>
         <button
           type="button"
           className={`rail-btn ${showFires ? 'rail-on' : ''}`}
+          aria-label={art('railFiresLabel')}
           onClick={() => setShowFires((v) => !v)}
         >
           <Icon name="alert" size={20} />
-          <span className="rail-sub">Fires</span>
+          <span className="rail-sub">{art('railFires')}</span>
         </button>
         <button
           type="button"
@@ -396,34 +411,42 @@ export function AirApp() {
           <div className="season-outlook-box">
             <div className="season-period-meta">
               <strong style={{ color: cat.color }}>
-                US AQI {Number.isFinite(aqiVal) ? Math.round(aqiVal) : '—'} · {cat.label}
+                {art('usAqi')} {Number.isFinite(aqiVal) ? Math.round(aqiVal) : '—'} · {cat.label}
               </strong>
-              <span>+{forecastHour}h</span>
+              <span>{art('forecastHourOffset', { hours: forecastHour })}</span>
             </div>
             <div className="sister-grid-2">
               <div className="sister-tile">
-                <span>PM2.5 / PM10</span>
+                <span>{art('tilePm')}</span>
                 <strong>
                   {typeof pm25Val === 'number' && Number.isFinite(pm25Val) ? `${pm25Val.toFixed(1)} µg/m³` : '—'}
                 </strong>
-                <small>PM10: {typeof pm10Val === 'number' && Number.isFinite(pm10Val) ? `${Math.round(pm10Val)} µg/m³` : '—'}</small>
+                <small>
+                  {art('pm10Label', {
+                    value: typeof pm10Val === 'number' && Number.isFinite(pm10Val) ? `${Math.round(pm10Val)} µg/m³` : '—',
+                  })}
+                </small>
               </div>
               <div className="sister-tile">
-                <span>Ozone (O₃) / NO₂</span>
+                <span>{art('tileGases')}</span>
                 <strong>
                   {typeof ozoneVal === 'number' && Number.isFinite(ozoneVal) ? `${Math.round(ozoneVal)} µg/m³` : '—'}
                 </strong>
-                <small>NO₂: {typeof no2Val === 'number' && Number.isFinite(no2Val) ? `${Math.round(no2Val)} µg/m³` : '—'}</small>
+                <small>
+                  {art('no2Label', {
+                    value: typeof no2Val === 'number' && Number.isFinite(no2Val) ? `${Math.round(no2Val)} µg/m³` : '—',
+                  })}
+                </small>
               </div>
               <div className="sister-tile">
-                <span>Cleanest window</span>
-                <strong>{airPoint?.cleanestWindow ?? '—'}</strong>
-                <small>Lowest 3-hour AQI today</small>
+                <span>{art('cleanestWindow')}</span>
+                <strong>{airPoint ? findCleanestWindow(airPoint.times, airPoint.usAqi) : '—'}</strong>
+                <small>{art('cleanestWindowSub')}</small>
               </div>
               <div className="sister-tile">
-                <span>Pollen (24h peak)</span>
-                <strong>{airPoint?.pollenSummary ?? '—'}</strong>
-                <small>Grass · Birch · Ragweed</small>
+                <span>{art('pollenPeak')}</span>
+                <strong>{airPoint ? formatPollenSummary(airPoint.peakPollen) : '—'}</strong>
+                <small>{art('pollenTypes')}</small>
               </div>
             </div>
           </div>
@@ -436,14 +459,18 @@ export function AirApp() {
                   className={`season-timeline-toggle ${showAqiChart ? 'active' : ''}`}
                   onClick={() => setShowAqiChart((v) => !v)}
                 >
-                  {showAqiChart ? 'Hide 48h AQI chart' : '48-hour AQI chart'}
+                  {showAqiChart ? art('hideAqiChart') : art('showAqiChart')}
                 </button>
               </div>
               {showAqiChart && (
                 <div className="season-outlook-box">
                   <div className="season-period-meta">
-                    <strong>48-Hour US AQI Forecast</strong>
-                    <span>Peak {Math.round(Math.max(...airPoint.usAqi.slice(0, 48).filter(Number.isFinite), 0))}</span>
+                    <strong>{art('aqiChartTitle')}</strong>
+                    <span>
+                      {art('aqiPeak', {
+                        value: Math.round(Math.max(...airPoint.usAqi.slice(0, 48).filter(Number.isFinite), 0)),
+                      })}
+                    </span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2, height: 52 }}>
                     {airPoint.usAqi.slice(0, 48).map((v, i) => {
@@ -451,7 +478,10 @@ export function AirApp() {
                       return (
                         <div
                           key={i}
-                          title={`${airPoint.times[i]?.slice(5, 16)}: AQI ${Math.round(v)}`}
+                          title={art('aqiBarTooltip', {
+                            time: airPoint.times[i]?.slice(5, 16) ?? '',
+                            value: Math.round(v),
+                          })}
                           style={{
                             flex: 1,
                             height: `${Math.max(8, Math.min(100, (v / 200) * 100))}%`,
@@ -469,13 +499,13 @@ export function AirApp() {
         </aside>
       )}
 
-      <SisterScale title="µg/m³" description="Particle concentration (µg/m³)" cells={PM25_CELLS} />
+      <SisterScale title={art('scaleUnit')} description={art('scaleDescription')} cells={PM25_CELLS} />
 
-      <section className="season-dock" aria-label="Air quality forecast timeline">
+      <section className="season-dock" aria-label={art('timelineLabel')}>
         <div className="season-slider-row">
           <div className="season-period-label">
-            <span>+{forecastHour}h</span>
-            <small>GEFS-Aerosols · {fires.features.length} active fires</small>
+            <span>{art('forecastHourOffset', { hours: forecastHour })}</span>
+            <small>{art('dockMeta', { count: fires.features.length })}</small>
           </div>
           {hours.length > 1 && (
             <input
@@ -486,7 +516,7 @@ export function AirApp() {
               step={1}
               value={clampedHourIdx}
               onChange={(e) => setHourIdx(Number(e.target.value))}
-              aria-label="Forecast hour"
+              aria-label={art('forecastHourLabel')}
             />
           )}
         </div>
@@ -506,9 +536,9 @@ export function AirApp() {
               <div className="season-layer-grid">
                 {(
                   [
-                    ['pm25', 'particles', 'Fine Particles (PM2.5)', 'GEFS-Aerosols 0.25°'],
-                    ['pm10', 'particles', 'Coarse Particles (PM10)', 'GEFS-Aerosols 0.25°'],
-                    ['dust', 'smoke', 'Surface Dust Plumes', 'GEFS-Aerosols 0.25°'],
+                    ['pm25', 'particles', art('layerPm25'), art('layerSourceGefs')],
+                    ['pm10', 'particles', art('layerPm10'), art('layerSourceGefs')],
+                    ['dust', 'smoke', art('layerDust'), art('layerSourceGefs')],
                   ] as const
                 ).map(([id, icon, label, src]) => (
                   <button
@@ -558,12 +588,12 @@ export function AirApp() {
       <SisterSettingsDrawer
         open={drawer === 'settings'}
         appId="air"
-        appName="The Air, Probably"
-        subtitle="AQI, Smoke & Fires"
+        appName={art('title')}
+        subtitle={art('subtitle')}
         settings={settings}
         showShortcuts={mouse}
         shortcuts={[{ keys: ['Esc'], label: t('close') }]}
-        sources={AIR_SOURCES}
+        sources={getAirSources()}
         onUpdate={updateSettings}
         onClose={() => setDrawer('none')}
       />

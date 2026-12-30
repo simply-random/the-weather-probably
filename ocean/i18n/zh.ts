@@ -1,0 +1,75 @@
+import type { OceanMessages } from './en';
+
+export const messages: OceanMessages = {
+  appName: 'The Ocean, Probably',
+  title: 'The Ocean, Probably — 洋流、冲浪与海洋预报',
+  subtitle: '洋流、冲浪与海洋',
+
+  railWaves: '海浪',
+  railSwell: '涌浪',
+  railPeriod: '周期',
+  railSst: '海温',
+
+  layerWave: '有效波高',
+  layerSwell: '主涌浪高',
+  layerWavePeriod: '主波周期',
+  layerSeaTemp: '海表温度',
+  layerSourceGfsWave: 'GFS-Wave 0.25°',
+
+  unitM: '米',
+  unitSec: '秒',
+  unitKt: '节',
+  scaleWaveDesc: '有效波高 (m)',
+  scaleSwellDesc: '主涌浪高 (m)',
+  scalePeriodDesc: '波浪周期 (s)',
+  scaleSstDesc: '海表温度 (°C)',
+
+  surfScoreHour: '冲浪指数 {score}/100 · +{hour}小时',
+  surfFlatInland: '无浪 / 内陆',
+  surfCleanGroundswell: '优质长周期涌浪',
+  surfGood: '适宜冲浪',
+  surfFairChoppy: '一般 / 杂乱风浪',
+  surfCalmFlat: '平静 / 无浪',
+
+  tileWaveSwell: '海浪 / 涌浪',
+  tileSwellSub: '涌浪：{swell} · {dir}',
+  tilePeakPeriod: '主波周期',
+  tilePeriodHint: '≥ 12秒 = 干净长周期涌浪',
+  tileCurrent: '洋流流速',
+  tileCurrentFlow: '流向：{dir}',
+  tileSst: '海表温度 (SST)',
+  tileSstSource: 'Open-Meteo Marine',
+
+  tideStation: 'NOAA 潮汐 · {name}',
+  tideDistance: '{km} km',
+  tideCurveAria: '24 小时潮汐曲线',
+  tideMinus3h: '-3小时',
+  tidePlus21h: '+21小时',
+  tideNow: '当前 ({height})',
+
+  showSurfWindow: '5 天冲浪窗口',
+  hideSurfWindow: '隐藏 5 天冲浪窗口',
+  surfWindowTitle: '5 天冲浪窗口',
+  surfWindowBest: '最佳：{time} ({score}/100)',
+  surfWindowBarTitle: '{time}：{wave} m（冲浪指数 {score}/100）',
+
+  timelineAria: '海洋预报时间轴',
+  forecastHourAria: '预报时效',
+  forecastHourOffset: '+{hour}小时',
+
+  dirN: '北',
+  dirNE: '东北',
+  dirE: '东',
+  dirSE: '东南',
+  dirS: '南',
+  dirSW: '西南',
+  dirW: '西',
+  dirNW: '西北',
+
+  sourceGfsName: 'NOAA GFS-Wave 0.25°',
+  sourceGfsAgency: '美国政府公有领域',
+  sourceGfsScope: '全球 7 天有效波高、主涌浪及主波周期格点预报',
+  sourceOpenMeteoName: 'Open-Meteo Marine',
+  sourceOpenMeteoAgency: 'CC BY 4.0',
+  sourceOpenMeteoScope: '任意海岸点的逐小时洋流速度与方向、海表温度及涌浪分解数据',
+};

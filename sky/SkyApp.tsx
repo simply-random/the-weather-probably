@@ -5,7 +5,7 @@ import { SisterSavedDrawer, SisterScale, SisterSettingsDrawer } from '../shared/
 import { HoverReadout } from '../src/components/HoverReadout';
 import { Icon } from '../src/components/Icon';
 import { TopBar } from '../src/components/TopBar';
-import { formatCoords, setLanguage, t } from '../src/i18n';
+import { formatCoords, locale, t } from '../src/i18n';
 import { createPlacePinElement, createUserLocationElement } from '../src/map/mapMarkers';
 import { useClickOutside } from '../src/state/useClickOutside';
 import { useMouse } from '../src/state/useDesktop';
@@ -20,14 +20,15 @@ import {
   buildNightGrid,
   fetchPlaceSkyConditions,
   fetchSpaceWeather,
+  getSkySources,
   SKY_GRID,
   SKY_RAMPS,
-  SKY_SOURCES,
   type KpForecastPoint,
   type PlaceSkyConditions,
   type SkyLayer,
   type SpaceWeatherData,
 } from './data/client';
+import { setSkyLanguage, skt, useSkyLanguage } from './i18n';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
@@ -41,11 +42,13 @@ const AURORA_CELLS = [
   { label: '90', colour: '#ec4899', ink: '#ffffff' },
 ];
 
-const NIGHT_CELLS = [
-  { label: 'Day', colour: 'rgba(148,163,184,0.25)', ink: 'var(--text)' },
-  { label: 'Dusk', colour: '#1e293b', ink: '#ffffff' },
-  { label: 'Dark', colour: '#020617', ink: '#ffffff' },
-];
+function getNightCells() {
+  return [
+    { label: skt('scaleDay'), colour: 'rgba(148,163,184,0.25)', ink: 'var(--text)' },
+    { label: skt('scaleDusk'), colour: '#1e293b', ink: '#ffffff' },
+    { label: skt('scaleDark'), colour: '#020617', ink: '#ffffff' },
+  ];
+}
 
 function parseSkyHash(): { lat?: number; lon?: number; layer?: SkyLayer } {
   const parts = window.location.hash.replace(/^#/, '').split(',');
@@ -64,7 +67,7 @@ function KpBarChart({ series, activeIdx }: { series: KpForecastPoint[]; activeId
   const H = 74;
   const bw = W / series.length;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label="3-day Kp forecast">
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={skt('kpChartAria')}>
       <line x1={0} x2={W} y1={H - (5 / 9) * (H - 14) - 10} y2={H - (5 / 9) * (H - 14) - 10} stroke="#f59e0b" strokeDasharray="3 3" strokeOpacity={0.5} />
       {series.map((p, i) => {
         const bh = Math.max(3, (Math.min(9, p.kp) / 9) * (H - 16));
@@ -86,7 +89,7 @@ function KpBarChart({ series, activeIdx }: { series: KpForecastPoint[]; activeId
         {series[0]?.timeTag.slice(5, 10)}
       </text>
       <text x={W - 2} y={H - 1} textAnchor="end" fontSize="8" fill="currentColor" opacity={0.6}>
-        {series[series.length - 1]?.timeTag.slice(5, 10)} (Kp 5 = G1)
+        {skt('kpChartEndLabel', { date: series[series.length - 1]?.timeTag.slice(5, 10) ?? '' })}
       </text>
     </svg>
   );
@@ -112,6 +115,7 @@ function Sparkline({ values, color, zeroLine }: { values: number[]; color: strin
 }
 
 export function SkyApp() {
+  useSkyLanguage();
   const init = useRef(parseSkyHash());
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
   const theme = useTheme(settings.theme);
@@ -273,7 +277,7 @@ export function SkyApp() {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
       saveSettings(next);
-      if (patch.language && patch.language !== prev.language) setLanguage(patch.language).catch(() => {});
+      if (patch.language && patch.language !== prev.language) setSkyLanguage(patch.language).catch(() => {});
       return next;
     });
   }, []);
@@ -308,7 +312,8 @@ export function SkyApp() {
     if (!gridRef.current) return '';
     const v = sampleField(gridRef.current, SKY_GRID, lon, lat);
     if (!Number.isFinite(v) || v < 2) return '';
-    return layerRef.current === 'night' ? `${Math.round(v)}% dark` : `${Math.round(v)}% aurora`;
+    const pct = Math.round(v);
+    return layerRef.current === 'night' ? skt('hoverDark', { pct }) : skt('hoverAurora', { pct });
   }, []);
 
   const activeKp = space?.kpSeries[kpIdx];
@@ -335,7 +340,9 @@ export function SkyApp() {
           onClick={() => setDrawer((d) => (d === 'layers' ? 'none' : 'layers'))}
         >
           <Icon name={layer === 'night' ? 'sun' : 'night'} size={20} />
-          <span className="rail-sub">{layer === 'night' ? 'Night' : layer === 'aurora_clear' ? 'Clear' : 'Aurora'}</span>
+          <span className="rail-sub">
+            {layer === 'night' ? skt('railNight') : layer === 'aurora_clear' ? skt('railClear') : skt('railAurora')}
+          </span>
         </button>
         <button
           type="button"
@@ -343,7 +350,7 @@ export function SkyApp() {
           onClick={() => setDrawer((d) => (d === 'space' ? 'none' : 'space'))}
         >
           <Icon name="wave" size={20} />
-          <span className="rail-sub">Space</span>
+          <span className="rail-sub">{skt('railSpace')}</span>
         </button>
         <button
           type="button"
@@ -371,7 +378,7 @@ export function SkyApp() {
               <div className="season-card-sub">
                 {place.subtitle ? `${place.subtitle} · ` : ''}
                 {formatCoords(place.lat, place.lon)}
-                {placeSky ? ` · Mag ${placeSky.magLatDeg}°` : ''}
+                {placeSky ? ` · ${skt('magLat', { deg: placeSky.magLatDeg })}` : ''}
               </div>
             </div>
             <div className="season-card-btns">
@@ -399,30 +406,39 @@ export function SkyApp() {
 
           <div className="season-outlook-box">
             <div className="season-period-meta">
-              <strong>Tonight&apos;s Sky</strong>
+              <strong>{skt('tonightsSky')}</strong>
               <span>Kp {space ? space.currentKp.toFixed(1) : '—'} · {space?.scales.gScale ?? 'G0'}</span>
             </div>
             <div className="sister-grid-2">
               <div className="sister-tile">
-                <span>Aurora (cloud-adj)</span>
+                <span>{skt('auroraCloudAdj')}</span>
                 <strong>{placeSky ? `${placeSky.auroraViewingScore}%` : `${placeAuroraProb}%`}</strong>
-                <small>Overhead: {placeAuroraProb}%</small>
+                <small>{skt('overheadPct', { pct: placeAuroraProb })}</small>
               </div>
               <div className="sister-tile">
-                <span>Stargazing score</span>
+                <span>{skt('stargazingScore')}</span>
                 <strong>{placeSky ? `${placeSky.stargazingScore} / 100` : '—'}</strong>
-                <small>Clouds: {placeSky?.cloudCoverPct ?? '—'}%</small>
+                <small>{skt('cloudsPct', { pct: placeSky?.cloudCoverPct ?? '—' })}</small>
               </div>
               <div className="sister-tile">
-                <span>Moon</span>
+                <span>{skt('moon')}</span>
                 <strong>{placeSky ? `${placeSky.moonIllumPct}%` : '—'}</strong>
-                <small>{placeSky?.moonPhaseName ?? '—'}</small>
+                <small>{placeSky ? skt(placeSky.moonPhaseKey) : '—'}</small>
               </div>
               <div className="sister-tile">
-                <span>Next meteor shower</span>
-                <strong>{placeSky?.nextShower.name ?? '—'}</strong>
+                <span>{skt('nextMeteorShower')}</span>
+                <strong>{placeSky ? skt(placeSky.nextShower.id) : '—'}</strong>
                 <small>
-                  {placeSky ? `${placeSky.nextShower.peak} (in ${placeSky.nextShower.daysAway}d)` : '—'}
+                  {placeSky
+                    ? skt('showerPeakInDays', {
+                        peak: new Date(placeSky.nextShower.peakDateMs).toLocaleDateString(locale(), {
+                          month: 'short',
+                          day: 'numeric',
+                          timeZone: 'UTC',
+                        }),
+                        days: placeSky.nextShower.daysAway,
+                      })
+                    : '—'}
                 </small>
               </div>
             </div>
@@ -436,20 +452,20 @@ export function SkyApp() {
                   className={`season-timeline-toggle ${showHourly ? 'active' : ''}`}
                   onClick={() => setShowHourly((v) => !v)}
                 >
-                  {showHourly ? 'Hide hourly sky' : 'Hourly viewing window (18h)'}
+                  {showHourly ? skt('hideHourlySky') : skt('showHourlySky')}
                 </button>
               </div>
               {showHourly && (
                 <div className="season-outlook-box">
                   <div className="season-period-meta">
-                    <strong>Hourly Stargazing Quality</strong>
-                    <span>Higher = clearer</span>
+                    <strong>{skt('hourlyStargazingTitle')}</strong>
+                    <span>{skt('higherClearer')}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 52 }}>
                     {placeSky.hourly.map((h, i) => (
                       <div
                         key={i}
-                        title={`${h.hourLabel}: ${h.score}/100 (${h.cloudPct}% clouds)`}
+                        title={skt('hourlyBarTooltip', { hour: h.hourLabel, score: h.score, clouds: h.cloudPct })}
                         style={{
                           flex: 1,
                           height: `${Math.max(10, h.score)}%`,
@@ -471,18 +487,18 @@ export function SkyApp() {
       )}
 
       <SisterScale
-        title={layer === 'night' ? 'Sky' : '%'}
-        description={layer === 'night' ? 'Darkness' : 'Aurora probability (%)'}
-        cells={layer === 'night' ? NIGHT_CELLS : AURORA_CELLS}
+        title={layer === 'night' ? skt('scaleSkyTitle') : '%'}
+        description={layer === 'night' ? skt('scaleDarknessDesc') : skt('scaleAuroraDesc')}
+        cells={layer === 'night' ? getNightCells() : AURORA_CELLS}
       />
 
-      <section className="season-dock" aria-label="Kp index timeline">
+      <section className="season-dock" aria-label={skt('kpTimelineAria')}>
         <div className="season-slider-row">
           <div className="season-period-label">
             <span>Kp {activeKp ? activeKp.kp.toFixed(1) : space?.currentKp.toFixed(1) ?? '—'}</span>
             <small>
-              {activeKp ? activeKp.timeTag.slice(5, 16) : 'Live OVATION'} · {space?.scales.gScale ?? 'G0'} · Wind{' '}
-              {space?.solarWind.speedKms ?? '—'} km/s
+              {activeKp ? activeKp.timeTag.slice(5, 16) : skt('liveOvation')} · {space?.scales.gScale ?? 'G0'} ·{' '}
+              {skt('dockWind', { speed: space?.solarWind.speedKms ?? '—' })}
             </small>
           </div>
           {space && space.kpSeries.length > 1 && (
@@ -494,7 +510,7 @@ export function SkyApp() {
               step={1}
               value={kpIdx}
               onChange={(e) => setKpIdx(Number(e.target.value))}
-              aria-label="Kp timeline"
+              aria-label={skt('kpSliderAria')}
             />
           )}
         </div>
@@ -522,8 +538,8 @@ export function SkyApp() {
                 >
                   <Icon name="night" size={18} />
                   <span className="season-layer-text">
-                    <span>Clear-Sky Aurora</span>
-                    <small className="season-layer-src">OVATION × GFS Clouds</small>
+                    <span>{skt('layerAuroraClear')}</span>
+                    <small className="season-layer-src">{skt('layerAuroraClearSrc')}</small>
                   </span>
                 </button>
                 <button
@@ -536,8 +552,8 @@ export function SkyApp() {
                 >
                   <Icon name="night" size={18} />
                   <span className="season-layer-text">
-                    <span>OVATION Aurora Oval</span>
-                    <small className="season-layer-src">NOAA SWPC · 30m</small>
+                    <span>{skt('layerAurora')}</span>
+                    <small className="season-layer-src">{skt('layerAuroraSrc')}</small>
                   </span>
                 </button>
                 <button
@@ -550,8 +566,8 @@ export function SkyApp() {
                 >
                   <Icon name="sun" size={18} />
                   <span className="season-layer-text">
-                    <span>Astronomical Night</span>
-                    <small className="season-layer-src">Live solar terminator</small>
+                    <span>{skt('layerNight')}</span>
+                    <small className="season-layer-src">{skt('layerNightSrc')}</small>
                   </span>
                 </button>
               </div>
@@ -562,10 +578,10 @@ export function SkyApp() {
 
       {drawer === 'space' && (
         <div className="drawer-backdrop">
-          <aside className="drawer-sheet drawer-tall season-drawer" aria-label="Space Weather">
+          <aside className="drawer-sheet drawer-tall season-drawer" aria-label={skt('spaceWeather')}>
             <div className="drawer-handle" />
             <div className="season-drawer-head">
-              <h3>Space Weather</h3>
+              <h3>{skt('spaceWeather')}</h3>
               <button type="button" className="icon-btn" onClick={() => setDrawer('none')}>
                 <Icon name="close" size={18} />
               </button>
@@ -573,32 +589,32 @@ export function SkyApp() {
             <div className="settings-scroll">
               <div className="sister-grid-2" style={{ marginBottom: 10 }}>
                 <div className="sister-tile">
-                  <span>Solar Wind Speed</span>
+                  <span>{skt('solarWindSpeed')}</span>
                   <strong>{space?.solarWind.speedKms ?? '—'} km/s</strong>
-                  <small>Density: {space?.solarWind.density ?? '—'} p/cm³</small>
+                  <small>{skt('densityValue', { value: space?.solarWind.density ?? '—' })}</small>
                 </div>
                 <div className="sister-tile">
-                  <span>IMF Bz / Bt</span>
+                  <span>{skt('imfBzBt')}</span>
                   <strong>{space?.solarWind.bzNt ?? '—'} nT</strong>
-                  <small>Southward (&lt;0) drives aurora</small>
+                  <small>{skt('imfSouthwardHint')}</small>
                 </div>
                 <div className="sister-tile">
-                  <span>Current / 3d Peak Kp</span>
+                  <span>{skt('currentPeakKp')}</span>
                   <strong>{space ? `${space.currentKp.toFixed(1)} / ${space.maxKp3d.toFixed(1)}` : '—'}</strong>
-                  <small>≥ 5 = G1 Storm</small>
+                  <small>{skt('kpStormThreshold')}</small>
                 </div>
                 <div className="sister-tile">
-                  <span>NOAA Scales</span>
+                  <span>{skt('noaaScales')}</span>
                   <strong>{space ? `${space.scales.gScale} · ${space.scales.rScale} · ${space.scales.sScale}` : '—'}</strong>
-                  <small>Geomagnetic · Radio · Solar</small>
+                  <small>{skt('noaaScalesDesc')}</small>
                 </div>
               </div>
 
               {space && space.kpSeries.length > 0 && (
                 <div className="season-outlook-box" style={{ marginBottom: 10 }}>
                   <div className="season-period-meta">
-                    <strong>3-Day Planetary Kp Forecast</strong>
-                    <span>Peak {space.maxKp3d.toFixed(1)}</span>
+                    <strong>{skt('kpForecastTitle')}</strong>
+                    <span>{skt('peakKp', { kp: space.maxKp3d.toFixed(1) })}</span>
                   </div>
                   <KpBarChart series={space.kpSeries} activeIdx={kpIdx} />
                 </div>
@@ -607,7 +623,7 @@ export function SkyApp() {
               {space && space.solarWind.bzSeries.length > 2 && (
                 <div className="season-outlook-box">
                   <div className="season-period-meta">
-                    <strong>IMF Bz (2-Hour Trend)</strong>
+                    <strong>{skt('imfBzTrendTitle')}</strong>
                     <span>{space.solarWind.bzNt ?? '—'} nT</span>
                   </div>
                   <Sparkline values={space.solarWind.bzSeries} color="#a855f7" zeroLine />
@@ -643,12 +659,12 @@ export function SkyApp() {
       <SisterSettingsDrawer
         open={drawer === 'settings'}
         appId="sky"
-        appName="The Sky, Probably"
-        subtitle="Aurora & Stargazing"
+        appName={skt('title')}
+        subtitle={skt('subtitle')}
         settings={settings}
         showShortcuts={mouse}
         shortcuts={[{ keys: ['Esc'], label: t('close') }]}
-        sources={SKY_SOURCES}
+        sources={getSkySources()}
         onUpdate={updateSettings}
         onClose={() => setDrawer('none')}
       />

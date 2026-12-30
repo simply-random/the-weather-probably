@@ -1,0 +1,75 @@
+import type { OceanMessages } from './en';
+
+export const messages: OceanMessages = {
+  appName: 'The Ocean, Probably',
+  title: 'The Ocean, Probably — Corrientes, Oleaje y Mar',
+  subtitle: 'Corrientes, Oleaje y Mar',
+
+  railWaves: 'Olas',
+  railSwell: 'Mar de fondo',
+  railPeriod: 'Período',
+  railSst: 'TSM',
+
+  layerWave: 'Altura significativa de ola',
+  layerSwell: 'Altura del mar de fondo primario',
+  layerWavePeriod: 'Período pico de ola',
+  layerSeaTemp: 'Temperatura superficial del mar',
+  layerSourceGfsWave: 'GFS-Wave 0,25°',
+
+  unitM: 'm',
+  unitSec: 's',
+  unitKt: 'kn',
+  scaleWaveDesc: 'Altura de ola (m)',
+  scaleSwellDesc: 'Altura del mar de fondo (m)',
+  scalePeriodDesc: 'Período de ola (s)',
+  scaleSstDesc: 'Temperatura del agua (°C)',
+
+  surfScoreHour: 'Surf {score}/100 · +{hour}h',
+  surfFlatInland: 'Sin olas / Interior',
+  surfCleanGroundswell: 'Mar de fondo limpio',
+  surfGood: 'Buen oleaje',
+  surfFairChoppy: 'Regular / Picado',
+  surfCalmFlat: 'En calma / Plano',
+
+  tileWaveSwell: 'Ola / Mar de fondo',
+  tileSwellSub: 'Fondo: {swell} · {dir}',
+  tilePeakPeriod: 'Período pico',
+  tilePeriodHint: '≥ 12 s = mar de fondo limpio',
+  tileCurrent: 'Corriente oceánica',
+  tileCurrentFlow: 'Flujo: {dir}',
+  tileSst: 'Temp. del agua (TSM)',
+  tileSstSource: 'Open-Meteo Marine',
+
+  tideStation: 'Mareas NOAA · {name}',
+  tideDistance: '{km} km',
+  tideCurveAria: 'Curva de mareas de 24 horas',
+  tideMinus3h: '-3h',
+  tidePlus21h: '+21h',
+  tideNow: 'Ahora ({height})',
+
+  showSurfWindow: 'Ventana de surf (5 días)',
+  hideSurfWindow: 'Ocultar ventana de surf (5 días)',
+  surfWindowTitle: 'Ventana de surf de 5 días',
+  surfWindowBest: 'Mejor: {time} ({score}/100)',
+  surfWindowBarTitle: '{time}: {wave} m (Surf {score}/100)',
+
+  timelineAria: 'Línea temporal de previsión marina',
+  forecastHourAria: 'Hora de previsión',
+  forecastHourOffset: '+{hour}h',
+
+  dirN: 'N',
+  dirNE: 'NE',
+  dirE: 'E',
+  dirSE: 'SE',
+  dirS: 'S',
+  dirSW: 'SO',
+  dirW: 'O',
+  dirNW: 'NO',
+
+  sourceGfsName: 'NOAA GFS-Wave 0,25°',
+  sourceGfsAgency: 'Dominio público del Gobierno de EE. UU.',
+  sourceGfsScope: 'Mallas globales a 7 días de altura significativa de ola, mar de fondo primario y período pico',
+  sourceOpenMeteoName: 'Open-Meteo Marine',
+  sourceOpenMeteoAgency: 'CC BY 4.0',
+  sourceOpenMeteoScope: 'Velocidad y dirección horaria de corrientes oceánicas, TSM y desglose de oleaje para cualquier punto costero',
+};

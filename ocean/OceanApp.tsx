@@ -5,7 +5,7 @@ import { SisterSavedDrawer, SisterScale, SisterSettingsDrawer } from '../shared/
 import { HoverReadout } from '../src/components/HoverReadout';
 import { Icon } from '../src/components/Icon';
 import { TopBar } from '../src/components/TopBar';
-import { formatCoords, setLanguage, t } from '../src/i18n';
+import { formatCoords, locale, t } from '../src/i18n';
 import { createPlacePinElement, createUserLocationElement } from '../src/map/mapMarkers';
 import { useClickOutside } from '../src/state/useClickOutside';
 import { useMouse } from '../src/state/useDesktop';
@@ -23,16 +23,17 @@ import {
   fetchMarinePoint,
   fetchWaveField,
   fetchWaveManifest,
+  getOceanSources,
   nearestIsoIndex,
   normalizeOceanLayer,
   OCEAN_RAMPS,
-  OCEAN_SOURCES,
   surfQualityLabel,
   waveHours,
   type MarinePointData,
   type OceanLayer,
   type WaveManifest,
 } from './data/client';
+import { oct, setOceanLanguage, useOceanLanguage } from './i18n';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
@@ -97,25 +98,36 @@ function TideCurveSvg({ tides }: { tides: Tides }) {
   return (
     <div className="season-outlook-box">
       <div className="season-period-meta">
-        <strong>NOAA Tides · {tides.station.name}</strong>
-        <span>{Math.round(tides.km)} km</span>
+        <strong>{oct('tideStation', { name: tides.station.name })}</strong>
+        <span>{oct('tideDistance', { km: Math.round(tides.km) })}</span>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label="24-hour tide curve">
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={oct('tideCurveAria')}>
         <path d={path} fill="none" stroke="#38bdf8" strokeWidth={2.2} />
         <line x1={nowX} x2={nowX} y1={4} y2={H - 10} stroke="currentColor" strokeOpacity={0.35} strokeDasharray="3 3" />
         {Number.isFinite(nowH) && <circle cx={nowX} cy={yOf(nowH)} r={4} fill="#38bdf8" stroke="#fff" strokeWidth={1.5} />}
         <text x={2} y={H - 2} fontSize="8" fill="currentColor" opacity={0.6}>
-          -3h
+          {oct('tideMinus3h')}
         </text>
         <text x={nowX} y={H - 2} textAnchor="middle" fontSize="8" fill="currentColor" opacity={0.85}>
-          Now ({Number.isFinite(nowH) ? `${nowH.toFixed(1)}m` : '—'})
+          {oct('tideNow', { height: Number.isFinite(nowH) ? `${nowH.toFixed(1)} ${oct('unitM')}` : '—' })}
         </text>
         <text x={W - 2} y={H - 2} textAnchor="end" fontSize="8" fill="currentColor" opacity={0.6}>
-          +21h
+          {oct('tidePlus21h')}
         </text>
       </svg>
     </div>
   );
+}
+
+function formatMarineTime(iso: string): string {
+  const ms = Date.parse(iso.endsWith('Z') ? iso : `${iso}Z`);
+  if (!Number.isFinite(ms)) return iso.slice(5, 16);
+  return new Date(ms).toLocaleString(locale(), {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
 function SurfWindowChart({ marine }: { marine: MarinePointData }) {
@@ -125,7 +137,7 @@ function SurfWindowChart({ marine }: { marine: MarinePointData }) {
     const w = marine.waveHeightM[i];
     const p = marine.wavePeriodS[i];
     if (typeof w !== 'number' || !Number.isFinite(w)) continue;
-    pts.push({ label: marine.times[i].slice(5, 16), wave: w, score: surfQualityLabel(w, p ?? NaN).score });
+    pts.push({ label: formatMarineTime(marine.times[i]), wave: w, score: surfQualityLabel(w, p ?? NaN).score });
   }
   if (!pts.length) return null;
   const maxW = Math.max(2.5, ...pts.map((p) => p.wave));
@@ -134,14 +146,14 @@ function SurfWindowChart({ marine }: { marine: MarinePointData }) {
   return (
     <div className="season-outlook-box">
       <div className="season-period-meta">
-        <strong>5-Day Surf Window</strong>
-        <span>Best: {best.label} ({best.score}/100)</span>
+        <strong>{oct('surfWindowTitle')}</strong>
+        <span>{oct('surfWindowBest', { time: best.label, score: best.score })}</span>
       </div>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2, height: 54 }}>
         {pts.map((p, i) => (
           <div
             key={i}
-            title={`${p.label}: ${p.wave.toFixed(1)}m (Surf ${p.score}/100)`}
+            title={oct('surfWindowBarTitle', { time: p.label, wave: p.wave.toFixed(1), score: p.score })}
             style={{
               flex: 1,
               height: `${Math.max(8, (p.wave / maxW) * 100)}%`,
@@ -156,6 +168,7 @@ function SurfWindowChart({ marine }: { marine: MarinePointData }) {
 }
 
 export function OceanApp() {
+  const lang = useOceanLanguage();
   const init = useRef(parseOceanHash());
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
   const theme = useTheme(settings.theme);
@@ -323,7 +336,7 @@ export function OceanApp() {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
       saveSettings(next);
-      if (patch.language && patch.language !== prev.language) setLanguage(patch.language).catch(() => {});
+      if (patch.language && patch.language !== prev.language) setOceanLanguage(patch.language).catch(() => {});
       return next;
     });
   }, []);
@@ -359,9 +372,9 @@ export function OceanApp() {
     if (!f) return '';
     const v = sampleField(f.values, f.grid, lon, lat);
     if (!Number.isFinite(v)) return '';
-    if (layerRef.current === 'waveperiod') return `${v.toFixed(1)} s`;
+    if (layerRef.current === 'waveperiod') return `${v.toFixed(1)} ${oct('unitSec')}`;
     if (layerRef.current === 'seatemp') return `${v.toFixed(1)} °C`;
-    return `${v.toFixed(1)} m`;
+    return `${v.toFixed(1)} ${oct('unitM')}`;
   }, []);
 
   const forecastHour = hours[clampedHourIdx] ?? 0;
@@ -373,7 +386,8 @@ export function OceanApp() {
   const sstC = marine?.sstC[marineIdx];
   const curMs = marine?.currentSpeedMs[marineIdx];
   const curDir = marine?.currentDirDeg[marineIdx];
-  const surf = useMemo(() => surfQualityLabel(waveM ?? NaN, periodS ?? NaN), [waveM, periodS]);
+  const surf = useMemo(() => surfQualityLabel(waveM ?? NaN, periodS ?? NaN), [waveM, periodS, lang]);
+  const sources = useMemo(() => getOceanSources(), [lang]);
   const fmtSst = (c: number | undefined) =>
     c === undefined || !Number.isFinite(c) ? '—' : settings.temp === 'F' ? `${Math.round(c * 1.8 + 32)}°F` : `${c.toFixed(1)}°C`;
 
@@ -399,7 +413,13 @@ export function OceanApp() {
         >
           <Icon name={layer === 'waveperiod' ? 'period' : layer === 'swell' ? 'swell' : layer === 'seatemp' ? 'temperature' : 'wave'} size={20} />
           <span className="rail-sub">
-            {layer === 'waveperiod' ? 'Period' : layer === 'swell' ? 'Swell' : layer === 'seatemp' ? 'SST' : 'Waves'}
+            {layer === 'waveperiod'
+              ? oct('railPeriod')
+              : layer === 'swell'
+                ? oct('railSwell')
+                : layer === 'seatemp'
+                  ? oct('railSst')
+                  : oct('railWaves')}
           </span>
         </button>
         <button
@@ -456,33 +476,35 @@ export function OceanApp() {
           <div className="season-outlook-box">
             <div className="season-period-meta">
               <strong>{surf.label}</strong>
-              <span>Surf {surf.score}/100 · +{forecastHour}h</span>
+              <span>{oct('surfScoreHour', { score: surf.score, hour: forecastHour })}</span>
             </div>
             <div className="sister-grid-2">
               <div className="sister-tile">
-                <span>Wave / Swell</span>
-                <strong>{waveM !== undefined && Number.isFinite(waveM) ? `${waveM.toFixed(1)} m` : '—'}</strong>
+                <span>{oct('tileWaveSwell')}</span>
+                <strong>{waveM !== undefined && Number.isFinite(waveM) ? `${waveM.toFixed(1)} ${oct('unitM')}` : '—'}</strong>
                 <small>
-                  Swell: {swellM !== undefined && Number.isFinite(swellM) ? `${swellM.toFixed(1)} m` : '—'} ·{' '}
-                  {compassDir(marine?.waveDirDeg[marineIdx])}
+                  {oct('tileSwellSub', {
+                    swell: swellM !== undefined && Number.isFinite(swellM) ? `${swellM.toFixed(1)} ${oct('unitM')}` : '—',
+                    dir: compassDir(marine?.waveDirDeg[marineIdx]),
+                  })}
                 </small>
               </div>
               <div className="sister-tile">
-                <span>Peak Period</span>
-                <strong>{periodS !== undefined && Number.isFinite(periodS) ? `${periodS.toFixed(1)} s` : '—'}</strong>
-                <small>≥ 12s = clean groundswell</small>
+                <span>{oct('tilePeakPeriod')}</span>
+                <strong>{periodS !== undefined && Number.isFinite(periodS) ? `${periodS.toFixed(1)} ${oct('unitSec')}` : '—'}</strong>
+                <small>{oct('tilePeriodHint')}</small>
               </div>
               <div className="sister-tile">
-                <span>Ocean Current</span>
+                <span>{oct('tileCurrent')}</span>
                 <strong>
-                  {curMs !== undefined && Number.isFinite(curMs) ? `${(curMs * 1.944).toFixed(1)} kt` : '—'}
+                  {curMs !== undefined && Number.isFinite(curMs) ? `${(curMs * 1.944).toFixed(1)} ${oct('unitKt')}` : '—'}
                 </strong>
-                <small>Flow: {compassDir(curDir)}</small>
+                <small>{oct('tileCurrentFlow', { dir: compassDir(curDir) })}</small>
               </div>
               <div className="sister-tile">
-                <span>Water Temp (SST)</span>
+                <span>{oct('tileSst')}</span>
                 <strong>{fmtSst(sstC)}</strong>
-                <small>Open-Meteo Marine</small>
+                <small>{oct('tileSstSource')}</small>
               </div>
             </div>
           </div>
@@ -497,7 +519,7 @@ export function OceanApp() {
                   className={`season-timeline-toggle ${showSurfChart ? 'active' : ''}`}
                   onClick={() => setShowSurfChart((v) => !v)}
                 >
-                  {showSurfChart ? 'Hide 5-day surf window' : '5-day surf window'}
+                  {showSurfChart ? oct('hideSurfWindow') : oct('showSurfWindow')}
                 </button>
               </div>
               {showSurfChart && <SurfWindowChart marine={marine} />}
@@ -507,18 +529,26 @@ export function OceanApp() {
       )}
 
       <SisterScale
-        title={layer === 'waveperiod' ? 's' : layer === 'seatemp' ? '°C' : 'm'}
+        title={layer === 'waveperiod' ? oct('unitSec') : layer === 'seatemp' ? '°C' : oct('unitM')}
         description={
-          layer === 'waveperiod' ? 'Wave period (s)' : layer === 'seatemp' ? 'Water temperature (°C)' : 'Wave height (m)'
+          layer === 'waveperiod'
+            ? oct('scalePeriodDesc')
+            : layer === 'seatemp'
+              ? oct('scaleSstDesc')
+              : layer === 'swell'
+                ? oct('scaleSwellDesc')
+                : oct('scaleWaveDesc')
         }
         cells={layer === 'waveperiod' ? PERIOD_CELLS : layer === 'seatemp' ? SST_CELLS : WAVE_CELLS}
       />
 
-      <section className="season-dock" aria-label="Marine forecast timeline">
+      <section className="season-dock" aria-label={oct('timelineAria')}>
         <div className="season-slider-row">
           <div className="season-period-label">
-            <span>+{forecastHour}h</span>
-            <small>GFS-Wave 0.25° {manifest?.dir ? `· ${manifest.dir.slice(0, 8)}` : ''}</small>
+            <span>{oct('forecastHourOffset', { hour: forecastHour })}</span>
+            <small>
+              {oct('layerSourceGfsWave')} {manifest?.dir ? `· ${manifest.dir.slice(0, 8)}` : ''}
+            </small>
           </div>
           {hours.length > 1 && (
             <input
@@ -529,7 +559,7 @@ export function OceanApp() {
               step={1}
               value={clampedHourIdx}
               onChange={(e) => setHourIdx(Number(e.target.value))}
-              aria-label="Forecast hour"
+              aria-label={oct('forecastHourAria')}
             />
           )}
         </div>
@@ -541,7 +571,7 @@ export function OceanApp() {
             <div className="drawer-handle" />
             <div className="season-drawer-head">
               <h3>{t('layers')}</h3>
-              <button type="button" className="icon-btn" onClick={() => setDrawer('none')}>
+              <button type="button" className="icon-btn" onClick={() => setDrawer('none')} aria-label={t('close')}>
                 <Icon name="close" size={18} />
               </button>
             </div>
@@ -549,10 +579,10 @@ export function OceanApp() {
               <div className="season-layer-grid">
                 {(
                   [
-                    ['wave', 'wave', 'Significant Wave Height', 'GFS-Wave 0.25°'],
-                    ['swell', 'swell', 'Primary Swell Height', 'GFS-Wave 0.25°'],
-                    ['waveperiod', 'period', 'Peak Wave Period', 'GFS-Wave 0.25°'],
-                    ['seatemp', 'temperature', 'Sea Surface Temp', 'GFS-Wave 0.25°'],
+                    ['wave', 'wave', oct('layerWave'), oct('layerSourceGfsWave')],
+                    ['swell', 'swell', oct('layerSwell'), oct('layerSourceGfsWave')],
+                    ['waveperiod', 'period', oct('layerWavePeriod'), oct('layerSourceGfsWave')],
+                    ['seatemp', 'temperature', oct('layerSeaTemp'), oct('layerSourceGfsWave')],
                   ] as const
                 ).map(([id, icon, label, src]) => (
                   <button
@@ -602,12 +632,12 @@ export function OceanApp() {
       <SisterSettingsDrawer
         open={drawer === 'settings'}
         appId="ocean"
-        appName="The Ocean, Probably"
-        subtitle="Currents, Surf & Marine"
+        appName={oct('appName')}
+        subtitle={oct('subtitle')}
         settings={settings}
         showShortcuts={mouse}
         shortcuts={[{ keys: ['Esc'], label: t('close') }]}
-        sources={OCEAN_SOURCES}
+        sources={sources}
         onUpdate={updateSettings}
         onClose={() => setDrawer('none')}
       />

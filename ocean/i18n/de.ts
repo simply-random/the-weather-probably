@@ -1,0 +1,75 @@
+import type { OceanMessages } from './en';
+
+export const messages: OceanMessages = {
+  appName: 'The Ocean, Probably',
+  title: 'The Ocean, Probably — Strömungen, Brandung & Meer',
+  subtitle: 'Strömungen, Brandung & Meer',
+
+  railWaves: 'Wellen',
+  railSwell: 'Dünung',
+  railPeriod: 'Periode',
+  railSst: 'SST',
+
+  layerWave: 'Signifikante Wellenhöhe',
+  layerSwell: 'Primäre Dünungshöhe',
+  layerWavePeriod: 'Peak-Wellenperiode',
+  layerSeaTemp: 'Meeresoberflächentemperatur',
+  layerSourceGfsWave: 'GFS-Wave 0,25°',
+
+  unitM: 'm',
+  unitSec: 's',
+  unitKt: 'kn',
+  scaleWaveDesc: 'Wellenhöhe (m)',
+  scaleSwellDesc: 'Primäre Dünungshöhe (m)',
+  scalePeriodDesc: 'Wellenperiode (s)',
+  scaleSstDesc: 'Wassertemperatur (°C)',
+
+  surfScoreHour: 'Surf {score}/100 · +{hour}h',
+  surfFlatInland: 'Flach / Binnenland',
+  surfCleanGroundswell: 'Saubere Grunddünung',
+  surfGood: 'Gute Brandung',
+  surfFairChoppy: 'Mäßig / Kabbelig',
+  surfCalmFlat: 'Ruhig / Flach',
+
+  tileWaveSwell: 'Welle / Dünung',
+  tileSwellSub: 'Dünung: {swell} · {dir}',
+  tilePeakPeriod: 'Peak-Periode',
+  tilePeriodHint: '≥ 12 s = saubere Grunddünung',
+  tileCurrent: 'Meeresströmung',
+  tileCurrentFlow: 'Strömung: {dir}',
+  tileSst: 'Wassertemp. (SST)',
+  tileSstSource: 'Open-Meteo Marine',
+
+  tideStation: 'NOAA-Gezeiten · {name}',
+  tideDistance: '{km} km',
+  tideCurveAria: '24-Stunden-Gezeitenkurve',
+  tideMinus3h: '-3h',
+  tidePlus21h: '+21h',
+  tideNow: 'Jetzt ({height})',
+
+  showSurfWindow: '5-Tage-Surffenster',
+  hideSurfWindow: '5-Tage-Surffenster ausblenden',
+  surfWindowTitle: '5-Tage-Surffenster',
+  surfWindowBest: 'Beste Zeit: {time} ({score}/100)',
+  surfWindowBarTitle: '{time}: {wave} m (Surf {score}/100)',
+
+  timelineAria: 'Zeitleiste der Meeresvorhersage',
+  forecastHourAria: 'Vorhersagestunde',
+  forecastHourOffset: '+{hour}h',
+
+  dirN: 'N',
+  dirNE: 'NO',
+  dirE: 'O',
+  dirSE: 'SO',
+  dirS: 'S',
+  dirSW: 'SW',
+  dirW: 'W',
+  dirNW: 'NW',
+
+  sourceGfsName: 'NOAA GFS-Wave 0,25°',
+  sourceGfsAgency: 'US-Regierung (Gemeinfrei)',
+  sourceGfsScope: 'Globale 7-Tage-Raster für signifikante Wellenhöhe, Primärdünung und Peak-Periode',
+  sourceOpenMeteoName: 'Open-Meteo Marine',
+  sourceOpenMeteoAgency: 'CC BY 4.0',
+  sourceOpenMeteoScope: 'Stündliche Meeresströmungsgeschwindigkeit/-richtung, SST und Dünungsaufschlüsselung für jeden Küstenpunkt',
+};

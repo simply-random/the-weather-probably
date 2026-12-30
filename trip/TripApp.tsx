@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SisterSavedDrawer, SisterScale, SisterSettingsDrawer } from '../shared/SisterDrawerParts';
 import { Icon } from '../src/components/Icon';
 import { TopBar } from '../src/components/TopBar';
-import { formatCoords, setLanguage, t } from '../src/i18n';
+import { formatCoords, locale, t } from '../src/i18n';
 import { createUserLocationElement } from '../src/map/mapMarkers';
 import { useClickOutside } from '../src/state/useClickOutside';
 import { useMouse } from '../src/state/useDesktop';
@@ -35,9 +35,10 @@ import {
   fetchTripOverlayField,
   fetchTripOverlayManifest,
   fetchWeekendRankings,
+  getTripSources,
+  hazardLevelLabel,
   hazardReasonLabel,
   scanDepartureWindows,
-  TRIP_SOURCES,
   tripToGeoJson,
   type DepartureSlot,
   type TripCorridor,
@@ -46,6 +47,7 @@ import {
   type TripPlan,
   type WeekendCandidate,
 } from './data/client';
+import { setTripLanguage, trt, useTripLanguage } from './i18n';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
@@ -55,12 +57,6 @@ type TimeMode = 'depart' | 'arrive';
 
 const MAX_DEPART_HOURS = 48;
 const RETURN_STAYS = [0, 24, 48, 72] as const;
-
-const HAZARD_CELLS = [
-  { label: 'Clear', colour: '#14b8a6', ink: '#0f172a' },
-  { label: 'Caution', colour: '#f59e0b', ink: '#0f172a' },
-  { label: 'Severe', colour: '#ef4444', ink: '#ffffff' },
-];
 
 function createTripPinElement(letter: 'A' | 'B'): HTMLDivElement {
   const el = document.createElement('div');
@@ -95,10 +91,11 @@ function formatDuration(hours: number): string {
   const mins = Math.max(1, Math.round(hours * 60));
   const h = Math.floor(mins / 60);
   const m = mins % 60;
-  return h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
+  return h > 0 ? (m > 0 ? trt('durHM', { h, m }) : trt('durH', { h })) : trt('durM', { m });
 }
 
 export function TripApp() {
+  const lang = useTripLanguage();
   const init = useRef(parseTripHash());
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
   const theme = useTheme(settings.theme);
@@ -132,7 +129,7 @@ export function TripApp() {
   const [weekendLoading, setWeekendLoading] = useState(false);
 
   const [loading, setLoading] = useState(false);
-  const [bestAdvice, setBestAdvice] = useState<string | null>(null);
+  const [bestAdvice, setBestAdvice] = useState<{ daytimeOnly: boolean; slot: DepartureSlot } | null>(null);
   const [drawer, setDrawer] = useState<DrawerKind>('none');
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null);
   const [anchorNowMs] = useState(() => Date.now());
@@ -307,15 +304,9 @@ export function TripApp() {
       setTimeMode('depart');
       setViewingReturn(false);
       setDepartHours(best.offsetHours);
-      const clock = formatClock(best.departMs, settings.hour24, originZone);
-      const day = formatWeekday(best.departMs, originZone);
-      setBestAdvice(
-        best.offsetHours === 0
-          ? `Best ${daytimeOnly ? 'daytime ' : ''}window: Leave now (${best.worstHazard}, avg ${best.avgRain}% rain)`
-          : `Best ${daytimeOnly ? 'daytime ' : ''}window: ${day} ${clock} (+${best.offsetHours}h · ${best.worstHazard}, ${best.avgRain}% rain)`,
-      );
+      setBestAdvice({ daytimeOnly, slot: best });
     },
-    [departureSlots, originZone, settings.hour24],
+    [departureSlots, originZone],
   );
 
   // Initialize MapLibre map
@@ -491,7 +482,7 @@ export function TripApp() {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
       saveSettings(next);
-      if (patch.language && patch.language !== prev.language) setLanguage(patch.language).catch(() => {});
+      if (patch.language && patch.language !== prev.language) setTripLanguage(patch.language).catch(() => {});
       return next;
     });
   }, []);
@@ -524,7 +515,7 @@ export function TripApp() {
   const fmtTemp = (c: number | null) =>
     c === null || !Number.isFinite(c) ? '—' : `${Math.round(convertTemp(c, settings.temp))}°${settings.temp}`;
   const fmtDist = (km: number) =>
-    miles ? `${Math.round(km / KM_PER_MILE)} mi` : `${Math.round(km)} km`;
+    miles ? trt('unitMi', { v: Math.round(km / KM_PER_MILE) }) : trt('unitKm', { v: Math.round(km) });
   const fmtWindKmh = (kmh: number | null) => {
     if (kmh === null || !Number.isFinite(kmh)) return '—';
     const ms = kmh / 3.6;
@@ -534,8 +525,74 @@ export function TripApp() {
     if (m === null || !Number.isFinite(m)) return null;
     const km = m / 1000;
     if (km >= 10) return null;
-    return miles ? `${(km / KM_PER_MILE).toFixed(1)} mi` : `${km.toFixed(1)} km`;
+    return miles ? trt('unitMi', { v: (km / KM_PER_MILE).toFixed(1) }) : trt('unitKm', { v: km.toFixed(1) });
   };
+
+  const hazardCells = useMemo(
+    () => [
+      { label: trt('hazard.clear'), colour: '#14b8a6', ink: '#0f172a' },
+      { label: trt('hazard.caution'), colour: '#f59e0b', ink: '#0f172a' },
+      { label: trt('hazard.severe'), colour: '#ef4444', ink: '#ffffff' },
+    ],
+    [lang],
+  );
+  const sources = useMemo(() => getTripSources(), [lang]);
+
+  const formatRouteLabel = (alt: TripPlan) => {
+    const base = alt.isFallback ? trt('routeDirect') : alt.routeId === 0 ? trt('routeFastest') : trt('routeAlt', { n: alt.routeId });
+    return viewingReturn && returnStayHours > 0 ? trt('routeReturn', { label: base }) : base;
+  };
+
+  const bestAdviceText = useMemo(() => {
+    if (!bestAdvice) return null;
+    const { daytimeOnly, slot } = bestAdvice;
+    const hazard = hazardLevelLabel(slot.worstHazard);
+    if (slot.offsetHours === 0) {
+      return trt(daytimeOnly ? 'adviceDayNow' : 'adviceAnyNow', { hazard, rain: slot.avgRain });
+    }
+    const clock = formatClock(slot.departMs, settings.hour24, originZone);
+    const day = formatWeekday(slot.departMs, originZone);
+    return trt(daytimeOnly ? 'adviceDayLater' : 'adviceAnyLater', {
+      day,
+      clock,
+      hours: slot.offsetHours,
+      hazard,
+      rain: slot.avgRain,
+    });
+  }, [bestAdvice, settings.hour24, originZone, lang]);
+
+  const formatWeekendSummary = (item: WeekendCandidate) => {
+    switch (item.summaryKey) {
+      case 'wet':
+        return trt('weekendWet');
+      case 'breezy':
+        return trt('weekendBreezy');
+      case 'dry':
+        return trt('weekendDryClear');
+      case 'fair':
+        return trt('weekendMostlyFair');
+      default:
+        return item.summary;
+    }
+  };
+
+  const weekendDatesLabel = useMemo(() => {
+    const first = weekendList[0];
+    if (!first) return trt('savedPlaces');
+    if (first.weekendDates?.length) {
+      return first.weekendDates
+        .map((iso) =>
+          new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale(), {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            timeZone: 'UTC',
+          }),
+        )
+        .join(' – ');
+    }
+    return first.datesLabel;
+  }, [weekendList, lang]);
 
   const activeOriginLabel = viewingReturn && returnStayHours > 0 ? dest.label : origin.label;
   const activeDestLabel = viewingReturn && returnStayHours > 0 ? origin.label : dest.label;
@@ -562,19 +619,19 @@ export function TripApp() {
             setOrigin(dest);
             setDest(origin);
           }}
-          title="Swap start and destination"
+          title={trt('swapTitle')}
         >
           <Icon name="streamlines" size={20} />
-          <span className="rail-sub">Swap</span>
+          <span className="rail-sub">{trt('swap')}</span>
         </button>
         <button
           type="button"
           className={`rail-btn ${overlay !== 'none' ? 'rail-on' : ''}`}
           onClick={() => setOverlay((o) => (o === 'none' ? 'precip' : o === 'precip' ? 'wind' : 'none'))}
-          title="Toggle live GFS weather overlay (Off / Precip / Wind)"
+          title={trt('overlayTitle')}
         >
           <Icon name={overlay === 'wind' ? 'wind' : 'precipitation'} size={20} />
-          <span className="rail-sub">{overlay === 'none' ? 'Layer' : overlay === 'precip' ? 'Rain' : 'Wind'}</span>
+          <span className="rail-sub">{overlay === 'none' ? trt('overlayOff') : overlay === 'precip' ? trt('overlayRain') : trt('overlayWind')}</span>
         </button>
         <button
           type="button"
@@ -594,7 +651,7 @@ export function TripApp() {
         </div>
       </aside>
 
-      <aside className="season-card" aria-label="Trip weather corridor">
+      <aside className="season-card" aria-label={trt('corridorAria')}>
         <div className="season-card-head">
           <div>
             <h2>
@@ -602,8 +659,8 @@ export function TripApp() {
             </h2>
             <div className="season-card-sub">
               {plan
-                ? `${fmtDist(plan.distanceKm)} · ${formatDuration(plan.durationHours)} drive`
-                : 'Routing…'}
+                ? trt('driveSummary', { dist: fmtDist(plan.distanceKm), dur: formatDuration(plan.durationHours) })
+                : trt('routing')}
               {plan && (
                 <>
                   {' · '}
@@ -614,7 +671,7 @@ export function TripApp() {
             </div>
             {plan?.isFallback && (
               <div className="trip-badge-row">
-                <span className="trip-badge trip-badge-muted">Direct estimate (road router unavailable)</span>
+                <span className="trip-badge trip-badge-muted">{trt('fallbackNotice')}</span>
               </div>
             )}
           </div>
@@ -622,7 +679,7 @@ export function TripApp() {
             <button
               type="button"
               className="icon-btn"
-              title="Save destination"
+              title={trt('saveDest')}
               onClick={() => {
                 const next = toggleFavorite(favorites, { name: dest.label, subtitle: dest.subtitle, lon: dest.lon, lat: dest.lat });
                 setFavorites(next);
@@ -643,7 +700,7 @@ export function TripApp() {
               setPickTarget('origin');
             }}
           >
-            Set A
+            {trt('tabSetA')}
           </button>
           <button
             type="button"
@@ -653,21 +710,21 @@ export function TripApp() {
               setPickTarget('dest');
             }}
           >
-            Set B
+            {trt('tabSetB')}
           </button>
           <button
             type="button"
             className={`season-chip ${cardTab === 'weekend' ? 'active' : ''}`}
             onClick={() => setCardTab('weekend')}
           >
-            Weekend ({favorites.length})
+            {trt('tabWeekend', { count: favorites.length })}
           </button>
         </div>
 
         {cardTab === 'route' ? (
           <>
             {allPlans.length > 1 && (
-              <div className="trip-alt-row" aria-label="Alternative routes">
+              <div className="trip-alt-row" aria-label={trt('altRoutesAria')}>
                 {allPlans.map((alt, idx) => (
                   <button
                     key={alt.routeId}
@@ -679,7 +736,7 @@ export function TripApp() {
                     }}
                   >
                     <span>
-                      {alt.label} · {formatDuration(alt.durationHours)}
+                      {formatRouteLabel(alt)} · {formatDuration(alt.durationHours)}
                     </span>
                     <span className={`trip-dot trip-dot-${alt.worstHazard}`} />
                   </button>
@@ -689,19 +746,19 @@ export function TripApp() {
 
             <div className="season-outlook-box">
               <div className="season-period-meta">
-                <strong>48h Departure Outlook</strong>
+                <strong>{trt('outlookTitle')}</strong>
                 <span>
                   {loading
-                    ? 'Updating…'
+                    ? trt('updating')
                     : plan
-                      ? `${plan.worstHazard.toUpperCase()}${plan.topReason ? ` · ${hazardReasonLabel(plan.topReason)}` : ''}`
+                      ? `${hazardLevelLabel(plan.worstHazard).toUpperCase()}${plan.topReason ? ` · ${hazardReasonLabel(plan.topReason)}` : ''}`
                       : '—'}
                 </span>
               </div>
 
               {departureSlots.length > 0 && (
                 <>
-                  <div className="trip-heatmap" role="list" aria-label="48 hour departure risk strip">
+                  <div className="trip-heatmap" role="list" aria-label={trt('heatmapAria')}>
                     {departureSlots.map((slot) => {
                       const color =
                         slot.worstHazard === 'severe'
@@ -711,7 +768,7 @@ export function TripApp() {
                             : '#14b8a6';
                       const heightPct = Math.max(24, Math.min(100, Math.round((slot.score / 150) * 100)));
                       const isActive = Math.round(effectiveDepartHours) === slot.offsetHours;
-                      const label = `${formatWeekday(slot.departMs, activeStartZone)} ${formatClock(slot.departMs, settings.hour24, activeStartZone)} · ${slot.worstHazard}${slot.topReason ? ` (${hazardReasonLabel(slot.topReason)})` : ''}`;
+                      const label = `${formatWeekday(slot.departMs, activeStartZone)} ${formatClock(slot.departMs, settings.hour24, activeStartZone)} · ${hazardLevelLabel(slot.worstHazard)}${slot.topReason ? ` (${hazardReasonLabel(slot.topReason)})` : ''}`;
                       return (
                         <button
                           key={slot.offsetHours}
@@ -730,11 +787,11 @@ export function TripApp() {
                     })}
                   </div>
                   <div className="trip-heat-legend">
-                    <span>Now</span>
-                    <span>+12h</span>
-                    <span>+24h</span>
-                    <span>+36h</span>
-                    <span>+48h</span>
+                    <span>{trt('now')}</span>
+                    <span>{trt('plusHours', { h: 12 })}</span>
+                    <span>{trt('plusHours', { h: 24 })}</span>
+                    <span>{trt('plusHours', { h: 36 })}</span>
+                    <span>{trt('plusHours', { h: 48 })}</span>
                   </div>
                 </>
               )}
@@ -745,7 +802,11 @@ export function TripApp() {
                     const isSelected = selectedStopIdx === s.index;
                     const visLabel = fmtVis(s.visibilityM);
                     const legName =
-                      s.index === 0 ? 'Start' : s.index === plan.stops.length - 1 ? 'Arrive' : `Leg ${s.index}`;
+                      s.index === 0
+                        ? trt('stopStart')
+                        : s.index === plan.stops.length - 1
+                          ? trt('stopArrive')
+                          : trt('stopLeg', { n: s.index });
                     const stopClock = formatClock(s.etaMs, settings.hour24, s.index === plan.stops.length - 1 ? activeEndZone : activeStartZone);
                     return (
                       <button
@@ -762,7 +823,7 @@ export function TripApp() {
                             <span className={`trip-dot trip-dot-${s.hazard}`} />
                             <strong>{legName}</strong>
                             <span style={{ color: 'var(--muted)' }}>{stopClock}</span>
-                            {s.isDay === false && <span title="Night driving">☾</span>}
+                            {s.isDay === false && <span title={trt('nightDriving')}>☾</span>}
                           </span>
                           <strong>
                             {fmtTemp(s.tempC)} · {s.precipProb ?? 0}%
@@ -776,11 +837,15 @@ export function TripApp() {
                               </span>
                             ))}
                             {s.crosswindKmh !== null && s.crosswindKmh >= 20 && (
-                              <span>X-wind {fmtWindKmh(s.crosswindKmh)}</span>
+                              <span>{trt('metaCrosswind', { wind: fmtWindKmh(s.crosswindKmh) })}</span>
                             )}
-                            {s.snowfallCm !== null && s.snowfallCm > 0 && <span>Snow {s.snowfallCm.toFixed(1)} cm</span>}
-                            {visLabel && <span>Vis {visLabel}</span>}
-                            {isSelected && s.gustKmh !== null && <span>Gust {fmtWindKmh(s.gustKmh)}</span>}
+                            {s.snowfallCm !== null && s.snowfallCm > 0 && (
+                              <span>{trt('metaSnow', { cm: s.snowfallCm.toFixed(1) })}</span>
+                            )}
+                            {visLabel && <span>{trt('metaVis', { vis: visLabel })}</span>}
+                            {isSelected && s.gustKmh !== null && (
+                              <span>{trt('metaGust', { wind: fmtWindKmh(s.gustKmh) })}</span>
+                            )}
                           </div>
                         )}
                       </button>
@@ -791,7 +856,7 @@ export function TripApp() {
             </div>
 
             <div className="trip-return-bar">
-              <span>Return leg:</span>
+              <span>{trt('returnLeg')}</span>
               <div className="trip-mode-pills">
                 {RETURN_STAYS.map((hrs) => (
                   <button
@@ -803,7 +868,7 @@ export function TripApp() {
                       if (hrs === 0) setViewingReturn(false);
                     }}
                   >
-                    {hrs === 0 ? 'Off' : `+${hrs}h`}
+                    {hrs === 0 ? trt('returnOff') : trt('plusHours', { h: hrs })}
                   </button>
                 ))}
               </div>
@@ -814,7 +879,7 @@ export function TripApp() {
                   onClick={() => setViewingReturn((v) => !v)}
                 >
                   <span className={`trip-dot trip-dot-${returnSummaryPlan.worstHazard}`} style={{ display: 'inline-block', marginRight: 5 }} />
-                  {viewingReturn ? 'Outbound' : 'View return'}
+                  {viewingReturn ? trt('viewOutbound') : trt('viewReturn')}
                 </button>
               )}
             </div>
@@ -827,7 +892,7 @@ export function TripApp() {
                 disabled={!departureSlots.length}
                 onClick={() => handleOptimizeDeparture(true)}
               >
-                Best daytime
+                {trt('bestDaytime')}
               </button>
               <button
                 type="button"
@@ -836,21 +901,19 @@ export function TripApp() {
                 disabled={!departureSlots.length}
                 onClick={() => handleOptimizeDeparture(false)}
               >
-                Best any hour
+                {trt('bestAnyHour')}
               </button>
             </div>
-            {bestAdvice && <p className="season-note">{bestAdvice}</p>}
+            {bestAdviceText && <p className="season-note">{bestAdviceText}</p>}
           </>
         ) : (
           <div className="season-outlook-box">
             <div className="season-period-meta">
-              <strong>Weekend Destination Finder</strong>
-              <span>{weekendLoading ? 'Ranking…' : weekendList[0]?.datesLabel ?? 'Saved Places'}</span>
+              <strong>{trt('weekendTitle')}</strong>
+              <span>{weekendLoading ? trt('weekendRanking') : weekendDatesLabel}</span>
             </div>
             {!favorites.length ? (
-              <p className="season-note">
-                Star a few destinations (or open Saved Places) to rank which trip has the best upcoming weekend weather.
-              </p>
+              <p className="season-note">{trt('weekendEmpty')}</p>
             ) : (
               <div className="trip-weekend-list">
                 {weekendList.map((item) => {
@@ -862,7 +925,7 @@ export function TripApp() {
                         <div>
                           <strong>{item.place.name}</strong>
                           <div style={{ fontSize: 11, color: 'var(--muted)' }}>
-                            {fmtDist(item.distanceKm)} · ~{formatDuration(item.driveHours)} · {item.summary}
+                            {fmtDist(item.distanceKm)} · ~{formatDuration(item.driveHours)} · {formatWeekendSummary(item)}
                           </div>
                         </div>
                         <span className="trip-weekend-score" style={{ background: badgeBg }}>
@@ -873,8 +936,8 @@ export function TripApp() {
                         <span>
                           {fmtTemp(item.minTempC)} – {fmtTemp(item.maxTempC)}
                         </span>
-                        <span>Rain {item.maxPrecipProb ?? 0}%</span>
-                        {item.maxGustKmh !== null && <span>Gust {fmtWindKmh(item.maxGustKmh)}</span>}
+                        <span>{trt('weekendRain', { pct: item.maxPrecipProb ?? 0 })}</span>
+                        {item.maxGustKmh !== null && <span>{trt('metaGust', { wind: fmtWindKmh(item.maxGustKmh) })}</span>}
                       </div>
                       <button
                         type="button"
@@ -889,7 +952,7 @@ export function TripApp() {
                           setCardTab('route');
                         }}
                       >
-                        Plan drive →
+                        {trt('planDrive')}
                       </button>
                     </div>
                   );
@@ -900,24 +963,24 @@ export function TripApp() {
         )}
       </aside>
 
-      <SisterScale title="Road" description="Driving weather hazard" cells={HAZARD_CELLS} />
+      <SisterScale title={trt('scaleTitle')} description={trt('scaleDesc')} cells={hazardCells} />
 
-      <section className="season-dock" aria-label="Departure time offset">
+      <section className="season-dock" aria-label={trt('dockAria')}>
         <div className="trip-dock-head">
           <div className="season-period-label">
             <span>
               {viewingReturn && returnStayHours > 0
-                ? `Return leg (+${departHours + returnStayHours}h)`
+                ? trt('dockReturn', { h: departHours + returnStayHours })
                 : timeMode === 'arrive'
-                  ? `Arrive in +${departHours}h`
+                  ? trt('dockArriveIn', { h: departHours })
                   : departHours === 0
-                    ? 'Leave Now'
-                    : `Leave in +${departHours}h`}
+                    ? trt('dockLeaveNow')
+                    : trt('dockLeaveIn', { h: departHours })}
             </span>
             <small>
               {plan
                 ? `${formatWeekday(plan.departMs, activeStartZone)} ${formatClock(plan.departMs, settings.hour24, activeStartZone)} → ${formatClock(plan.arriveMs, settings.hour24, activeEndZone)}`
-                : 'Time-shifted weather along route'}
+                : trt('dockFallback')}
             </small>
           </div>
           <div className="trip-mode-pills">
@@ -926,7 +989,7 @@ export function TripApp() {
               className={timeMode === 'depart' ? 'active' : ''}
               onClick={() => setTimeMode('depart')}
             >
-              Depart
+              {trt('modeDepart')}
             </button>
             <button
               type="button"
@@ -938,7 +1001,7 @@ export function TripApp() {
                 }
               }}
             >
-              Arrive by
+              {trt('modeArriveBy')}
             </button>
           </div>
         </div>
@@ -951,7 +1014,7 @@ export function TripApp() {
             step={1}
             value={departHours}
             onChange={(e) => setDepartHours(Number(e.target.value))}
-            aria-label="Departure offset in hours"
+            aria-label={trt('sliderAria')}
           />
         </div>
       </section>
@@ -981,12 +1044,12 @@ export function TripApp() {
       <SisterSettingsDrawer
         open={drawer === 'settings'}
         appId="trip"
-        appName="The Trip, Probably"
-        subtitle="Route & Weekend Weather"
+        appName={trt('title')}
+        subtitle={trt('subtitle')}
         settings={settings}
         showShortcuts={mouse}
         shortcuts={[{ keys: ['Esc'], label: t('close') }]}
-        sources={TRIP_SOURCES}
+        sources={sources}
         onUpdate={updateSettings}
         onClose={() => setDrawer('none')}
       />

@@ -2,6 +2,7 @@ import type { SourceCredit } from '../../shared/SisterDrawerParts';
 import { decodeField } from '../../src/weather/fieldData';
 import type { RampTexels } from '../../src/weather/ramps';
 import type { WeatherGrid } from '../../src/weather/types';
+import { oct } from '../i18n';
 
 export type OceanLayer = 'wave' | 'swell' | 'waveperiod' | 'seatemp';
 
@@ -78,19 +79,45 @@ export const OCEAN_SOURCES: readonly SourceCredit[] = [
   },
 ];
 
+export function getOceanSources(): SourceCredit[] {
+  return [
+    {
+      id: 'gfs-wave',
+      name: oct('sourceGfsName'),
+      agency: oct('sourceGfsAgency'),
+      scope: oct('sourceGfsScope'),
+      url: 'https://polar.ncep.noaa.gov/waves/',
+    },
+    {
+      id: 'open-meteo-marine',
+      name: oct('sourceOpenMeteoName'),
+      agency: oct('sourceOpenMeteoAgency'),
+      scope: oct('sourceOpenMeteoScope'),
+      url: 'https://open-meteo.com/en/docs/marine-weather-api',
+    },
+  ];
+}
+
 export function surfQualityLabel(waveM: number, periodS: number): { score: number; label: string } {
-  if (!Number.isFinite(waveM) || !Number.isFinite(periodS)) return { score: 0, label: 'Flat / Inland' };
+  if (!Number.isFinite(waveM) || !Number.isFinite(periodS)) return { score: 0, label: oct('surfFlatInland') };
   const heightScore = waveM < 0.3 ? 15 : waveM <= 2.5 ? 70 + (waveM / 2.5) * 30 : Math.max(30, 100 - (waveM - 2.5) * 18);
   const periodBonus = periodS >= 12 ? 20 : periodS >= 8 ? 10 : -10;
   const score = Math.round(Math.max(0, Math.min(100, heightScore * 0.8 + periodBonus)));
-  const label = score >= 80 ? 'Clean Groundswell' : score >= 60 ? 'Good Surf' : score >= 35 ? 'Fair / Choppy' : 'Calm / Flat';
+  const label =
+    score >= 80
+      ? oct('surfCleanGroundswell')
+      : score >= 60
+        ? oct('surfGood')
+        : score >= 35
+          ? oct('surfFairChoppy')
+          : oct('surfCalmFlat');
   return { score, label };
 }
 
 export function compassDir(deg: number | undefined): string {
   if (deg === undefined || !Number.isFinite(deg)) return '—';
-  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-  return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+  const dirs = ['dirN', 'dirNE', 'dirE', 'dirSE', 'dirS', 'dirSW', 'dirW', 'dirNW'] as const;
+  return oct(dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8]);
 }
 
 async function gunzipIfNeeded(buf: ArrayBuffer): Promise<ArrayBuffer> {

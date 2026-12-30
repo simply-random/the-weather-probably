@@ -1,0 +1,75 @@
+import type { OceanMessages } from './en';
+
+export const messages: OceanMessages = {
+  appName: 'The Ocean, Probably',
+  title: 'The Ocean, Probably — 海流・サーフ・海洋予報',
+  subtitle: '海流・サーフ・海洋',
+
+  railWaves: '波高',
+  railSwell: 'うねり',
+  railPeriod: '周期',
+  railSst: '水温',
+
+  layerWave: '有義波高',
+  layerSwell: '主うねり波高',
+  layerWavePeriod: 'ピーク波周期',
+  layerSeaTemp: '海面水温',
+  layerSourceGfsWave: 'GFS-Wave 0.25°',
+
+  unitM: 'm',
+  unitSec: '秒',
+  unitKt: 'kt',
+  scaleWaveDesc: '波高 (m)',
+  scaleSwellDesc: '主うねり波高 (m)',
+  scalePeriodDesc: '波周期 (秒)',
+  scaleSstDesc: '海面水温 (°C)',
+
+  surfScoreHour: 'サーフ {score}/100 · +{hour}時間',
+  surfFlatInland: 'フラット / 内陸',
+  surfCleanGroundswell: 'クリーンなグランドスウェル',
+  surfGood: 'グッドサーフ',
+  surfFairChoppy: '普通 / チョッピー',
+  surfCalmFlat: '穏やか / フラット',
+
+  tileWaveSwell: '波高 / うねり',
+  tileSwellSub: 'うねり: {swell} · {dir}',
+  tilePeakPeriod: 'ピーク周期',
+  tilePeriodHint: '12秒以上 = クリーンなうねり',
+  tileCurrent: '海流',
+  tileCurrentFlow: '流向: {dir}',
+  tileSst: '海面水温 (SST)',
+  tileSstSource: 'Open-Meteo Marine',
+
+  tideStation: 'NOAA 潮位 · {name}',
+  tideDistance: '{km} km',
+  tideCurveAria: '24時間潮位グラフ',
+  tideMinus3h: '-3時間',
+  tidePlus21h: '+21時間',
+  tideNow: '現在 ({height})',
+
+  showSurfWindow: '5日間サーフ予測',
+  hideSurfWindow: '5日間サーフ予測を閉じる',
+  surfWindowTitle: '5日間サーフ予測',
+  surfWindowBest: '最適: {time} ({score}/100)',
+  surfWindowBarTitle: '{time}: {wave} m (サーフ {score}/100)',
+
+  timelineAria: '海洋予報タイムライン',
+  forecastHourAria: '予報時刻',
+  forecastHourOffset: '+{hour}時間',
+
+  dirN: '北',
+  dirNE: '北東',
+  dirE: '東',
+  dirSE: '南東',
+  dirS: '南',
+  dirSW: '南西',
+  dirW: '西',
+  dirNW: '北西',
+
+  sourceGfsName: 'NOAA GFS-Wave 0.25°',
+  sourceGfsAgency: '米国政府パブリックドメイン',
+  sourceGfsScope: '世界7日間の有義波高・主うねり・ピーク周期グリッド',
+  sourceOpenMeteoName: 'Open-Meteo Marine',
+  sourceOpenMeteoAgency: 'CC BY 4.0',
+  sourceOpenMeteoScope: '任意の沿岸地点における毎時の海流速度・流向、海面水温、うねり成分',
+};

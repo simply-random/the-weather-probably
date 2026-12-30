@@ -1,0 +1,80 @@
+export const messages = {
+  'hub.title': 'Probably — Earth & Weather Suite',
+  'hub.subtitle': 'Hours to centuries · WebGL2 maps · Shared Saved Places · 9 languages',
+  'hub.themeAuto': 'Auto',
+  'hub.themeLight': 'Light',
+  'hub.themeDark': 'Dark',
+  'hub.language': 'Language',
+  'hub.languageAuto': 'Auto',
+  'hub.allRights': 'All rights reserved.',
+  'hub.group.time': 'Time Trilogy — Hours to Centuries',
+  'hub.group.earth': 'Earth Systems — Sky, Ocean, Air & Ground',
+  'hub.group.plan': 'Planning & Travel',
+
+  'switcher.allApps': 'All Apps',
+  'switcher.suite': 'Probably Suite',
+  'switcher.hub': 'Hub',
+
+  'drawer.import': 'Import',
+  'drawer.export': 'Export',
+  'drawer.emptySaved': 'Tap the star on any place to save it across all Probably apps.',
+
+  'app.weather.name': 'The Weather, Probably',
+  'app.weather.horizon': 'Hours – 15 days',
+  'app.weather.tagline': 'Hourly & 15-day global forecasts, radar, satellite, wind streamlines, and NWS alerts.',
+  'app.weather.h1': 'GFS · ECMWF · HRRR · AIFS · NBM',
+  'app.weather.h2': 'WebGL2 wind particles & radar',
+  'app.weather.h3': 'Push alerts & 9 languages',
+
+  'app.season.name': 'The Season, Probably',
+  'app.season.horizon': 'Weeks 2 – 9 months',
+  'app.season.tagline': 'Subseasonal & seasonal tercile probabilities, ENSO, Polar Vortex, MJO, and 30-year history.',
+  'app.season.h1': 'GEFS 35d · C3S · CFSv2',
+  'app.season.h2': 'ENSO, MJO & Polar Vortex signals',
+  'app.season.h3': 'Historical analogs & skill',
+
+  'app.climate.name': 'The Climate, Probably',
+  'app.climate.horizon': '1950 – 2100',
+  'app.climate.tagline': 'Decades-ahead CMIP6 projections, warming stripes, extreme shifts, and climate analog cities.',
+  'app.climate.h1': 'NASA NEX-GDDP-CMIP6 (SSP2-4.5 & 5-8.5)',
+  'app.climate.h2': 'Climate analog city matcher',
+  'app.climate.h3': 'Hot days & frost-night shifts',
+
+  'app.sky.name': 'The Sky, Probably',
+  'app.sky.horizon': 'Tonight – 27 days',
+  'app.sky.tagline': 'Live OVATION aurora oval, cloud-adjusted stargazing score, solar wind, and 27-day space weather.',
+  'app.sky.h1': 'NOAA SWPC OVATION aurora + GFS clouds',
+  'app.sky.h2': 'Solar wind, Kp & G/R/S storm scales',
+  'app.sky.h3': 'Moon, twilight & meteor showers',
+
+  'app.ocean.name': 'The Ocean, Probably',
+  'app.ocean.horizon': 'Hours – 7 days',
+  'app.ocean.tagline': 'Animated global ocean currents, ground-swell & surf windows, tides, and coral heat stress.',
+  'app.ocean.h1': 'WebGL2 animated ocean current particles',
+  'app.ocean.h2': 'GFS-Wave swell, SST & marine heatwaves',
+  'app.ocean.h3': 'NOAA CO-OPS tides & surf scoring',
+
+  'app.air.name': 'The Air, Probably',
+  'app.air.horizon': 'Hours – 5 days',
+  'app.air.tagline': 'Full global AQI (PM2.5, PM10, O₃, NO₂, CO), wildfire smoke plumes, and active fire hotspots.',
+  'app.air.h1': 'NASA GEOS-CF & GEFS-Aerosols',
+  'app.air.h2': 'NASA FIRMS active fire hotspots',
+  'app.air.h3': 'Cleanest outdoor window today',
+
+  'app.ground.name': 'The Ground, Probably',
+  'app.ground.horizon': 'Live Earth hazards',
+  'app.ground.tagline': 'Real-time global earthquakes, active volcanoes, river flood gauges, and wildfire hazards.',
+  'app.ground.h1': 'USGS live earthquakes & ShakeMap',
+  'app.ground.h2': 'Volcano advisories & river flood alerts',
+  'app.ground.h3': 'Soil moisture + rainfall landslide risk',
+
+  'app.trip.name': 'The Trip, Probably',
+  'app.trip.horizon': 'Route & weekend planner',
+  'app.trip.tagline': 'Time-shifted road-trip corridor weather and weekend destination finder using live grids.',
+  'app.trip.h1': 'OSRM routing + weather at arrival time',
+  'app.trip.h2': 'Crosswind, rain, snow & visibility alerts',
+  'app.trip.h3': 'Ranks Saved Places for best weekend',
+} as const;
+
+export type HubMessageKey = keyof typeof messages;
+export type HubMessages = Record<HubMessageKey, string>;

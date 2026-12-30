@@ -1,0 +1,75 @@
+import type { OceanMessages } from './en';
+
+export const messages: OceanMessages = {
+  appName: 'The Ocean, Probably',
+  title: 'The Ocean, Probably — Courants, Houle & Mer',
+  subtitle: 'Courants, Houle & Mer',
+
+  railWaves: 'Vagues',
+  railSwell: 'Houle',
+  railPeriod: 'Période',
+  railSst: 'TSM',
+
+  layerWave: 'Hauteur significative des vagues',
+  layerSwell: 'Hauteur de houle primaire',
+  layerWavePeriod: 'Période de pic des vagues',
+  layerSeaTemp: 'Température de surface de la mer',
+  layerSourceGfsWave: 'GFS-Wave 0,25°',
+
+  unitM: 'm',
+  unitSec: 's',
+  unitKt: 'nd',
+  scaleWaveDesc: 'Hauteur des vagues (m)',
+  scaleSwellDesc: 'Hauteur de houle primaire (m)',
+  scalePeriodDesc: 'Période des vagues (s)',
+  scaleSstDesc: "Température de l'eau (°C)",
+
+  surfScoreHour: 'Surf {score}/100 · +{hour}h',
+  surfFlatInland: 'Plat / Terres intérieures',
+  surfCleanGroundswell: 'Belle houle longue',
+  surfGood: 'Bon surf',
+  surfFairChoppy: 'Moyen / Clapot',
+  surfCalmFlat: 'Calme / Plat',
+
+  tileWaveSwell: 'Vagues / Houle',
+  tileSwellSub: 'Houle : {swell} · {dir}',
+  tilePeakPeriod: 'Période de pic',
+  tilePeriodHint: '≥ 12 s = houle longue propre',
+  tileCurrent: 'Courant océanique',
+  tileCurrentFlow: 'Flux : {dir}',
+  tileSst: "Temp. de l'eau (TSM)",
+  tileSstSource: 'Open-Meteo Marine',
+
+  tideStation: 'Marées NOAA · {name}',
+  tideDistance: '{km} km',
+  tideCurveAria: 'Courbe des marées sur 24 heures',
+  tideMinus3h: '-3h',
+  tidePlus21h: '+21h',
+  tideNow: 'Maintenant ({height})',
+
+  showSurfWindow: 'Créneau surf 5 jours',
+  hideSurfWindow: 'Masquer le créneau surf 5 jours',
+  surfWindowTitle: 'Créneau surf sur 5 jours',
+  surfWindowBest: 'Meilleur : {time} ({score}/100)',
+  surfWindowBarTitle: '{time} : {wave} m (Surf {score}/100)',
+
+  timelineAria: 'Chronologie des prévisions marines',
+  forecastHourAria: 'Heure de prévision',
+  forecastHourOffset: '+{hour}h',
+
+  dirN: 'N',
+  dirNE: 'NE',
+  dirE: 'E',
+  dirSE: 'SE',
+  dirS: 'S',
+  dirSW: 'SO',
+  dirW: 'O',
+  dirNW: 'NO',
+
+  sourceGfsName: 'NOAA GFS-Wave 0,25°',
+  sourceGfsAgency: 'Domaine public du gouvernement américain',
+  sourceGfsScope: 'Grilles mondiales à 7 jours de hauteur significative, houle primaire et période de pic',
+  sourceOpenMeteoName: 'Open-Meteo Marine',
+  sourceOpenMeteoAgency: 'CC BY 4.0',
+  sourceOpenMeteoScope: 'Vitesse et direction horaires des courants océaniques, TSM et détail de la houle pour tout point côtier',
+};

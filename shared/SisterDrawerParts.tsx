@@ -1,7 +1,8 @@
-import { Fragment, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { Icon } from '../src/components/Icon';
 import { SegGroup } from '../src/components/SettingsDrawer';
-import { isLanguageSetting, LANGUAGES, t } from '../src/i18n';
+import { isLanguageSetting, LANGUAGES, t, useLanguage } from '../src/i18n';
+import { ht, syncHubLanguage, useHubLanguage } from './i18n';
 import {
   exportFavorites,
   FAVORITES_FILE,
@@ -161,6 +162,12 @@ export function SisterSavedDrawer({
   onImport: (incoming: SavedLocation[]) => void;
   onClose: () => void;
 }) {
+  const lang = useLanguage();
+  useHubLanguage();
+  useEffect(() => {
+    void syncHubLanguage(lang);
+  }, [lang]);
+
   const fileRef = useRef<HTMLInputElement | null>(null);
   if (!open) return null;
 
@@ -193,11 +200,11 @@ export function SisterSavedDrawer({
 
         <div className="season-dock-actions">
           <button type="button" className="season-pill-btn" onClick={() => fileRef.current?.click()}>
-            Import
+            {ht('drawer.import')}
           </button>
           {favorites.length > 0 && (
             <button type="button" className="season-pill-btn" onClick={handleExport}>
-              Export
+              {ht('drawer.export')}
             </button>
           )}
           <input
@@ -213,7 +220,7 @@ export function SisterSavedDrawer({
         </div>
 
         {favorites.length === 0 ? (
-          <p className="season-note">Tap the star on any place to save it across all Probably apps.</p>
+          <p className="season-note">{ht('drawer.emptySaved')}</p>
         ) : (
           <div className="season-saved-list">
             {favorites.map((loc) => (

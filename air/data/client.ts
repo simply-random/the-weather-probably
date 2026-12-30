@@ -3,6 +3,7 @@ import type { SourceCredit } from '../../shared/SisterDrawerParts';
 import { decodeField } from '../../src/weather/fieldData';
 import type { RampTexels } from '../../src/weather/ramps';
 import type { WeatherGrid } from '../../src/weather/types';
+import { art } from '../i18n';
 
 export type AirLayer = 'pm25' | 'pm10' | 'dust';
 
@@ -48,44 +49,56 @@ export interface AirPointForecast {
   ozone: number[];
   no2: number[];
   uvIndex: number[];
+  peakPollen: number;
   pollenSummary: string;
   cleanestWindow: string;
 }
 
 export const AERO_BASE_URL = 'https://theweatherprobably-aero.pages.dev';
 
-export const AIR_SOURCES: readonly SourceCredit[] = [
-  {
-    id: 'gefs-aero',
-    name: 'NOAA GEFS-Aerosols 0.25°',
-    agency: 'U.S. Government Public Domain',
-    scope: 'Global 5-day PM2.5, PM10, and dust concentration grids',
-    url: 'https://www.emc.ncep.noaa.gov/',
-  },
-  {
-    id: 'open-meteo-aq',
-    name: 'Open-Meteo Air Quality',
-    agency: 'CC BY 4.0 (CAMS / NOAA)',
-    scope: 'Hourly US AQI, PM2.5, PM10, Ozone (O₃), NO₂, and UV index for any place',
-    url: 'https://open-meteo.com/en/docs/air-quality-api',
-  },
-  {
-    id: 'eonet',
-    name: 'NASA EONET Wildfires',
-    agency: 'NASA Earth Observatory',
-    scope: 'Active global wildfire event locations',
-    url: 'https://eonet.gsfc.nasa.gov/',
-  },
-];
+export function getAirSources(): SourceCredit[] {
+  return [
+    {
+      id: 'gefs-aero',
+      name: 'NOAA GEFS-Aerosols 0.25°',
+      agency: art('sourceGefsAgency'),
+      scope: art('sourceGefsScope'),
+      url: 'https://www.emc.ncep.noaa.gov/',
+    },
+    {
+      id: 'open-meteo-aq',
+      name: 'Open-Meteo Air Quality',
+      agency: 'CC BY 4.0 (CAMS / NOAA)',
+      scope: art('sourceOpenMeteoScope'),
+      url: 'https://open-meteo.com/en/docs/air-quality-api',
+    },
+    {
+      id: 'eonet',
+      name: art('sourceEonetName'),
+      agency: 'NASA Earth Observatory',
+      scope: art('sourceEonetScope'),
+      url: 'https://eonet.gsfc.nasa.gov/',
+    },
+  ];
+}
+
+export const AIR_SOURCES: readonly SourceCredit[] = getAirSources();
 
 export function aqiCategory(aqi: number): { label: string; color: string } {
-  if (!Number.isFinite(aqi)) return { label: 'Unknown', color: '#94a3b8' };
-  if (aqi <= 50) return { label: 'Good', color: '#22c55e' };
-  if (aqi <= 100) return { label: 'Moderate', color: '#eab308' };
-  if (aqi <= 150) return { label: 'Unhealthy (Sensitive)', color: '#f97316' };
-  if (aqi <= 200) return { label: 'Unhealthy', color: '#ef4444' };
-  if (aqi <= 300) return { label: 'Very Unhealthy', color: '#a855f7' };
-  return { label: 'Hazardous', color: '#7f1d1d' };
+  if (!Number.isFinite(aqi)) return { label: art('aqiUnknown'), color: '#94a3b8' };
+  if (aqi <= 50) return { label: art('aqiGood'), color: '#22c55e' };
+  if (aqi <= 100) return { label: art('aqiModerate'), color: '#eab308' };
+  if (aqi <= 150) return { label: art('aqiSensitive'), color: '#f97316' };
+  if (aqi <= 200) return { label: art('aqiUnhealthy'), color: '#ef4444' };
+  if (aqi <= 300) return { label: art('aqiVeryUnhealthy'), color: '#a855f7' };
+  return { label: art('aqiHazardous'), color: '#7f1d1d' };
+}
+
+export function formatPollenSummary(peakPol: number): string {
+  if (!Number.isFinite(peakPol) || peakPol <= 0) return art('pollenNone');
+  if (peakPol >= 50) return art('pollenHigh', { value: Math.round(peakPol) });
+  if (peakPol >= 15) return art('pollenModerate', { value: Math.round(peakPol) });
+  return art('pollenLow', { value: Math.round(peakPol) });
 }
 
 export function findCleanestWindow(times: string[], aqi: Array<number | null | undefined>): string {
@@ -107,7 +120,7 @@ export function findCleanestWindow(times: string[], aqi: Array<number | null | u
   if (bestIdx < 0) return '—';
   const start = times[bestIdx]?.slice(11, 16) ?? '';
   const end = times[bestIdx + 2]?.slice(11, 16) ?? '';
-  return start && end ? `${start}–${end} (AQI ~${Math.round(bestAvg)})` : '—';
+  return start && end ? art('cleanestWindowValue', { start, end, aqi: Math.round(bestAvg) }) : '—';
 }
 
 async function gunzipIfNeeded(buf: ArrayBuffer): Promise<ArrayBuffer> {
@@ -180,14 +193,7 @@ export async function fetchAirPoint(lat: number, lon: number): Promise<AirPointF
     const birch = maxPol(h.birch_pollen);
     const ragweed = maxPol(h.ragweed_pollen);
     const peakPol = Math.max(grass, birch, ragweed);
-    const pollenSummary =
-      peakPol <= 0
-        ? 'Low / N/A'
-        : peakPol >= 50
-          ? `High (${Math.round(peakPol)} gr/m³)`
-          : peakPol >= 15
-            ? `Moderate (${Math.round(peakPol)} gr/m³)`
-            : `Low (${Math.round(peakPol)} gr/m³)`;
+    const pollenSummary = formatPollenSummary(peakPol);
     return {
       times: h.time,
       usAqi: h.us_aqi ?? [],
@@ -196,6 +202,7 @@ export async function fetchAirPoint(lat: number, lon: number): Promise<AirPointF
       ozone: h.ozone ?? [],
       no2: h.nitrogen_dioxide ?? [],
       uvIndex: h.uv_index ?? [],
+      peakPollen: peakPol,
       pollenSummary,
       cleanestWindow: findCleanestWindow(h.time, h.us_aqi ?? []),
     };
@@ -215,7 +222,7 @@ export async function fetchActiveFires(): Promise<FeatureCollection> {
         if (!g?.coordinates || g.coordinates.length < 2) return null;
         return {
           type: 'Feature' as const,
-          properties: { title: ev.title ?? 'Wildfire', date: g.date ?? '' },
+          properties: { title: ev.title ?? art('wildfireFallback'), date: g.date ?? '' },
           geometry: { type: 'Point' as const, coordinates: g.coordinates },
         };
       })

@@ -1,0 +1,68 @@
+import type { GroundMessages } from './en';
+
+export const messages: GroundMessages = {
+  title: 'Le sol, probablement',
+  subtitle: 'Séismes, volcans et crues',
+
+  catAll: 'Tout',
+  catQuakes: 'Séismes',
+  catVolcanoes: 'Volcans',
+  catFires: 'Feux',
+  catFloods: 'Crues',
+  railFeed: 'Flux',
+  dockAriaLabel: 'Compteurs mondiaux des aléas',
+  liveEarthHazards: 'Aléas terrestres en direct',
+  hazardCounts: '{quakes} séismes · {volcanoes} volcans · {fires} feux · {floods} crues',
+
+  scaleMagTitle: 'Mag',
+  scaleMagDesc: 'Magnitude sismique (USGS)',
+
+  earthquakeFallback: 'Séisme',
+  hazardEventFallback: 'Aléa naturel',
+  tsunamiAlert: 'ALERTE TSUNAMI',
+  usgsLink: 'USGS →',
+
+  localHazardCheck: 'Bilan local des risques (500 km)',
+  nearbyQuakesSummary: '{count} séismes M{mag}+ ({window})',
+  strongestNearbyQuake: 'Séisme le plus fort à proximité',
+  none: 'Aucun',
+  quakeDistancePlace: '{dist} km · {place}',
+  quietNearby: 'Calme ({window})',
+  riverFloodOutlook: 'Prévision de crue fluviale',
+  loading: 'Chargement…',
+  peak7dFlow: 'Pic 7 j : {value} m³/s',
+  glofasModel: 'Modèle mondial GloFAS',
+  riverDischarge7d: 'Débit fluvial sur 7 jours',
+  normalFlow: 'Normal : {value}',
+
+  floodNoGauge: 'Aucune station hydrométrique',
+  floodHighRisk: 'Risque élevé de crue',
+  floodElevated: 'Débit élevé',
+  floodLowDry: 'Étiage / Sec',
+  floodNormal: 'Débit normal',
+
+  hazardLayers: 'Couches d’aléas',
+  layerAllHazards: 'Tous les aléas actifs',
+  layerEarthquakes: 'Séismes ({count})',
+  layerVolcanoes: 'Volcans ({count})',
+  layerWildfires: 'Feux de forêt ({count})',
+  layerFloods: 'Inondations ({count})',
+  srcUsgsEonet: 'USGS + NASA EONET',
+  srcUsgsFeed: 'USGS M{mag}+ ({window})',
+  srcNasaEonet: 'NASA EONET',
+  quakeWindowAndMag: 'Période et magnitude des séismes',
+  window24h: '24 h',
+  window7d: '7 j',
+  window30d: '30 j',
+
+  strongestQuakesAria: 'Séismes les plus forts',
+  strongestQuakesTitle: 'Séismes les plus forts ({window})',
+
+  sourceUsgsName: 'USGS Risques sismiques',
+  sourceUsgsAgency: 'U.S. Geological Survey (Domaine public)',
+  sourceUsgsScope: 'Séismes mondiaux M2,5+ en temps réel (7 derniers jours)',
+  sourceEonetAgency: 'NASA Earth Observatory',
+  sourceEonetScope: 'Volcans, feux de forêt et inondations actifs dans le monde',
+  sourceGlofasName: 'Open-Meteo Crues (GloFAS)',
+  sourceGlofasScope: 'Débit fluvial mondial et prévision de crues à 7 jours',
+};

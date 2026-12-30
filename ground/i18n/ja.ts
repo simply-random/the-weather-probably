@@ -1,0 +1,68 @@
+import type { GroundMessages } from './en';
+
+export const messages: GroundMessages = {
+  title: 'たぶん大地',
+  subtitle: '地震・火山・洪水',
+
+  catAll: 'すべて',
+  catQuakes: '地震',
+  catVolcanoes: '火山',
+  catFires: '火災',
+  catFloods: '洪水',
+  railFeed: '一覧',
+  dockAriaLabel: '世界の災害件数',
+  liveEarthHazards: '世界のリアルタイム災害',
+  hazardCounts: '地震 {quakes} · 火山 {volcanoes} · 火災 {fires} · 洪水 {floods}',
+
+  scaleMagTitle: 'M',
+  scaleMagDesc: '地震マグニチュード（USGS）',
+
+  earthquakeFallback: '地震',
+  hazardEventFallback: '災害イベント',
+  tsunamiAlert: '津波警報',
+  usgsLink: 'USGS →',
+
+  localHazardCheck: '周辺の災害チェック（500 km）',
+  nearbyQuakesSummary: 'M{mag}+ 地震 {count} 件（{window}）',
+  strongestNearbyQuake: '周辺の最大地震',
+  none: 'なし',
+  quakeDistancePlace: '{dist} km · {place}',
+  quietNearby: '静穏（{window}）',
+  riverFloodOutlook: '河川洪水の見通し',
+  loading: '読み込み中…',
+  peak7dFlow: '7日間ピーク: {value} m³/s',
+  glofasModel: 'GloFAS 世界モデル',
+  riverDischarge7d: '7日間の河川流量',
+  normalFlow: '平年: {value}',
+
+  floodNoGauge: '観測所なし',
+  floodHighRisk: '洪水リスク高',
+  floodElevated: '流量増加',
+  floodLowDry: '渇水・低流量',
+  floodNormal: '通常流量',
+
+  hazardLayers: '災害レイヤー',
+  layerAllHazards: 'すべての進行中災害',
+  layerEarthquakes: '地震（{count}）',
+  layerVolcanoes: '火山（{count}）',
+  layerWildfires: '山火事（{count}）',
+  layerFloods: '洪水（{count}）',
+  srcUsgsEonet: 'USGS + NASA EONET',
+  srcUsgsFeed: 'USGS M{mag}+（{window}）',
+  srcNasaEonet: 'NASA EONET',
+  quakeWindowAndMag: '地震の期間とマグニチュード',
+  window24h: '24時間',
+  window7d: '7日間',
+  window30d: '30日間',
+
+  strongestQuakesAria: '最大規模の地震',
+  strongestQuakesTitle: '最大規模の地震（{window}）',
+
+  sourceUsgsName: 'USGS 地震ハザード',
+  sourceUsgsAgency: '米国地質調査所（パブリックドメイン）',
+  sourceUsgsScope: '世界のリアルタイム M2.5+ 地震（過去7日間）',
+  sourceEonetAgency: 'NASA 地球観測所',
+  sourceEonetScope: '世界の活火山・山火事・洪水イベント',
+  sourceGlofasName: 'Open-Meteo 洪水（GloFAS）',
+  sourceGlofasScope: '世界の河川流量と7日間洪水予報',
+};

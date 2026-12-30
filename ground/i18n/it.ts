@@ -1,0 +1,68 @@
+import type { GroundMessages } from './en';
+
+export const messages: GroundMessages = {
+  title: 'Il suolo, probabilmente',
+  subtitle: 'Terremoti, vulcani e alluvioni',
+
+  catAll: 'Tutto',
+  catQuakes: 'Sismi',
+  catVolcanoes: 'Vulcani',
+  catFires: 'Incendi',
+  catFloods: 'Alluvioni',
+  railFeed: 'Elenco',
+  dockAriaLabel: 'Conteggi globali dei rischi',
+  liveEarthHazards: 'Rischi naturali in diretta',
+  hazardCounts: '{quakes} sismi · {volcanoes} vulcani · {fires} incendi · {floods} alluvioni',
+
+  scaleMagTitle: 'Mag',
+  scaleMagDesc: 'Magnitudo sismica (USGS)',
+
+  earthquakeFallback: 'Terremoto',
+  hazardEventFallback: 'Evento di rischio',
+  tsunamiAlert: 'ALLERTA TSUNAMI',
+  usgsLink: 'USGS →',
+
+  localHazardCheck: 'Controllo rischi locali (500 km)',
+  nearbyQuakesSummary: '{count} sismi M{mag}+ ({window})',
+  strongestNearbyQuake: 'Sisma più forte nelle vicinanze',
+  none: 'Nessuno',
+  quakeDistancePlace: '{dist} km · {place}',
+  quietNearby: 'Quieto ({window})',
+  riverFloodOutlook: 'Previsione piene fluviali',
+  loading: 'Caricamento…',
+  peak7dFlow: 'Picco 7g: {value} m³/s',
+  glofasModel: 'Modello globale GloFAS',
+  riverDischarge7d: 'Portata fluviale a 7 giorni',
+  normalFlow: 'Normale: {value}',
+
+  floodNoGauge: 'Nessun idrometro',
+  floodHighRisk: 'Alto rischio alluvione',
+  floodElevated: 'Portata elevata',
+  floodLowDry: 'Magra / Secco',
+  floodNormal: 'Portata normale',
+
+  hazardLayers: 'Livelli di rischio',
+  layerAllHazards: 'Tutti i rischi attivi',
+  layerEarthquakes: 'Terremoti ({count})',
+  layerVolcanoes: 'Vulcani ({count})',
+  layerWildfires: 'Incendi boschivi ({count})',
+  layerFloods: 'Alluvioni ({count})',
+  srcUsgsEonet: 'USGS + NASA EONET',
+  srcUsgsFeed: 'USGS M{mag}+ ({window})',
+  srcNasaEonet: 'NASA EONET',
+  quakeWindowAndMag: 'Finestra temporale e magnitudo',
+  window24h: '24 h',
+  window7d: '7 g',
+  window30d: '30 g',
+
+  strongestQuakesAria: 'Terremoti più forti',
+  strongestQuakesTitle: 'Sismi più forti ({window})',
+
+  sourceUsgsName: 'USGS Rischi Sismici',
+  sourceUsgsAgency: 'U.S. Geological Survey (Pubblico dominio)',
+  sourceUsgsScope: 'Terremoti globali M2.5+ in tempo reale (ultimi 7 giorni)',
+  sourceEonetAgency: 'NASA Earth Observatory',
+  sourceEonetScope: 'Vulcani, incendi boschivi e alluvioni attivi nel mondo',
+  sourceGlofasName: 'Open-Meteo Piene (GloFAS)',
+  sourceGlofasScope: 'Portata fluviale globale e previsione alluvioni a 7 giorni',
+};

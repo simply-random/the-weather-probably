@@ -1,0 +1,68 @@
+import type { GroundMessages } from './en';
+
+export const messages: GroundMessages = {
+  title: 'El suelo, probablemente',
+  subtitle: 'Sismos, volcanes e inundaciones',
+
+  catAll: 'Todo',
+  catQuakes: 'Sismos',
+  catVolcanoes: 'Volcanes',
+  catFires: 'Incendios',
+  catFloods: 'Inundaciones',
+  railFeed: 'Lista',
+  dockAriaLabel: 'Recuento global de amenazas',
+  liveEarthHazards: 'Amenazas geológicas en vivo',
+  hazardCounts: '{quakes} sismos · {volcanoes} volcanes · {fires} incendios · {floods} inundaciones',
+
+  scaleMagTitle: 'Mag',
+  scaleMagDesc: 'Magnitud sísmica (USGS)',
+
+  earthquakeFallback: 'Terremoto',
+  hazardEventFallback: 'Evento de riesgo',
+  tsunamiAlert: 'ALERTA DE TSUNAMI',
+  usgsLink: 'USGS →',
+
+  localHazardCheck: 'Revisión local de riesgos (500 km)',
+  nearbyQuakesSummary: '{count} sismos M{mag}+ ({window})',
+  strongestNearbyQuake: 'Sismo cercano más fuerte',
+  none: 'Ninguno',
+  quakeDistancePlace: '{dist} km · {place}',
+  quietNearby: 'En calma ({window})',
+  riverFloodOutlook: 'Previsión de crecidas',
+  loading: 'Cargando…',
+  peak7dFlow: 'Pico 7d: {value} m³/s',
+  glofasModel: 'Modelo global GloFAS',
+  riverDischarge7d: 'Caudal fluvial a 7 días',
+  normalFlow: 'Normal: {value}',
+
+  floodNoGauge: 'Sin estación fluvial',
+  floodHighRisk: 'Riesgo alto de inundación',
+  floodElevated: 'Caudal elevado',
+  floodLowDry: 'Caudal bajo / Seco',
+  floodNormal: 'Caudal normal',
+
+  hazardLayers: 'Capas de riesgo',
+  layerAllHazards: 'Todas las amenazas activas',
+  layerEarthquakes: 'Terremotos ({count})',
+  layerVolcanoes: 'Volcanes ({count})',
+  layerWildfires: 'Incendios forestales ({count})',
+  layerFloods: 'Inundaciones ({count})',
+  srcUsgsEonet: 'USGS + NASA EONET',
+  srcUsgsFeed: 'USGS M{mag}+ ({window})',
+  srcNasaEonet: 'NASA EONET',
+  quakeWindowAndMag: 'Ventana temporal y magnitud',
+  window24h: '24 h',
+  window7d: '7 d',
+  window30d: '30 d',
+
+  strongestQuakesAria: 'Terremotos más fuertes',
+  strongestQuakesTitle: 'Sismos más fuertes ({window})',
+
+  sourceUsgsName: 'USGS Riesgo Sísmico',
+  sourceUsgsAgency: 'Servicio Geológico de EE. UU. (Dominio público)',
+  sourceUsgsScope: 'Sismos globales M2.5+ en tiempo real (últimos 7 días)',
+  sourceEonetAgency: 'Observatorio de la Tierra de la NASA',
+  sourceEonetScope: 'Volcanes, incendios forestales e inundaciones activos en el mundo',
+  sourceGlofasName: 'Open-Meteo Inundaciones (GloFAS)',
+  sourceGlofasScope: 'Caudal fluvial global y pronóstico de crecidas a 7 días',
+};

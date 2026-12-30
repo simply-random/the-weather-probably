@@ -1,0 +1,75 @@
+import type { OceanMessages } from './en';
+
+export const messages: OceanMessages = {
+  appName: 'The Ocean, Probably',
+  title: 'The Ocean, Probably — Correnti, Moto Ondoso e Mare',
+  subtitle: 'Correnti, Moto Ondoso e Mare',
+
+  railWaves: 'Onde',
+  railSwell: 'Onda lunga',
+  railPeriod: 'Periodo',
+  railSst: 'SST',
+
+  layerWave: "Altezza significativa dell'onda",
+  layerSwell: "Altezza dell'onda lunga primaria",
+  layerWavePeriod: "Periodo di picco dell'onda",
+  layerSeaTemp: 'Temperatura superficiale del mare',
+  layerSourceGfsWave: 'GFS-Wave 0,25°',
+
+  unitM: 'm',
+  unitSec: 's',
+  unitKt: 'kt',
+  scaleWaveDesc: 'Altezza onda (m)',
+  scaleSwellDesc: 'Altezza onda lunga primaria (m)',
+  scalePeriodDesc: "Periodo dell'onda (s)",
+  scaleSstDesc: "Temperatura dell'acqua (°C)",
+
+  surfScoreHour: 'Surf {score}/100 · +{hour}h',
+  surfFlatInland: 'Piatto / Entroterra',
+  surfCleanGroundswell: 'Onda lunga pulita',
+  surfGood: 'Buon surf',
+  surfFairChoppy: 'Discreto / Mosso',
+  surfCalmFlat: 'Calmo / Piatto',
+
+  tileWaveSwell: 'Onda / Onda lunga',
+  tileSwellSub: 'Onda lunga: {swell} · {dir}',
+  tilePeakPeriod: 'Periodo di picco',
+  tilePeriodHint: '≥ 12 s = onda lunga pulita',
+  tileCurrent: 'Corrente oceanica',
+  tileCurrentFlow: 'Flusso: {dir}',
+  tileSst: "Temp. dell'acqua (SST)",
+  tileSstSource: 'Open-Meteo Marine',
+
+  tideStation: 'Maree NOAA · {name}',
+  tideDistance: '{km} km',
+  tideCurveAria: 'Curva delle maree su 24 ore',
+  tideMinus3h: '-3h',
+  tidePlus21h: '+21h',
+  tideNow: 'Ora ({height})',
+
+  showSurfWindow: 'Finestra surf 5 giorni',
+  hideSurfWindow: 'Nascondi finestra surf 5 giorni',
+  surfWindowTitle: 'Finestra surf di 5 giorni',
+  surfWindowBest: 'Migliore: {time} ({score}/100)',
+  surfWindowBarTitle: '{time}: {wave} m (Surf {score}/100)',
+
+  timelineAria: 'Cronologia delle previsioni marine',
+  forecastHourAria: 'Ora di previsione',
+  forecastHourOffset: '+{hour}h',
+
+  dirN: 'N',
+  dirNE: 'NE',
+  dirE: 'E',
+  dirSE: 'SE',
+  dirS: 'S',
+  dirSW: 'SO',
+  dirW: 'O',
+  dirNW: 'NO',
+
+  sourceGfsName: 'NOAA GFS-Wave 0,25°',
+  sourceGfsAgency: 'Pubblico dominio del governo USA',
+  sourceGfsScope: 'Griglie globali a 7 giorni di altezza significativa, onda lunga primaria e periodo di picco',
+  sourceOpenMeteoName: 'Open-Meteo Marine',
+  sourceOpenMeteoAgency: 'CC BY 4.0',
+  sourceOpenMeteoScope: 'Velocità e direzione oraria delle correnti oceaniche, SST e dettaglio del moto ondoso per ogni punto costiero',
+};

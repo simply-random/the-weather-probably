@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SisterSavedDrawer, SisterScale, SisterSettingsDrawer } from '../shared/SisterDrawerParts';
 import { Icon } from '../src/components/Icon';
 import { TopBar } from '../src/components/TopBar';
-import { formatCoords, setLanguage, t } from '../src/i18n';
+import { formatCoords, locale, t } from '../src/i18n';
 import { createPlacePinElement, createUserLocationElement } from '../src/map/mapMarkers';
 import { useClickOutside } from '../src/state/useClickOutside';
 import { useMouse } from '../src/state/useDesktop';
@@ -15,16 +15,18 @@ import { isFavorite, loadFavorites, mergeFavorites, saveFavorites, toggleFavorit
 import { loadHere, loadHome, saveHere, saveHome, type Place } from '../src/weather/home';
 import { loadSettings, MAP_STYLES, saveSettings, type UserSettings } from '../src/weather/units';
 import {
+  classifyFloodRatio,
   fetchEonetHazards,
   fetchQuakes,
   fetchRiverFlood,
-  GROUND_SOURCES,
+  getGroundSources,
   haversineKm,
   type HazardCategory,
   type QuakeItem,
   type QuakeWindow,
   type RiverFloodInfo,
 } from './data/client';
+import { grt, setGroundLanguage, useGroundLanguage } from './i18n';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
@@ -45,7 +47,40 @@ function parseGroundHash(): { lat?: number; lon?: number } {
   return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 85 && Math.abs(lon) <= 180 ? { lat, lon } : {};
 }
 
+function categoryLabel(cat: HazardCategory): string {
+  switch (cat) {
+    case 'all':
+      return grt('catAll');
+    case 'quakes':
+      return grt('catQuakes');
+    case 'volcanoes':
+      return grt('catVolcanoes');
+    case 'fires':
+      return grt('catFires');
+    case 'floods':
+      return grt('catFloods');
+  }
+}
+
+function eonetCategoryLabel(cat: string): string {
+  if (cat === 'volcanoes') return grt('catVolcanoes');
+  if (cat === 'wildfires') return grt('catFires');
+  if (cat === 'floods') return grt('catFloods');
+  return cat;
+}
+
+function windowLabel(w: QuakeWindow): string {
+  return w === 'day' ? grt('window24h') : w === 'week' ? grt('window7d') : grt('window30d');
+}
+
+function formatIsoDate(raw: string): string {
+  if (!raw) return '';
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime()) ? raw.slice(0, 10) : d.toLocaleDateString(locale(), { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
 export function GroundApp() {
+  useGroundLanguage();
   const init = useRef(parseGroundHash());
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
   const theme = useTheme(settings.theme);
@@ -192,16 +227,22 @@ export function GroundApp() {
           const p = top.properties as Record<string, unknown>;
           if (top.layer.id === 'tg-quakes-circle') {
             const m = Number(p.mag ?? 0).toFixed(1);
-            const tStr = p.time ? new Date(Number(p.time)).toISOString().slice(0, 16).replace('T', ' ') + 'Z' : '';
+            const dt = p.time ? new Date(Number(p.time)) : null;
+            const tStr =
+              dt && !Number.isNaN(dt.getTime())
+                ? `${dt.toLocaleDateString(locale(), { month: 'short', day: 'numeric' })} ${dt.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}`
+                : '';
             setSelectedEvent({
-              title: `M${m} · ${String(p.place ?? 'Earthquake')}`,
-              detail: `${tStr}${Number(p.tsunami) === 1 ? ' · TSUNAMI ALERT' : ''}`,
+              title: `M${m} · ${String(p.place ?? grt('earthquakeFallback'))}`,
+              detail: `${tStr}${Number(p.tsunami) === 1 ? ` · ${grt('tsunamiAlert')}` : ''}`,
               url: typeof p.url === 'string' ? p.url : undefined,
             });
           } else {
+            const cat = eonetCategoryLabel(String(p.category ?? ''));
+            const dateStr = formatIsoDate(String(p.date ?? ''));
             setSelectedEvent({
-              title: String(p.title ?? 'Hazard event'),
-              detail: `${String(p.category ?? '')} · ${String(p.date ?? '').slice(0, 10)}`,
+              title: String(p.title ?? grt('hazardEventFallback')),
+              detail: [cat, dateStr].filter(Boolean).join(' · '),
             });
           }
         } else {
@@ -297,7 +338,7 @@ export function GroundApp() {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
       saveSettings(next);
-      if (patch.language && patch.language !== prev.language) setLanguage(patch.language).catch(() => {});
+      if (patch.language && patch.language !== prev.language) setGroundLanguage(patch.language).catch(() => {});
       return next;
     });
   }, []);
@@ -347,7 +388,7 @@ export function GroundApp() {
             <>
               {' '}
               <a href={selectedEvent.url} target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>
-                USGS →
+                {grt('usgsLink')}
               </a>
             </>
           )}
@@ -361,7 +402,7 @@ export function GroundApp() {
           onClick={() => setDrawer((d) => (d === 'layers' ? 'none' : 'layers'))}
         >
           <Icon name="alert" size={20} />
-          <span className="rail-sub">{filter === 'all' ? 'All' : filter}</span>
+          <span className="rail-sub">{categoryLabel(filter)}</span>
         </button>
         <button
           type="button"
@@ -369,7 +410,7 @@ export function GroundApp() {
           onClick={() => setDrawer((d) => (d === 'events' ? 'none' : 'events'))}
         >
           <Icon name="wave" size={20} />
-          <span className="rail-sub">Feed</span>
+          <span className="rail-sub">{grt('railFeed')}</span>
         </button>
         <button
           type="button"
@@ -424,41 +465,50 @@ export function GroundApp() {
 
           <div className="season-outlook-box">
             <div className="season-period-meta">
-              <strong>Local Hazard Check (500 km)</strong>
+              <strong>{grt('localHazardCheck')}</strong>
               <span>
-                {nearbyQuakes.length} M{minMag}+ quakes ({quakeWindow === 'day' ? '24h' : quakeWindow === 'week' ? '7d' : '30d'})
+                {grt('nearbyQuakesSummary', {
+                  count: nearbyQuakes.length,
+                  mag: minMag,
+                  window: windowLabel(quakeWindow),
+                })}
               </span>
             </div>
             <div className="sister-grid-2">
               <div className="sister-tile">
-                <span>Strongest Nearby Quake</span>
-                <strong>{nearbyQuakes[0] ? `M${nearbyQuakes[0].mag.toFixed(1)}` : 'None'}</strong>
-                <small>{nearbyQuakes[0] ? `${nearbyQuakes[0].distKm} km · ${nearbyQuakes[0].place}` : 'Quiet past 7 days'}</small>
+                <span>{grt('strongestNearbyQuake')}</span>
+                <strong>{nearbyQuakes[0] ? `M${nearbyQuakes[0].mag.toFixed(1)}` : grt('none')}</strong>
+                <small>
+                  {nearbyQuakes[0]
+                    ? grt('quakeDistancePlace', { dist: nearbyQuakes[0].distKm, place: nearbyQuakes[0].place })
+                    : grt('quietNearby', { window: windowLabel(quakeWindow) })}
+                </small>
               </div>
               <div className="sister-tile">
-                <span>River Flood Outlook</span>
-                <strong>{river?.status ?? 'Loading…'}</strong>
+                <span>{grt('riverFloodOutlook')}</span>
+                <strong>{river ? classifyFloodRatio(river.ratio) : grt('loading')}</strong>
                 <small>
                   {river?.peak7dM3s !== null && river?.peak7dM3s !== undefined
-                    ? `Peak 7d: ${river.peak7dM3s.toFixed(1)} m³/s`
-                    : 'GloFAS global model'}
+                    ? grt('peak7dFlow', { value: river.peak7dM3s.toFixed(1) })
+                    : grt('glofasModel')}
                 </small>
               </div>
             </div>
             {river && river.dailyFlow.length >= 2 && (
               <div style={{ marginTop: 8 }}>
                 <div className="season-period-meta" style={{ fontSize: 11 }}>
-                  <span>7-Day River Discharge</span>
-                  <span>Normal: {river.meanM3s ? `${river.meanM3s.toFixed(1)} m³/s` : '—'}</span>
+                  <span>{grt('riverDischarge7d')}</span>
+                  <span>{grt('normalFlow', { value: river.meanM3s ? `${river.meanM3s.toFixed(1)} m³/s` : '—' })}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 42 }}>
                   {river.dailyFlow.map((val, i) => {
                     const maxV = Math.max(...river.dailyFlow, river.meanM3s ?? 1, 0.5);
                     const high = river.meanM3s && val > river.meanM3s * 1.6;
+                    const dateLabel = formatIsoDate(river.dailyDates[i] ?? '');
                     return (
                       <div
                         key={i}
-                        title={`${river.dailyDates[i] ?? ''}: ${val.toFixed(1)} m³/s`}
+                        title={`${dateLabel}: ${val.toFixed(1)} m³/s`}
                         style={{
                           flex: 1,
                           height: `${Math.max(10, (val / maxV) * 100)}%`,
@@ -475,21 +525,25 @@ export function GroundApp() {
         </aside>
       )}
 
-      <SisterScale title="Mag" description="Earthquake magnitude (USGS)" cells={QUAKE_CELLS} />
+      <SisterScale title={grt('scaleMagTitle')} description={grt('scaleMagDesc')} cells={QUAKE_CELLS} />
 
-      <section className="season-dock" aria-label="Global hazard counts">
+      <section className="season-dock" aria-label={grt('dockAriaLabel')}>
         <div className="season-dock-row">
           <div className="season-period-label">
-            <span>Live Earth Hazards</span>
+            <span>{grt('liveEarthHazards')}</span>
             <small>
-              {quakes.items.length} quakes · {hazards.volcanoes.features.length} volcanoes · {hazards.fires.features.length} fires ·{' '}
-              {hazards.floods.features.length} floods
+              {grt('hazardCounts', {
+                quakes: quakes.items.length,
+                volcanoes: hazards.volcanoes.features.length,
+                fires: hazards.fires.features.length,
+                floods: hazards.floods.features.length,
+              })}
             </small>
           </div>
           <div className="season-seg">
             {(['all', 'quakes', 'volcanoes', 'fires', 'floods'] as const).map((cat) => (
               <button key={cat} type="button" className={filter === cat ? 'active' : ''} onClick={() => setFilter(cat)}>
-                {cat === 'all' ? 'All' : cat.slice(0, 1).toUpperCase() + cat.slice(1)}
+                {categoryLabel(cat)}
               </button>
             ))}
           </div>
@@ -501,7 +555,7 @@ export function GroundApp() {
           <aside className="drawer-sheet season-drawer" aria-label={t('layers')}>
             <div className="drawer-handle" />
             <div className="season-drawer-head">
-              <h3>Hazard Layers</h3>
+              <h3>{grt('hazardLayers')}</h3>
               <button type="button" className="icon-btn" onClick={() => setDrawer('none')}>
                 <Icon name="close" size={18} />
               </button>
@@ -510,11 +564,15 @@ export function GroundApp() {
               <div className="season-layer-grid">
                 {(
                   [
-                    ['all', 'All Live Hazards', 'USGS + NASA EONET'],
-                    ['quakes', `Earthquakes (${quakes.items.length})`, 'USGS M2.5+ Past 7d'],
-                    ['volcanoes', `Volcanoes (${hazards.volcanoes.features.length})`, 'NASA EONET'],
-                    ['fires', `Wildfires (${hazards.fires.features.length})`, 'NASA EONET'],
-                    ['floods', `Floods (${hazards.floods.features.length})`, 'NASA EONET'],
+                    ['all', grt('layerAllHazards'), grt('srcUsgsEonet')],
+                    [
+                      'quakes',
+                      grt('layerEarthquakes', { count: quakes.items.length }),
+                      grt('srcUsgsFeed', { mag: minMag, window: windowLabel(quakeWindow) }),
+                    ],
+                    ['volcanoes', grt('layerVolcanoes', { count: hazards.volcanoes.features.length }), grt('srcNasaEonet')],
+                    ['fires', grt('layerWildfires', { count: hazards.fires.features.length }), grt('srcNasaEonet')],
+                    ['floods', grt('layerFloods', { count: hazards.floods.features.length }), grt('srcNasaEonet')],
                   ] as const
                 ).map(([id, label, src]) => (
                   <button
@@ -536,12 +594,12 @@ export function GroundApp() {
               </div>
             </div>
             <div className="season-field">
-              <label>Quake Time Window &amp; Magnitude</label>
+              <label>{grt('quakeWindowAndMag')}</label>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <div className="season-seg">
                   {(['day', 'week', 'month'] as const).map((w) => (
                     <button key={w} type="button" className={quakeWindow === w ? 'active' : ''} onClick={() => setQuakeWindow(w)}>
-                      {w === 'day' ? '24h' : w === 'week' ? '7d' : '30d'}
+                      {windowLabel(w)}
                     </button>
                   ))}
                 </div>
@@ -560,10 +618,10 @@ export function GroundApp() {
 
       {drawer === 'events' && (
         <div className="drawer-backdrop">
-          <aside className="drawer-sheet drawer-tall season-drawer" aria-label="Strongest Earthquakes">
+          <aside className="drawer-sheet drawer-tall season-drawer" aria-label={grt('strongestQuakesAria')}>
             <div className="drawer-handle" />
             <div className="season-drawer-head">
-              <h3>Strongest Quakes ({quakeWindow === 'day' ? '24h' : quakeWindow === 'week' ? '7d' : '30d'})</h3>
+              <h3>{grt('strongestQuakesTitle', { window: windowLabel(quakeWindow) })}</h3>
               <button type="button" className="icon-btn" onClick={() => setDrawer('none')}>
                 <Icon name="close" size={18} />
               </button>
@@ -588,12 +646,12 @@ export function GroundApp() {
               </div>
             </div>
             <div className="season-field">
-              <label>Quake Time Window &amp; Magnitude</label>
+              <label>{grt('quakeWindowAndMag')}</label>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <div className="season-seg">
                   {(['day', 'week', 'month'] as const).map((w) => (
                     <button key={w} type="button" className={quakeWindow === w ? 'active' : ''} onClick={() => setQuakeWindow(w)}>
-                      {w === 'day' ? '24h' : w === 'week' ? '7d' : '30d'}
+                      {windowLabel(w)}
                     </button>
                   ))}
                 </div>
@@ -635,12 +693,12 @@ export function GroundApp() {
       <SisterSettingsDrawer
         open={drawer === 'settings'}
         appId="ground"
-        appName="The Ground, Probably"
-        subtitle="Quakes, Volcanoes & Floods"
+        appName={grt('title')}
+        subtitle={grt('subtitle')}
         settings={settings}
         showShortcuts={mouse}
         shortcuts={[{ keys: ['Esc'], label: t('close') }]}
-        sources={GROUND_SOURCES}
+        sources={getGroundSources()}
         onUpdate={updateSettings}
         onClose={() => setDrawer('none')}
       />

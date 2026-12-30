@@ -1,0 +1,68 @@
+import type { GroundMessages } from './en';
+
+export const messages: GroundMessages = {
+  title: 'Der Boden, wahrscheinlich',
+  subtitle: 'Erdbeben, Vulkane & Hochwasser',
+
+  catAll: 'Alle',
+  catQuakes: 'Beben',
+  catVolcanoes: 'Vulkane',
+  catFires: 'Brände',
+  catFloods: 'Fluten',
+  railFeed: 'Feed',
+  dockAriaLabel: 'Globale Gefahrenzahlen',
+  liveEarthHazards: 'Aktuelle Naturgefahren',
+  hazardCounts: '{quakes} Beben · {volcanoes} Vulkane · {fires} Brände · {floods} Fluten',
+
+  scaleMagTitle: 'Mag',
+  scaleMagDesc: 'Erdbebenmagnitude (USGS)',
+
+  earthquakeFallback: 'Erdbeben',
+  hazardEventFallback: 'Gefahrenereignis',
+  tsunamiAlert: 'TSUNAMI-WARNUNG',
+  usgsLink: 'USGS →',
+
+  localHazardCheck: 'Lokaler Gefahrencheck (500 km)',
+  nearbyQuakesSummary: '{count} Beben M{mag}+ ({window})',
+  strongestNearbyQuake: 'Stärkstes nahes Beben',
+  none: 'Keine',
+  quakeDistancePlace: '{dist} km · {place}',
+  quietNearby: 'Ruhig ({window})',
+  riverFloodOutlook: 'Hochwasser-Ausblick',
+  loading: 'Wird geladen…',
+  peak7dFlow: '7-Tage-Spitze: {value} m³/s',
+  glofasModel: 'Globales GloFAS-Modell',
+  riverDischarge7d: '7-Tage-Abfluss',
+  normalFlow: 'Normal: {value}',
+
+  floodNoGauge: 'Kein Flusspegel',
+  floodHighRisk: 'Hohes Hochwasserrisiko',
+  floodElevated: 'Erhöhter Abfluss',
+  floodLowDry: 'Niedrigwasser / Trocken',
+  floodNormal: 'Normaler Abfluss',
+
+  hazardLayers: 'Gefahrenebenen',
+  layerAllHazards: 'Alle aktuellen Gefahren',
+  layerEarthquakes: 'Erdbeben ({count})',
+  layerVolcanoes: 'Vulkane ({count})',
+  layerWildfires: 'Waldbrände ({count})',
+  layerFloods: 'Überschwemmungen ({count})',
+  srcUsgsEonet: 'USGS + NASA EONET',
+  srcUsgsFeed: 'USGS M{mag}+ ({window})',
+  srcNasaEonet: 'NASA EONET',
+  quakeWindowAndMag: 'Zeitraum & Magnitude der Beben',
+  window24h: '24 Std.',
+  window7d: '7 T.',
+  window30d: '30 T.',
+
+  strongestQuakesAria: 'Stärkste Erdbeben',
+  strongestQuakesTitle: 'Stärkste Beben ({window})',
+
+  sourceUsgsName: 'USGS Erdbebendienst',
+  sourceUsgsAgency: 'U.S. Geological Survey (Gemeinfrei)',
+  sourceUsgsScope: 'Globale Echtzeit-Erdbeben ab M2,5 (letzte 7 Tage)',
+  sourceEonetAgency: 'NASA Earth Observatory',
+  sourceEonetScope: 'Aktive Vulkane, Waldbrände und Überschwemmungen weltweit',
+  sourceGlofasName: 'Open-Meteo Hochwasser (GloFAS)',
+  sourceGlofasScope: 'Globaler Flussabfluss & 7-Tage-Hochwasserprognose',
+};

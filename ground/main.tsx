@@ -4,15 +4,14 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import '../src/App.css';
 import '../season/Season.css';
 import '../shared/Sister.css';
-import { setAppTitle, setLanguage } from '../src/i18n';
 import { watchBottomStrip } from '../src/state/bottomEdge';
 import { loadSettings } from '../src/weather/units';
 import { GroundApp } from './GroundApp';
+import { setGroundLanguage } from './i18n';
 
 watchBottomStrip();
-setAppTitle('The Ground, Probably');
 
-setLanguage(loadSettings().language)
+setGroundLanguage(loadSettings().language)
   .catch(() => {})
   .then(() => {
     createRoot(document.getElementById('root')!).render(

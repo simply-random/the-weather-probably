@@ -1,0 +1,68 @@
+import type { GroundMessages } from './en';
+
+export const messages: GroundMessages = {
+  title: '大概是地面',
+  subtitle: '地震、火山与洪水',
+
+  catAll: '全部',
+  catQuakes: '地震',
+  catVolcanoes: '火山',
+  catFires: '山火',
+  catFloods: '洪水',
+  railFeed: '动态',
+  dockAriaLabel: '全球灾害计数',
+  liveEarthHazards: '全球实时地质灾害',
+  hazardCounts: '{quakes} 次地震 · {volcanoes} 座火山 · {fires} 起山火 · {floods} 起洪水',
+
+  scaleMagTitle: '震级',
+  scaleMagDesc: '地震震级（USGS）',
+
+  earthquakeFallback: '地震',
+  hazardEventFallback: '灾害事件',
+  tsunamiAlert: '海啸预警',
+  usgsLink: 'USGS →',
+
+  localHazardCheck: '周边灾害监测（500 公里）',
+  nearbyQuakesSummary: '{count} 次 M{mag}+ 地震（{window}）',
+  strongestNearbyQuake: '附近最强地震',
+  none: '无',
+  quakeDistancePlace: '{dist} 公里 · {place}',
+  quietNearby: '平静（{window}）',
+  riverFloodOutlook: '河流洪水展望',
+  loading: '加载中…',
+  peak7dFlow: '7 日峰值：{value} m³/s',
+  glofasModel: 'GloFAS 全球模型',
+  riverDischarge7d: '7 日河流径流量',
+  normalFlow: '常年：{value}',
+
+  floodNoGauge: '无水文站数据',
+  floodHighRisk: '高洪水风险',
+  floodElevated: '流量偏高',
+  floodLowDry: '枯水 / 偏干',
+  floodNormal: '流量正常',
+
+  hazardLayers: '灾害图层',
+  layerAllHazards: '全部实时灾害',
+  layerEarthquakes: '地震（{count}）',
+  layerVolcanoes: '火山（{count}）',
+  layerWildfires: '山火（{count}）',
+  layerFloods: '洪水（{count}）',
+  srcUsgsEonet: 'USGS + NASA EONET',
+  srcUsgsFeed: 'USGS M{mag}+（{window}）',
+  srcNasaEonet: 'NASA EONET',
+  quakeWindowAndMag: '地震时间范围与震级',
+  window24h: '24 小时',
+  window7d: '7 天',
+  window30d: '30 天',
+
+  strongestQuakesAria: '最强地震列表',
+  strongestQuakesTitle: '最强地震（{window}）',
+
+  sourceUsgsName: 'USGS 地震灾害监测',
+  sourceUsgsAgency: '美国地质调查局（公有领域）',
+  sourceUsgsScope: '全球实时 M2.5+ 地震数据（过去 7 天）',
+  sourceEonetAgency: 'NASA 地球观测站',
+  sourceEonetScope: '全球活跃火山、山火与洪水事件',
+  sourceGlofasName: 'Open-Meteo 洪水预报（GloFAS）',
+  sourceGlofasScope: '全球河流径流量与 7 天洪水预报',
+};
