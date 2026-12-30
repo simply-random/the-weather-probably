@@ -288,6 +288,20 @@ def generate_synthetic_climate(out_root: Path) -> Dict[str, Any]:
         'globalWarming': scenario_summary,
     }
     _write_gz(proj_dir / 'manifest.json', json.dumps(manifest, indent=2).encode('utf-8'))
+    headers_text = (
+        '/*\n'
+        '  Access-Control-Allow-Origin: *\n'
+        '  Access-Control-Allow-Methods: GET, HEAD, OPTIONS\n\n'
+        '/projections/manifest.json\n'
+        '  Cache-Control: public, max-age=300\n\n'
+        '/projections/history_stripes.json\n'
+        '  Cache-Control: public, max-age=3600\n\n'
+        '/projections/baseline/:file\n'
+        '  Cache-Control: public, max-age=86400\n\n'
+        '/projections/:scenario/:decade/:file\n'
+        '  Cache-Control: public, max-age=86400\n'
+    )
+    (out_root / '_headers').write_text(headers_text, encoding='utf-8')
     return manifest
 
 
@@ -519,6 +533,20 @@ def ingest_nex_cmip6(
     manifest['source'] = 'NASA NEX-GDDP-CMIP6'
     manifest['models'] = sorted(model_base.keys())
     _write_gz(proj_dir / 'manifest.json', json.dumps(manifest, indent=2).encode('utf-8'))
+    headers_text = (
+        '/*\n'
+        '  Access-Control-Allow-Origin: *\n'
+        '  Access-Control-Allow-Methods: GET, HEAD, OPTIONS\n\n'
+        '/projections/manifest.json\n'
+        '  Cache-Control: public, max-age=300\n\n'
+        '/projections/history_stripes.json\n'
+        '  Cache-Control: public, max-age=3600\n\n'
+        '/projections/baseline/:file\n'
+        '  Cache-Control: public, max-age=86400\n\n'
+        '/projections/:scenario/:decade/:file\n'
+        '  Cache-Control: public, max-age=86400\n'
+    )
+    (out_root / '_headers').write_text(headers_text, encoding='utf-8')
     return manifest
 
 
