@@ -8,6 +8,7 @@ import type {
   SeaIceData,
   SignalOverlay,
   SnowData,
+  TeleconnectionsData,
 } from '../data/signals';
 import { st } from '../i18n';
 import { EnsoPlumeChart } from './EnsoPlumeChart';
@@ -20,6 +21,7 @@ interface SeasonSignalsDrawerProps {
   ensoPlume: EnsoPlumeData | null;
   polarVortex: PolarVortexData | null;
   aoNao: AoNaoData | null;
+  teleconnections: TeleconnectionsData | null;
   mjo: MjoData | null;
   seaIce: SeaIceData | null;
   snow: SnowData | null;
@@ -43,6 +45,7 @@ export function SeasonSignalsDrawer({
   ensoPlume,
   polarVortex,
   aoNao,
+  teleconnections,
   mjo,
   seaIce,
   snow,
@@ -106,6 +109,56 @@ export function SeasonSignalsDrawer({
 
         {/* MJO 8-phase wheel */}
         {mjo && <MjoPhaseChart data={mjo} />}
+
+        {/* Teleconnections: IOD, SAM (AAO), PNA, QBO */}
+        {teleconnections && (
+          <div className="season-signal-card">
+            <div className="season-signal-head">
+              <strong>Teleconnections</strong>
+            </div>
+            {teleconnections.iod !== null && (
+              <div className="season-outlook-text">
+                <span>IOD (Indian Ocean)</span>
+                <strong>
+                  {teleconnections.iod >= 0 ? '+' : ''}
+                  {teleconnections.iod.toFixed(2)} °C (
+                  {teleconnections.iod >= 0.4 ? 'Positive' : teleconnections.iod <= -0.4 ? 'Negative' : 'Neutral'})
+                </strong>
+              </div>
+            )}
+            {teleconnections.sam && (
+              <div className="season-outlook-text">
+                <span>SAM / AAO (S. Hem.)</span>
+                <strong>
+                  {teleconnections.sam.val >= 0 ? '+' : ''}
+                  {teleconnections.sam.val.toFixed(2)} (
+                  {teleconnections.sam.val >= 0.5 ? 'Positive' : teleconnections.sam.val <= -0.5 ? 'Negative' : 'Neutral'})
+                </strong>
+              </div>
+            )}
+            {teleconnections.pna && (
+              <div className="season-outlook-text">
+                <span>PNA (N. America)</span>
+                <strong>
+                  {teleconnections.pna.val >= 0 ? '+' : ''}
+                  {teleconnections.pna.val.toFixed(2)} (
+                  {teleconnections.pna.val >= 0.5 ? 'Positive' : teleconnections.pna.val <= -0.5 ? 'Negative' : 'Neutral'})
+                </strong>
+              </div>
+            )}
+            {teleconnections.qbo30 !== null && (
+              <div className="season-outlook-text">
+                <span>QBO (50 hPa)</span>
+                <strong>
+                  {teleconnections.qbo30 >= 0 ? '+' : ''}
+                  {teleconnections.qbo30.toFixed(1)} m/s (
+                  {teleconnections.qbo30 <= -2 ? 'Easterly' : teleconnections.qbo30 >= 2 ? 'Westerly' : 'Transition'})
+                </strong>
+              </div>
+            )}
+            <div className="season-source-line">{teleconnections.source}</div>
+          </div>
+        )}
 
         {/* Sea ice & snow extent */}
         {(seaIce || snow) && (

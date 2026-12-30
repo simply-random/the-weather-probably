@@ -87,6 +87,15 @@ export interface AoNaoData {
   source: string;
 }
 
+export interface TeleconnectionsData {
+  updated: string;
+  iod: number | null;
+  sam: IndexPoint | null;
+  pna: IndexPoint | null;
+  qbo30: number | null;
+  source: string;
+}
+
 export interface CpcOutlooksData {
   source: string;
   updated: string;
@@ -164,6 +173,8 @@ export const fetchSeaIce = (s?: AbortSignal) => fetchJson<SeaIceData>('signals/s
 export const fetchSnow = (s?: AbortSignal) => fetchJson<SnowData>('signals/snow.json', s);
 export const fetchPolarVortex = (s?: AbortSignal) => fetchJson<PolarVortexData>('signals/polar_vortex.json', s);
 export const fetchAoNao = (s?: AbortSignal) => fetchJson<AoNaoData>('signals/ao_nao.json', s);
+export const fetchTeleconnections = (s?: AbortSignal) =>
+  fetchJson<TeleconnectionsData>('signals/teleconnections.json', s);
 export const fetchUsdm = (s?: AbortSignal) => fetchJson<FeatureCollection>('signals/usdm.geojson', s);
 export const fetchCpcOutlooks = (s?: AbortSignal) => fetchJson<CpcOutlooksData>('signals/cpc_outlooks.json', s);
 

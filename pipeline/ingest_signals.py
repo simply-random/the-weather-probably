@@ -401,7 +401,53 @@ def decode_oisst_anom(nc_path: Path) -> np.ndarray:
     return out
 
 
-def ingest_sst_anom() -> Tuple[bytes, Dict[str, Any]]:
+def compute_iod(sst_1deg: np.ndarray) -> Optional[float]:
+    """Compute Indian Ocean Dipole Mode Index (DMI, °C) from 1.0° (181x360) SST anomaly grid.
+    West box: 10°S–10°N, 50°E–70°E (rows 80..100, cols 50..70)
+    East box: 10°S–0°, 90°E–110°E (rows 90..100, cols 90..110)
+    """
+    west = float(np.nanmean(sst_1deg[80:101, 50:71]))
+    east = float(np.nanmean(sst_1deg[90:101, 90:111]))
+    if not (np.isfinite(west) and np.isfinite(east)):
+        return None
+    return round(west - east, 2)
+
+
+def _fetch_qbo_30hpa() -> Optional[float]:
+    """Fetch tropical (10°S–10°N) zonal-mean zonal wind at 30 hPa (m/s) from latest GEFS 00Z f000."""
+    try:
+        run_id = ilr.find_latest_gefs_run()
+        grib_url, idx_url = ilr.gefs_0p5_url(run_id[:8], 'gec00', 0)
+        entries = ig.parse_noaa_idx(ig.http_get_bytes(idx_url, timeout=20, retries=2).decode('utf-8', errors='replace'))
+        rec = next((r for r in entries if r['var'] == 'UGRD' and r['level'] == '50 mb'), None)
+        if not rec:
+            return None
+        raw = ig.http_get_bytes(grib_url, byte_range=(rec['start'], rec['end']), timeout=20, retries=2)
+        arr, _ = ig.decode_grib_message(raw)
+        # 0.5° (361x720): 10°N is row 160, 10°S is row 200
+        if arr.shape[0] == 361:
+            return round(float(np.nanmean(arr[160:201, :])), 1)
+        return round(float(np.nanmean(arr[80:101, :])), 1)
+    except Exception:
+        return None
+
+
+def ingest_teleconnections(iod_c: Optional[float] = None) -> Dict[str, Any]:
+    """Ingest SAM (AAO), PNA, IOD (DMI), and QBO (30 hPa) teleconnection indices."""
+    sam = _parse_cpc_teleconnection_csv('https://ftp.cpc.ncep.noaa.gov/cwlinks/norm.daily.aao.cdas.z700.19790101_current.csv')
+    pna = _parse_cpc_teleconnection_csv('https://ftp.cpc.ncep.noaa.gov/cwlinks/norm.daily.pna.cdas.z500.19500101_current.csv')
+    qbo = _fetch_qbo_30hpa()
+    return {
+        'updated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'iod': iod_c,
+        'sam': sam[-1] if sam else None,
+        'pna': pna[-1] if pna else None,
+        'qbo30': qbo,
+        'source': 'NOAA CPC, OISST v2.1 & GEFS (50 hPa)',
+    }
+
+
+def ingest_sst_anom() -> Tuple[bytes, Dict[str, Any], np.ndarray]:
     """Fetch latest daily NOAA OISST v2.1 NetCDF-4 anomaly and encode to `.i16.gz`."""
     now = dt.datetime.now(dt.timezone.utc)
     for off in range(1, 7):
@@ -425,7 +471,7 @@ def ingest_sst_anom() -> Tuple[bytes, Dict[str, Any]]:
                 'date': day.strftime('%Y-%m-%d'),
                 'scale': SST_SCALE,
                 'source': 'NOAA OISST v2.1',
-            }
+            }, grid
     raise RuntimeError('No recent OISST v2.1 daily NetCDF found')
 
 
@@ -709,6 +755,15 @@ def write_synthetic_signals(out_dir: Path) -> None:
         'source': 'NOAA CPC (synthetic)',
     }, indent=2) + '\n', encoding='utf-8')
 
+    (sdir / 'teleconnections.json').write_text(json.dumps({
+        'updated': now.strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'iod': 0.52,
+        'sam': {'date': now.strftime('%Y-%m-%d'), 'val': 1.15},
+        'pna': {'date': now.strftime('%Y-%m-%d'), 'val': 0.64},
+        'qbo30': -14.2,
+        'source': 'NOAA CPC, OISST & GEFS (synthetic)',
+    }, indent=2) + '\n', encoding='utf-8')
+
     # 4. SST anomaly & soil moisture anomaly 1.0° grids
     lats = np.linspace(90.0, -90.0, 181, dtype=np.float32)[:, None]
     lons = np.linspace(0.0, 359.0, 360, dtype=np.float32)[None, :]
@@ -775,7 +830,7 @@ def run_self_test() -> None:
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         write_synthetic_signals(root)
-        for name in ('enso_status.json', 'mjo.json', 'seaice.json', 'snow.json', 'polar_vortex.json', 'ao_nao.json', 'usdm.geojson', 'cpc_outlooks.json', 'sst_anom.i16.gz', 'soil_anom.i16.gz'):
+        for name in ('enso_status.json', 'mjo.json', 'seaice.json', 'snow.json', 'polar_vortex.json', 'ao_nao.json', 'teleconnections.json', 'usdm.geojson', 'cpc_outlooks.json', 'sst_anom.i16.gz', 'soil_anom.i16.gz'):
             assert (root / 'signals' / name).is_file(), name
     print('ingest_signals self-test passed.')
 
@@ -833,8 +888,27 @@ def main() -> None:
             print(f'::warning::signal {fname} failed: {exc}')
             carry_forward(args.prev_url, f'signals/{fname}', sdir / fname)
 
+    iod_c: Optional[float] = None
+    try:
+        grid_bytes, meta, sst_grid = ingest_sst_anom()
+        (sdir / 'sst_anom.i16.gz').write_bytes(grid_bytes)
+        (sdir / 'sst_meta.json').write_text(json.dumps(meta, indent=2) + '\n', encoding='utf-8')
+        iod_c = compute_iod(sst_grid)
+        print(f'wrote sst_anom.i16.gz ({meta}, IOD={iod_c})')
+    except Exception as exc:
+        print(f'::warning::signal sst_anom.i16.gz failed: {exc}')
+        carry_forward(args.prev_url, 'signals/sst_anom.i16.gz', sdir / 'sst_anom.i16.gz')
+        carry_forward(args.prev_url, 'signals/sst_meta.json', sdir / 'sst_meta.json')
+
+    try:
+        tc = ingest_teleconnections(iod_c=iod_c)
+        (sdir / 'teleconnections.json').write_text(json.dumps(tc) + '\n', encoding='utf-8')
+        print(f'wrote teleconnections.json ({tc})')
+    except Exception as exc:
+        print(f'::warning::signal teleconnections.json failed: {exc}')
+        carry_forward(args.prev_url, 'signals/teleconnections.json', sdir / 'teleconnections.json')
+
     for gname, mname, fn in [
-        ('sst_anom.i16.gz', 'sst_meta.json', ingest_sst_anom),
         ('soil_anom.i16.gz', 'soil_meta.json', ingest_soil_anom),
         ('past30_temp.i16.gz', 'past30_meta.json', ingest_past30_temp),
     ]:

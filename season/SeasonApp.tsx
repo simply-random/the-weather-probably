@@ -51,6 +51,7 @@ import {
   fetchSeaIce,
   fetchSignalGrid,
   fetchSnow,
+  fetchTeleconnections,
   fetchUsdm,
   SIGNAL_GRID,
   type AoNaoData,
@@ -61,6 +62,7 @@ import {
   type SeaIceData,
   type SignalOverlay,
   type SnowData,
+  type TeleconnectionsData,
 } from './data/signals';
 import { fetchSkillGrid, maskFieldBySkill, sampleSkillAt, seasonOfDate } from './data/skill';
 import { formatSeasonHash, parseSeasonHash } from './data/urlState';
@@ -113,6 +115,7 @@ export function SeasonApp() {
   const [ensoPlume, setEnsoPlume] = useState<EnsoPlumeData | null>(null);
   const [polarVortex, setPolarVortex] = useState<PolarVortexData | null>(null);
   const [aoNao, setAoNao] = useState<AoNaoData | null>(null);
+  const [teleconnections, setTeleconnections] = useState<TeleconnectionsData | null>(null);
   const [mjo, setMjo] = useState<MjoData | null>(null);
   const [seaIce, setSeaIce] = useState<SeaIceData | null>(null);
   const [snow, setSnow] = useState<SnowData | null>(null);
@@ -143,6 +146,7 @@ export function SeasonApp() {
     fetchEnsoPlume(ac.signal).then((d) => !ac.signal.aborted && d && setEnsoPlume(d));
     fetchPolarVortex(ac.signal).then((d) => !ac.signal.aborted && d && setPolarVortex(d));
     fetchAoNao(ac.signal).then((d) => !ac.signal.aborted && d && setAoNao(d));
+    fetchTeleconnections(ac.signal).then((d) => !ac.signal.aborted && d && setTeleconnections(d));
     fetchMjo(ac.signal).then((d) => !ac.signal.aborted && d && setMjo(d));
     fetchSeaIce(ac.signal).then((d) => !ac.signal.aborted && d && setSeaIce(d));
     fetchSnow(ac.signal).then((d) => !ac.signal.aborted && d && setSnow(d));
@@ -551,6 +555,7 @@ export function SeasonApp() {
         ensoPlume={ensoPlume}
         polarVortex={polarVortex}
         aoNao={aoNao}
+        teleconnections={teleconnections}
         mjo={mjo}
         seaIce={seaIce}
         snow={snow}
