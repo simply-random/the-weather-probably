@@ -1,7 +1,6 @@
 """
 Sync latest forecast grids (`latest.json`, `manifest.json`, `<layer>/<HHH>.i16.gz`) to Cloudflare R2
-($0/month free tier: 10 GB storage, 1M Class A ops/mo, 10M Class B ops/mo, $0 egress) and prune older runs
-so bucket usage stays well inside the free tier.
+and prune older runs so bucket storage and operations stay well within tier limits.
 
 Default lean set (`hrrr,gfs,ecmwf`) with per-model cadence throttling keeps monthly Class A ops comfortably
 below 1M/mo and total storage around ~1.0-1.5 GB for 2 runs.

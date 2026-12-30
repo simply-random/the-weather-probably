@@ -1,7 +1,7 @@
 {
   "name": "The Season, Probably",
   "short_name": "Season",
-  "description": "Free public weeks-to-months temperature, precipitation, and climate signals map",
+  "description": "Weeks-to-months temperature, precipitation, and climate signals map",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b1220",

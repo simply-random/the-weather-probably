@@ -1,7 +1,7 @@
 {
   "name": "The Trip, Probably",
   "short_name": "Trip",
-  "description": "Free public time-shifted road-trip weather and weekend destination planner",
+  "description": "Time-shifted road-trip weather and weekend destination planner",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b1220",

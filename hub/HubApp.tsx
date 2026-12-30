@@ -34,7 +34,7 @@ export function HubApp() {
             <img src="/icon.svg" alt="" width={44} height={44} />
             <div>
               <h1>Probably — Earth &amp; Weather Suite</h1>
-              <p>$0/month public scientific PWAs · WebGL2 maps · Shared Saved Places · 9 languages</p>
+              <p>Hours to centuries · WebGL2 maps · Shared Saved Places · 9 languages</p>
             </div>
           </div>
 
@@ -89,7 +89,7 @@ export function HubApp() {
         })}
 
         <footer className="hub-footer">
-          © 2026 simply-random · Hosted free on Cloudflare Pages · Open public scientific data (NOAA, NASA, ECMWF, USGS, OSM)
+          © 2026 simply-random · Open public scientific data (NOAA, NASA, ECMWF, USGS, OSM)
         </footer>
       </div>
     </main>

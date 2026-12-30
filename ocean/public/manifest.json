@@ -1,7 +1,7 @@
 {
   "name": "The Ocean, Probably",
   "short_name": "Ocean",
-  "description": "Free public global swell, ocean currents, sea surface temperature, and surf outlook map",
+  "description": "Global swell, ocean currents, sea surface temperature, and surf outlook map",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b1220",

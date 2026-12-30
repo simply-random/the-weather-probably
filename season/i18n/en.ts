@@ -34,7 +34,7 @@ export const messages = {
   language: 'Language',
   languageAuto: 'Device default',
   about: 'About',
-  aboutText: 'Free public weeks-to-months outlooks from NOAA GEFS, CFSv2, NMME, and Copernicus C3S.',
+  aboutText: 'Weeks-to-months outlooks from NOAA GEFS, CFSv2, NMME, and Copernicus C3S.',
   locationDenied: 'Could not read your location.',
   mapOverlay: 'Map overlay',
   overlayForecast: 'Forecast map',

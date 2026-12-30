@@ -9,7 +9,7 @@ export interface RadarFrame {
 }
 
 /**
- * Free real-time NEXRAD composite radar frames from Iowa Environmental Mesonet (IEM) — $0, no API key,
+ * Real-time NEXRAD composite radar frames from Iowa Environmental Mesonet (IEM), no API key required,
  * updated every 5 minutes across CONUS (instant fallback when RainViewer is unreachable).
  */
 export function getLiveRadarFrames(): RadarFrame[] {
@@ -27,7 +27,7 @@ export function getLiveRadarFrames(): RadarFrame[] {
 }
 
 /**
- * Free worldwide real-time radar frames from RainViewer's public API ($0, no API key),
+ * Worldwide real-time radar frames from RainViewer's public API (no API key required),
  * falling back to US IEM NEXRAD frames if unavailable.
  */
 export async function fetchGlobalRadarFrames(signal?: AbortSignal): Promise<RadarFrame[]> {
@@ -121,7 +121,7 @@ function mapAlertFeature(f: Record<string, any>): NwsAlertProperties {
 export type ActiveAlert = Feature<Geometry | null, NwsAlertProperties>;
 
 /**
- * Fetch every active US alert from the free NOAA NWS API ($0, no API key), including updates to earlier alerts.
+ * Fetch every active US alert from the NOAA NWS API (no API key required), including updates to earlier alerts.
  * Most alerts are issued for zones and arrive without a shape; see attachZoneShapes(). Throws on failure so callers
  * never mistake an outage for "no alerts".
  */

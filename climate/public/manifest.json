@@ -1,7 +1,7 @@
 {
   "name": "The Climate, Probably",
   "short_name": "Climate",
-  "description": "Free public decades-ahead climate projections, warming stripes, threshold shifts, and climate analog cities",
+  "description": "Decades-ahead climate projections, warming stripes, threshold shifts, and climate analog cities",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b1220",

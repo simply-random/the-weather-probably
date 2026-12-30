@@ -1,7 +1,7 @@
 {
   "name": "The Air, Probably",
   "short_name": "Air",
-  "description": "Free public global AQI, PM2.5, ozone, wildfire smoke, and active fires map",
+  "description": "Global AQI, PM2.5, ozone, wildfire smoke, and active fires map",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b1220",

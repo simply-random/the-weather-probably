@@ -1,7 +1,7 @@
 {
   "name": "The Sky, Probably",
   "short_name": "Sky",
-  "description": "Free public live OVATION aurora oval, space weather, and cloud-adjusted stargazing map",
+  "description": "Live OVATION aurora oval, space weather, and cloud-adjusted stargazing map",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b1220",

@@ -10,9 +10,9 @@
   <img src="trip/public/icon.svg" alt="The Trip, Probably" width="64" height="64">
 </p>
 
-# Probably — Free Public Earth & Weather PWA Suite
+# Probably — Earth & Weather PWA Suite
 
-A **$0/month, cloud-hosted, zero-credit-card** suite of mobile-first Earth and weather PWAs powered by WebGL2 scalar heatmaps, seamless global meridian wrapping, animated wind-particle streamlines, MapLibre GL, OpenFreeMap vector tiles, and static quantized `.i16.gz` grids + free public scientific APIs hosted on Cloudflare Pages.
+A suite of mobile-first Earth and weather PWAs spanning hours to centuries—combining global forecasts, seasonal outlooks, climate projections, aurora & stargazing, ocean surf, air quality, live hazards, and road-trip weather—powered by WebGL2 scalar heatmaps, seamless global meridian wrapping, animated wind-particle streamlines, MapLibre GL, OpenFreeMap vector tiles, and static quantized `.i16.gz` grids + open public scientific APIs.
 
 Install the unified **[Probably Hub](https://probably-apps.pages.dev)** to your Home Screen for full-screen standalone access to all 8 apps under one origin (with a 1-tap Hub switcher button in every app's top bar and automatic shared Saved Places, Home location, units, theme, and language), or install any app individually.
 
@@ -146,9 +146,9 @@ Time-shifted road-trip corridor weather planner:
 
 ---
 
-## 4. Cloud Hosting & Automated Workflows ($0/Month, No Credit Card)
+## 4. Cloud Hosting & Automated Workflows
 
-All apps and static forecast grids deploy to free **Cloudflare Pages** projects (unlimited bandwidth, 20,000 files / 25 MiB per file) via GitHub Actions on a public repository:
+All apps and static forecast grids deploy to **Cloudflare Pages** projects (unlimited bandwidth, 20,000 files / 25 MiB per file) via GitHub Actions on a public repository:
 
 1. Add repository **Secrets** in GitHub (**Settings → Secrets and variables → Actions**):
    - `CLOUDFLARE_ACCOUNT_ID`
