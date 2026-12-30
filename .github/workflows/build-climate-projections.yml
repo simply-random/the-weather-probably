@@ -1,0 +1,48 @@
+name: Build Climate Projection Grids (CMIP6)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Build mode: live (NASA NEX-GDDP-CMIP6 S3) or synthetic (fast preview)'
+        required: false
+        default: 'live'
+        type: choice
+        options:
+          - live
+          - synthetic
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python dependencies
+        run: pip install -r pipeline/requirements.txt
+      - name: Self-test climate pipeline
+        run: python3 pipeline/ingest_climate.py --self-test
+      - name: Build 1-degree projection grids
+        run: |
+          if [ "${{ inputs.mode }}" = "synthetic" ]; then
+            python3 pipeline/ingest_climate.py --synthetic-out ./out-climate
+          else
+            python3 pipeline/ingest_climate.py --out-dir ./out-climate --sample-years 5
+          fi
+      - name: Create the data Pages project if it does not exist
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          projects=$(npx --yes wrangler@4 pages project list)
+          if ! grep -qF theclimateprobably-data.pages.dev <<< "$projects"; then
+            npx --yes wrangler@4 pages project create theclimateprobably-data --production-branch=main
+          fi
+      - name: Deploy climate grids to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy out-climate --project-name=theclimateprobably-data --branch=main

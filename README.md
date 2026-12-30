@@ -1,6 +1,7 @@
 <p>
   <img src="public/icon.svg" alt="The Weather, Probably" width="96" height="96">
   <img src="season/public/icon.svg" alt="The Season, Probably" width="96" height="96">
+  <img src="climate/public/icon.svg" alt="The Climate, Probably" width="96" height="96">
 </p>
 
 # The Weather, Probably — Free Public Worldwide Weather PWA
@@ -180,3 +181,23 @@ npm run build:season    # builds dist-season/
 - **Copernicus C3S Seasonal Multi-System** (when `CDS_API_KEY` is configured): contains modified Copernicus Climate Change Service information ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and non-European C3S multi-system contributions (ECMWF, UKMO, Météo-France, DWD, CMCC, NCEP, JMA, ECCC, BoM); originating centres assume no liability and do not guarantee continuity of service.
 - **NSIDC Sea Ice Index v4.0:** Fetterer, F., K. Knowles, W. N. Meier, M. Savoie, and A. K. Windnagel. 2025. *Sea Ice Index, Version 4*. Boulder, Colorado USA. NSIDC: National Snow and Ice Data Center.
 - **US Drought Monitor:** produced jointly by NDMC, USDA, and NOAA (public data).
+
+## 5. The Climate, Probably — Decades Ahead (Sister PWA)
+
+<img src="climate/public/icon.svg" alt="The Climate, Probably" width="64" height="64">
+
+A third PWA in this repository (`climate/`, deployed to `https://the-climate-probably.pages.dev`) completing the time trilogy for **decades ahead (1950–2100)**: $0/month on Cloudflare Pages, 1° global quantized `.i16.gz` CMIP6 grids across **SSP2-4.5** (Middle Road) and **SSP5-8.5** (High Emissions) for the **2030s, 2050s, 2070s, and 2090s**, **Climate Analog Cities** (matching any place's projected future climate to a present-day city, with an optional map arc), **1950–2100 Warming Trajectory & Global Warming Stripes**, extreme threshold shifts (hot days ≥35 °C, frost nights ≤0 °C, dry days, precipitation %), 9 languages, shareable URL hashes, and Saved Places import/export compatible with *The Weather, Probably* and *The Season, Probably*.
+
+```bash
+python3 pipeline/ingest_climate.py --synthetic-out ./data   # fast local preview grids (~528 KB)
+npm run dev:climate                                         # http://localhost:5175
+npm run build:climate                                       # builds dist-climate/
+```
+
+### Pipelines & Workflows
+- [.github/workflows/deploy-climate.yml](.github/workflows/deploy-climate.yml): builds and deploys `dist-climate/` to `the-climate-probably.pages.dev`.
+- [pipeline/ingest_climate.py](pipeline/ingest_climate.py) & [.github/workflows/build-climate-projections.yml](.github/workflows/build-climate-projections.yml): builds 1° multi-model CMIP6 projection grids from **NASA NEX-GDDP-CMIP6** (public domain on AWS Open Data, unsigned S3 access) and deploys them to `theclimateprobably-data.pages.dev`.
+
+### Additional Data Sources & Licenses (*The Climate, Probably*)
+- **NASA NEX-GDDP-CMIP6:** NASA Earth Exchange Global Daily Downscaled Projections (U.S. Government Public Domain, hosted on AWS Open Data).
+- **Observed Global Temperature Anomaly (1950–2025):** NASA GISTEMP v4 / NOAA NCEI GlobalTemp (U.S. Government Public Domain).

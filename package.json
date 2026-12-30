@@ -7,11 +7,14 @@
   "scripts": {
     "dev": "vite --host",
     "dev:season": "vite --config vite.season.config.ts --host",
+    "dev:climate": "vite --config vite.climate.config.ts --host",
     "test": "vitest run",
     "build": "tsc && vite build",
     "build:season": "tsc && vite build --config vite.season.config.ts",
+    "build:climate": "tsc && vite build --config vite.climate.config.ts",
     "preview": "vite preview --host",
-    "preview:season": "vite preview --config vite.season.config.ts --host"
+    "preview:season": "vite preview --config vite.season.config.ts --host",
+    "preview:climate": "vite preview --config vite.climate.config.ts --host"
   },
   "dependencies": {
     "@photostructure/tz-lookup": "^11.8.0",
