@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Icon } from '../../src/components/Icon';
 import { SegGroup } from '../../src/components/SettingsDrawer';
 import { isLanguageSetting, t } from '../../src/i18n';
@@ -103,30 +104,20 @@ export function SeasonSettingsDrawer({
 
           <SeasonBrand note={`© 2026 simply-random. ${t('allRights')}`} />
 
-          <div className="setting-block">
-            <label>{st('about')}</label>
-            <p className="setting-note">{st('aboutText')}</p>
+          <div className="setting-block" style={{ marginTop: 12, fontSize: 11, opacity: 0.88, lineHeight: 1.45 }}>
+            <label>{t('sources')}</label>
+            <p style={{ margin: '4px 0 0' }}>
+              {DATA_SOURCES.map((src, i) => (
+                <Fragment key={src.id}>
+                  {i > 0 && ' '}
+                  <a className="season-source-link" href={src.url} target="_blank" rel="noreferrer">
+                    {src.name}
+                  </a>
+                  {` (${src.agency}): ${src.scope}.`}
+                </Fragment>
+              ))}
+            </p>
           </div>
-
-          <details className="setting-section">
-            <summary>
-              {t('sources')} ({DATA_SOURCES.length})
-              <Icon name="chevron" size={16} />
-            </summary>
-            <div className="setting-section-body">
-              <ul className="season-sources-list">
-                {DATA_SOURCES.map((src) => (
-                  <li key={src.id}>
-                    <a className="season-source-link" href={src.url} target="_blank" rel="noreferrer">
-                      <strong>{src.name}</strong>
-                    </a>{' '}
-                    <span>— {src.agency}</span>
-                    <small>{src.scope}</small>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </details>
         </div>
       </aside>
     </div>
