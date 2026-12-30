@@ -37,7 +37,7 @@ export interface UserSettings {
 
 const SETTINGS_KEY = 'twp.settings.v1';
 /** Raise when a default changes: all settings are saved on the first visit, so saved ones would hide the new default. */
-const DEFAULTS_REVISION = 2;
+const DEFAULTS_REVISION = 3;
 
 export const DEFAULT_SETTINGS: UserSettings = {
   language: 'auto',
@@ -50,9 +50,9 @@ export const DEFAULT_SETTINGS: UserSettings = {
   opacity: 0.78,
   showParticles: true,
   showIsobars: false,
-  showCityBadges: true,
+  showCityBadges: false,
   showValues: false,
-  showFronts: true,
+  showFronts: false,
   showAlerts: false,
   showStorms: true,
   showCrosshair: false,
@@ -84,6 +84,10 @@ export function loadSettings(): UserSettings {
     const theme = parsed.theme ?? mapTheme;
     if (revision < 2) {
       delete parsed.showIsobars;
+      delete parsed.showFronts;
+    }
+    if (revision < 3) {
+      delete parsed.showCityBadges;
       delete parsed.showFronts;
     }
     return {

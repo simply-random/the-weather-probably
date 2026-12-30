@@ -1,6 +1,6 @@
 {
   "name": "The Weather, Probably",
-  "short_name": "Probably",
+  "short_name": "Weather",
   "description": "Live high-resolution weather, radar, and animated wind map",
   "start_url": "/",
   "display": "standalone",

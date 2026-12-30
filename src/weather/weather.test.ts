@@ -370,12 +370,12 @@ describe('place files', () => {
 
 describe('defaults', () => {
   it('applies new defaults to older saved settings once, then keeps what the user chooses', () => {
-    let saved = JSON.stringify({ ...DEFAULT_SETTINGS, temp: 'C', showIsobars: true, showFronts: false });
+    let saved = JSON.stringify({ ...DEFAULT_SETTINGS, temp: 'C', showIsobars: true, showFronts: true, showCityBadges: true });
     vi.stubGlobal('window', { localStorage: { getItem: () => saved, setItem: (_: string, v: string) => (saved = v) } });
     const first = loadSettings();
-    expect(first).toMatchObject({ temp: 'C', showIsobars: false, showFronts: true });
-    saveSettings({ ...first, showIsobars: true, showFronts: false });
-    expect(loadSettings()).toEqual({ ...first, showIsobars: true, showFronts: false });
+    expect(first).toMatchObject({ temp: 'C', showIsobars: false, showFronts: false, showCityBadges: false });
+    saveSettings({ ...first, showIsobars: true, showFronts: true, showCityBadges: true });
+    expect(loadSettings()).toEqual({ ...first, showIsobars: true, showFronts: true, showCityBadges: true });
   });
 
   it('turns the old map style into a theme: dark stays, the others follow the device', () => {
