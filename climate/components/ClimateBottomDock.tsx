@@ -26,19 +26,31 @@ export function ClimateBottomDock({
 }: ClimateBottomDockProps) {
   const start = decade - 9;
   const end = decade + 10;
+  const idx = Math.max(0, DECADES.indexOf(decade));
+  const subParts = [
+    ct('decadeWindow', { start, end }),
+    globalWarmingC !== undefined && Number.isFinite(globalWarmingC)
+      ? `Global ${fmtDelta(globalWarmingC, unit)}`
+      : null,
+  ].filter(Boolean);
 
   return (
-    <section className="climate-dock" aria-label={ct('decadeLabel', { decade })}>
-      <div className="climate-dock-top">
-        <div className="climate-decade-label">
+    <section className="season-dock" aria-label={ct('decadeLabel', { decade })}>
+      <div className="season-slider-row">
+        <div className="season-period-label">
           <span>{ct('decadeLabel', { decade })}</span>
-          <small>
-            {ct('decadeWindow', { start, end })}
-            {globalWarmingC !== undefined && Number.isFinite(globalWarmingC)
-              ? ` · Global ${fmtDelta(globalWarmingC, unit)}`
-              : ''}
-          </small>
+          {subParts.length > 0 && <small>{subParts.join(' · ')}</small>}
         </div>
+        <input
+          type="range"
+          className="season-slider"
+          min={0}
+          max={DECADES.length - 1}
+          step={1}
+          value={idx}
+          onChange={(e) => onDecade(DECADES[Number(e.target.value)] ?? 2070)}
+          aria-label={ct('decadeLabel', { decade })}
+        />
         <div className="season-seg" role="group" aria-label={ct('scenario')}>
           <button
             type="button"
@@ -55,19 +67,6 @@ export function ClimateBottomDock({
             {ct('ssp585Short')}
           </button>
         </div>
-      </div>
-
-      <div className="climate-decade-pills" role="group" aria-label={ct('decadeLabel', { decade })}>
-        {DECADES.map((d) => (
-          <button
-            key={d}
-            type="button"
-            className={`climate-decade-btn ${decade === d ? 'active' : ''}`}
-            onClick={() => onDecade(d)}
-          >
-            {ct('decadeLabel', { decade: d })}
-          </button>
-        ))}
       </div>
     </section>
   );

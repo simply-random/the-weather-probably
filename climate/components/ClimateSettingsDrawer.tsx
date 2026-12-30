@@ -1,95 +1,136 @@
+import { Fragment } from 'react';
 import { Icon } from '../../src/components/Icon';
-import { t } from '../../src/i18n';
-import type { UserSettings } from '../../src/weather/units';
-import { ct, LANGUAGES, type LanguageSetting } from '../i18n';
+import { SegGroup } from '../../src/components/SettingsDrawer';
+import { isLanguageSetting, t } from '../../src/i18n';
+import type { TempUnit, ThemeSetting, UserSettings } from '../../src/weather/units';
+import { CLIMATE_SOURCES } from '../data/sources';
+import { ct, LANGUAGES } from '../i18n';
 import { SEASON_APP_URL, WEATHER_APP_URL } from '../types';
+import { ClimateBrand } from './ClimateBrand';
 
 interface ClimateSettingsDrawerProps {
   open: boolean;
   settings: UserSettings;
-  onChange: (next: UserSettings) => void;
+  showShortcuts: boolean;
+  onUpdate: (patch: Partial<UserSettings>) => void;
   onClose: () => void;
 }
 
-export function ClimateSettingsDrawer({ open, settings, onChange, onClose }: ClimateSettingsDrawerProps) {
+export function ClimateSettingsDrawer({
+  open,
+  settings,
+  showShortcuts,
+  onUpdate,
+  onClose,
+}: ClimateSettingsDrawerProps) {
   if (!open) return null;
 
   return (
-    <section className="season-drawer" role="dialog" aria-label={ct('settings')}>
-      <div className="season-drawer-head">
-        <strong>{ct('settings')}</strong>
-        <button type="button" className="icon-btn" onClick={onClose} aria-label={ct('close')}>
-          <Icon name="close" size={16} />
-        </button>
-      </div>
+    <div className="drawer-backdrop">
+      <aside className="drawer-sheet drawer-tall" aria-label={ct('settings')}>
+        <div className="drawer-handle" />
+        <div className="drawer-header">
+          <strong>{ct('settings')}</strong>
+          <button type="button" className="close-btn" onClick={onClose} aria-label={ct('close')}>
+            <Icon name="close" size={16} />
+          </button>
+        </div>
 
-      <div className="season-drawer-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div>
-          <div className="climate-chart-title">{ct('units')}</div>
-          <div className="season-seg">
-            <button
-              type="button"
-              className={settings.temp === 'C' ? 'active' : ''}
-              onClick={() => onChange({ ...settings, temp: 'C' })}
+        <div className="settings-scroll">
+          <div className="setting-block">
+            <label>{t('theme')}</label>
+            <SegGroup<ThemeSetting>
+              value={settings.theme}
+              options={[
+                { value: 'auto', label: t('languageAuto') },
+                { value: 'light', label: t('theme.light') },
+                { value: 'dark', label: t('theme.dark') },
+              ]}
+              onSelect={(theme) => onUpdate({ theme })}
+            />
+          </div>
+
+          <div className="setting-block">
+            <label>{ct('units')}</label>
+            <SegGroup<TempUnit>
+              value={settings.temp}
+              options={[
+                { value: 'F', label: '°F' },
+                { value: 'C', label: '°C' },
+              ]}
+              onSelect={(temp) => onUpdate({ temp })}
+            />
+          </div>
+
+          {showShortcuts && (
+            <div className="setting-block">
+              <label>{t('shortcuts')}</label>
+              <dl className="shortcut-list">
+                <dt>
+                  <kbd>←</kbd> <kbd>→</kbd>
+                </dt>
+                <dd>{ct('decadeLabel', { decade: 2050 })}</dd>
+                <dt>
+                  <kbd>S</kbd>
+                </dt>
+                <dd>{ct('scenario')}</dd>
+                <dt>
+                  <kbd>Esc</kbd>
+                </dt>
+                <dd>{ct('close')}</dd>
+              </dl>
+            </div>
+          )}
+
+          <div className="setting-block">
+            <label htmlFor="climate-lang">{ct('language')}</label>
+            <select
+              id="climate-lang"
+              className="language-select"
+              value={settings.language}
+              onChange={(e) => isLanguageSetting(e.target.value) && onUpdate({ language: e.target.value })}
             >
-              °C
-            </button>
-            <button
-              type="button"
-              className={settings.temp === 'F' ? 'active' : ''}
-              onClick={() => onChange({ ...settings, temp: 'F' })}
-            >
-              °F
-            </button>
+              <option value="auto">{t('languageAuto')}</option>
+              {LANGUAGES.map((l) => (
+                <option key={l.id} value={l.id} lang={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="setting-block">
+            <label>{ct('sisterApps')}</label>
+            <div className="climate-sister-links">
+              <a className="climate-sister-link" href={WEATHER_APP_URL} target="_blank" rel="noreferrer">
+                <span>{ct('openWeather')}</span>
+                <Icon name="chevron" size={16} />
+              </a>
+              <a className="climate-sister-link" href={SEASON_APP_URL} target="_blank" rel="noreferrer">
+                <span>{ct('openSeason')}</span>
+                <Icon name="chevron" size={16} />
+              </a>
+            </div>
+          </div>
+
+          <ClimateBrand note={`© 2026 simply-random. ${t('allRights')}`} />
+
+          <div className="setting-block" style={{ marginTop: 12, fontSize: 11, opacity: 0.88, lineHeight: 1.45 }}>
+            <label>{t('sources')}</label>
+            <p style={{ margin: '4px 0 0' }}>
+              {CLIMATE_SOURCES.map((src, i) => (
+                <Fragment key={src.id}>
+                  {i > 0 && ' '}
+                  <a className="season-source-link" href={src.url} target="_blank" rel="noreferrer">
+                    {src.name}
+                  </a>
+                  {` (${src.agency}): ${src.scope}.`}
+                </Fragment>
+              ))}
+            </p>
           </div>
         </div>
-
-        <div>
-          <div className="climate-chart-title">{ct('theme')}</div>
-          <div className="season-seg">
-            {(['auto', 'light', 'dark'] as const).map((th) => (
-              <button
-                key={th}
-                type="button"
-                className={settings.theme === th ? 'active' : ''}
-                onClick={() => onChange({ ...settings, theme: th })}
-              >
-                {th === 'auto' ? t('auto') : th === 'light' ? 'Light' : 'Dark'}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <div className="climate-chart-title">{ct('language')}</div>
-          <select
-            className="season-select"
-            value={settings.language}
-            onChange={(e) => onChange({ ...settings, language: e.target.value as LanguageSetting })}
-          >
-            <option value="auto">{t('auto')}</option>
-            {LANGUAGES.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <div className="climate-chart-title">{ct('sisterApps')}</div>
-          <div className="climate-sister-links" style={{ marginTop: 4 }}>
-            <a className="climate-sister-link" href={WEATHER_APP_URL} target="_blank" rel="noreferrer">
-              <span>{ct('openWeather')}</span>
-              <Icon name="chevron" size={16} />
-            </a>
-            <a className="climate-sister-link" href={SEASON_APP_URL} target="_blank" rel="noreferrer">
-              <span>{ct('openSeason')}</span>
-              <Icon name="chevron" size={16} />
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
+      </aside>
+    </div>
   );
 }

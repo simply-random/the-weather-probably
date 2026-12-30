@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HoverReadout } from '../src/components/HoverReadout';
 import { TopBar } from '../src/components/TopBar';
 import { formatCoords } from '../src/i18n';
+import { useClickOutside } from '../src/state/useClickOutside';
 import { useMouse } from '../src/state/useDesktop';
 import { useTheme } from '../src/state/useTheme';
 import type { CityResult } from '../src/weather/citySearch';
@@ -18,7 +19,6 @@ import { loadHere, loadHome, saveHere, saveHome, type Place } from '../src/weath
 import { loadSettings, saveSettings, type UserSettings } from '../src/weather/units';
 import { ClimateActionRail } from './components/ClimateActionRail';
 import { ClimateBottomDock } from './components/ClimateBottomDock';
-import { ClimateBrand } from './components/ClimateBrand';
 import { ClimateLayersDrawer } from './components/ClimateLayersDrawer';
 import { ClimateLegend } from './components/ClimateLegend';
 import { ClimateOverviewDrawer } from './components/ClimateOverviewDrawer';
@@ -42,8 +42,10 @@ import { ct, setClimateLanguage, useClimateLanguage } from './i18n';
 import { ClimateMap } from './map/ClimateMap';
 import { DECADES, type ClimateDecade, type ClimateMapLayer, type ClimateScenario } from './types';
 
+type DrawerKind = 'none' | 'layers' | 'overview' | 'settings' | 'saved';
+
 function formatHoverVal(val: number, layer: ClimateMapLayer, unit: 'C' | 'F'): string {
-  if (!Number.isFinite(val)) return '—';
+  if (!Number.isFinite(val)) return '';
   if (layer === 'temp_anom' || layer === 'summer_anom' || layer === 'winter_anom') {
     const v = unit === 'F' ? val * 1.8 : val;
     return `${v >= 0 ? '+' : ''}${v.toFixed(1)}°${unit}`;
@@ -61,7 +63,7 @@ export function ClimateApp() {
   const initialHash = useRef(parseClimateHash(window.location.hash));
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
   const theme = useTheme(settings.theme);
-  const hasMouse = useMouse();
+  const mouse = useMouse();
 
   const [favorites, setFavorites] = useState<SavedLocation[]>(() => loadFavorites());
   const [here, setHere] = useState<Place | null>(() => loadHere());
@@ -70,7 +72,7 @@ export function ClimateApp() {
     if (h.lat !== undefined && h.lon !== undefined) {
       return { lat: h.lat, lon: h.lon, label: formatCoords(h.lat, h.lon) };
     }
-    return loadHome() ?? { lat: 40.7128, lon: -74.006, label: 'New York' };
+    return loadHome();
   });
 
   const [scenario, setScenario] = useState<ClimateScenario>(() => initialHash.current.scenario ?? 'ssp245');
@@ -83,13 +85,10 @@ export function ClimateApp() {
   const [activeField, setActiveField] = useState<Float32Array | null>(null);
   const [placeSummary, setPlaceSummary] = useState<PlaceClimateSummary | null>(null);
   const [loadingPlace, setLoadingPlace] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const [showAnalogLink, setShowAnalogLink] = useState(true);
 
-  const [layersOpen, setLayersOpen] = useState(false);
-  const [overviewOpen, setOverviewOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [savedOpen, setSavedOpen] = useState(false);
+  const [drawer, setDrawer] = useState<DrawerKind>('none');
   const [mapInstance, setMapInstance] = useState<ClimateMap['map'] | null>(null);
 
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -104,6 +103,14 @@ export function ClimateApp() {
   manifestRef.current = manifest;
   layerRef.current = layer;
   unitRef.current = settings.temp;
+
+  useClickOutside(drawer !== 'none', () => setDrawer('none'));
+
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 4000);
+    return () => window.clearTimeout(id);
+  }, [toast]);
 
   // Persist URL hash
   useEffect(() => {
@@ -131,7 +138,7 @@ export function ClimateApp() {
         if (!cancelled) setBaseline(base);
       })
       .catch((err) => {
-        if (!cancelled) setLoadError(err instanceof Error ? err.message : ct('loadError'));
+        if (!cancelled) setToast(err instanceof Error ? err.message : ct('loadError'));
       });
     return () => {
       cancelled = true;
@@ -246,26 +253,26 @@ export function ClimateApp() {
       } else if (e.key === 's' || e.key === 'S') {
         setScenario((sc) => (sc === 'ssp245' ? 'ssp585' : 'ssp245'));
       } else if (e.key === 'Escape') {
-        setLayersOpen(false);
-        setOverviewOpen(false);
-        setSettingsOpen(false);
-        setSavedOpen(false);
+        setDrawer('none');
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const handleSettingsChange = useCallback((next: UserSettings) => {
-    setSettings(next);
-    saveSettings(next);
-    if (next.language !== settings.language) {
-      setClimateLanguage(next.language).catch(() => {});
-    }
-  }, [settings.language]);
+  const updateSettings = useCallback((patch: Partial<UserSettings>) => {
+    setSettings((prev) => {
+      const next = { ...prev, ...patch };
+      saveSettings(next);
+      if (patch.language && patch.language !== prev.language) {
+        setClimateLanguage(patch.language).catch(() => {});
+      }
+      return next;
+    });
+  }, []);
 
   const handleSelectCity = useCallback((city: CityResult) => {
-    const next: Place = { lat: city.lat, lon: city.lon, label: city.name };
+    const next: Place = { lat: city.lat, lon: city.lon, label: city.name, subtitle: city.subtitle };
     setPlace(next);
     saveHome(next);
     mapRef.current?.flyTo(city.lon, city.lat, 4.5);
@@ -296,7 +303,7 @@ export function ClimateApp() {
     const m = manifestRef.current;
     if (!field || !m) return '';
     const val = sampleField(field, m.grid, lon, lat);
-    return Number.isFinite(val) ? formatHoverVal(val, layerRef.current, unitRef.current) : '';
+    return formatHoverVal(val, layerRef.current, unitRef.current);
   }, []);
 
   const warmingById = useMemo(() => {
@@ -308,88 +315,71 @@ export function ClimateApp() {
     return out;
   }, [manifest, activeField, layer, favorites]);
 
-  const closeAllDrawers = () => {
-    setLayersOpen(false);
-    setOverviewOpen(false);
-    setSettingsOpen(false);
-    setSavedOpen(false);
-  };
-
   const globalWarmingC = manifest?.globalWarming?.[scenario]?.[String(decade)];
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${drawer !== 'none' ? 'drawer-open' : ''}`}>
       <div ref={mapElRef} className="map-stage" />
 
-      <div className="top-bar-wrap">
-        <ClimateBrand />
-        <TopBar
-          searchRef={searchRef}
-          favoriteCount={favorites.length}
-          onPick={handleSelectCity}
-          onLocate={handleLocate}
-          onOpenFavorites={() => {
-            const next = !savedOpen;
-            closeAllDrawers();
-            setSavedOpen(next);
-          }}
-        />
-      </div>
+      <TopBar
+        searchRef={searchRef}
+        favoriteCount={favorites.length}
+        onPick={handleSelectCity}
+        onOpenFavorites={() => setDrawer((d) => (d === 'saved' ? 'none' : 'saved'))}
+        onLocate={handleLocate}
+      />
 
-      {manifest?.synthetic && <div className="climate-preview-banner">{ct('previewBanner')}</div>}
-      {loadError && <div className="climate-preview-banner">{loadError}</div>}
-
-      {hasMouse && <HoverReadout map={mapInstance} format={formatHover} />}
+      {mouse && <HoverReadout map={mapInstance} format={formatHover} />}
+      {toast && <div className="season-toast">{toast}</div>}
 
       <ClimateActionRail
         layer={layer}
-        layersOpen={layersOpen}
-        overviewOpen={overviewOpen}
-        settingsOpen={settingsOpen}
-        onOpenLayers={() => {
-          const next = !layersOpen;
-          closeAllDrawers();
-          setLayersOpen(next);
-        }}
-        onOpenOverview={() => {
-          const next = !overviewOpen;
-          closeAllDrawers();
-          setOverviewOpen(next);
-        }}
-        onOpenSettings={() => {
-          const next = !settingsOpen;
-          closeAllDrawers();
-          setSettingsOpen(next);
-        }}
+        layersOpen={drawer === 'layers'}
+        overviewOpen={drawer === 'overview'}
+        settingsOpen={drawer === 'settings'}
+        onOpenLayers={() => setDrawer((d) => (d === 'layers' ? 'none' : 'layers'))}
+        onOpenOverview={() => setDrawer((d) => (d === 'overview' ? 'none' : 'overview'))}
+        onOpenSettings={() => setDrawer((d) => (d === 'settings' ? 'none' : 'settings'))}
         onZoom={(delta) => mapRef.current?.zoomBy(delta)}
       />
 
-      <ClimatePlaceCard
-        place={place}
-        summary={placeSummary}
-        analog={analog}
-        stripes={stripes}
-        scenario={scenario}
-        decade={decade}
-        unit={settings.temp}
-        saved={place ? isFavorite(favorites, place.lon, place.lat) : false}
-        showAnalogLink={showAnalogLink}
-        loading={loadingPlace}
-        onToggleSave={() => {
-          if (!place) return;
-          const next = toggleFavorite(favorites, { name: place.label, lon: place.lon, lat: place.lat });
-          setFavorites(next);
-          saveFavorites(next);
-        }}
-        onToggleAnalogLink={() => setShowAnalogLink((v) => !v)}
-        onJumpAnalog={(a) => {
-          const next: Place = { lat: a.lat, lon: a.lon, label: a.name };
-          setPlace(next);
-          saveHome(next);
-          mapRef.current?.flyTo(a.lon, a.lat, 4.5);
-        }}
-        onClose={() => setPlace(null)}
-      />
+      {place && (
+        <ClimatePlaceCard
+          place={place}
+          manifest={manifest}
+          summary={placeSummary}
+          analog={analog}
+          stripes={stripes}
+          scenario={scenario}
+          decade={decade}
+          unit={settings.temp}
+          saved={isFavorite(favorites, place.lon, place.lat)}
+          showAnalogLink={showAnalogLink}
+          loading={loadingPlace}
+          onSelectDecade={setDecade}
+          onToggleSave={() => {
+            const next = toggleFavorite(favorites, {
+              name: place.label,
+              subtitle: place.subtitle,
+              lon: place.lon,
+              lat: place.lat,
+            });
+            setFavorites(next);
+            saveFavorites(next);
+          }}
+          onToggleAnalogLink={() => setShowAnalogLink((v) => !v)}
+          onJumpAnalog={(a) => {
+            const next: Place = { lat: a.lat, lon: a.lon, label: a.name };
+            setPlace(next);
+            saveHome(next);
+            mapRef.current?.flyTo(a.lon, a.lat, 4.5);
+          }}
+          onClose={() => {
+            setPlace(null);
+            mapRef.current?.clearPin();
+          }}
+        />
+      )}
 
       <ClimateLegend layer={layer} unit={settings.temp} />
 
@@ -403,35 +393,41 @@ export function ClimateApp() {
       />
 
       <ClimateLayersDrawer
-        open={layersOpen}
+        open={drawer === 'layers'}
         layer={layer}
-        onSelect={setLayer}
-        onClose={() => setLayersOpen(false)}
+        showAnalogLink={showAnalogLink}
+        onSelect={(next) => {
+          setLayer(next);
+          setDrawer('none');
+        }}
+        onToggleAnalogLink={() => setShowAnalogLink((v) => !v)}
+        onClose={() => setDrawer('none')}
       />
 
       <ClimateOverviewDrawer
-        open={overviewOpen}
+        open={drawer === 'overview'}
         manifest={manifest}
         stripes={stripes}
         scenario={scenario}
         onScenario={setScenario}
-        onClose={() => setOverviewOpen(false)}
+        onClose={() => setDrawer('none')}
       />
 
       <ClimateSettingsDrawer
-        open={settingsOpen}
+        open={drawer === 'settings'}
         settings={settings}
-        onChange={handleSettingsChange}
-        onClose={() => setSettingsOpen(false)}
+        showShortcuts={mouse}
+        onUpdate={updateSettings}
+        onClose={() => setDrawer('none')}
       />
 
       <ClimateSavedDrawer
-        open={savedOpen}
+        open={drawer === 'saved'}
         favorites={favorites}
         warmingById={warmingById}
         unit={settings.temp}
         onSelect={(loc) => {
-          const next: Place = { lat: loc.lat, lon: loc.lon, label: loc.name };
+          const next: Place = { lat: loc.lat, lon: loc.lon, label: loc.name, subtitle: loc.subtitle };
           setPlace(next);
           saveHome(next);
           mapRef.current?.flyTo(loc.lon, loc.lat, 4.5);
@@ -446,7 +442,7 @@ export function ClimateApp() {
           setFavorites(next);
           saveFavorites(next);
         }}
-        onClose={() => setSavedOpen(false)}
+        onClose={() => setDrawer('none')}
       />
     </div>
   );

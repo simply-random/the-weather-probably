@@ -1,51 +1,100 @@
 import type { ClimateMapLayer } from '../types';
 import { CLIMATE_LAYER_META } from './ClimateLayersDrawer';
 
-interface ClimateLegendProps {
-  layer: ClimateMapLayer;
-  unit: 'C' | 'F';
+interface LegendCell {
+  label: string;
+  colour: string;
+  ink: string;
 }
 
-export function ClimateLegend({ layer, unit }: ClimateLegendProps) {
+const DARK = '#0f172a';
+const LIGHT = '#ffffff';
+const NEUTRAL = 'rgba(148, 163, 184, 0.32)';
+
+function warmingCells(unit: 'C' | 'F'): LegendCell[] {
+  const vals = [0, 1, 2, 3, 4, 6, 8];
+  const colours = [
+    [NEUTRAL, 'var(--text)'],
+    ['#fde047', DARK],
+    ['#fb923c', DARK],
+    ['#ef4444', LIGHT],
+    ['#b91c1c', LIGHT],
+    ['#7f1d1d', LIGHT],
+    ['#4c0519', LIGHT],
+  ] as const;
+  return vals.map((c, i) => ({
+    label: c === 0 ? '0' : `+${unit === 'F' ? Math.round(c * 1.8) : c}`,
+    colour: colours[i][0],
+    ink: colours[i][1],
+  }));
+}
+
+const PRECIP_CELLS: LegendCell[] = [
+  { label: '-40', colour: '#78350f', ink: LIGHT },
+  { label: '-25', colour: '#b45309', ink: LIGHT },
+  { label: '-12', colour: '#f59e0b', ink: DARK },
+  { label: '0', colour: NEUTRAL, ink: 'var(--text)' },
+  { label: '+12', colour: '#2dd4bf', ink: DARK },
+  { label: '+25', colour: '#0d9488', ink: LIGHT },
+  { label: '+45', colour: '#115e59', ink: LIGHT },
+];
+
+const HOT_CELLS: LegendCell[] = [
+  { label: '0', colour: NEUTRAL, ink: 'var(--text)' },
+  { label: '+5', colour: '#fde047', ink: DARK },
+  { label: '+15', colour: '#fb923c', ink: DARK },
+  { label: '+35', colour: '#ef4444', ink: LIGHT },
+  { label: '+65', colour: '#991b1b', ink: LIGHT },
+  { label: '+110', colour: '#4c0519', ink: LIGHT },
+];
+
+const FROST_CELLS: LegendCell[] = [
+  { label: '-90', colour: '#991b1b', ink: LIGHT },
+  { label: '-55', colour: '#dc2626', ink: LIGHT },
+  { label: '-25', colour: '#f97316', ink: LIGHT },
+  { label: '-8', colour: '#fdba74', ink: DARK },
+  { label: '0', colour: NEUTRAL, ink: 'var(--text)' },
+  { label: '+15', colour: '#2563eb', ink: LIGHT },
+];
+
+const DRY_CELLS: LegendCell[] = [
+  { label: '-20', colour: '#0f766e', ink: LIGHT },
+  { label: '-8', colour: '#5eead4', ink: DARK },
+  { label: '0', colour: NEUTRAL, ink: 'var(--text)' },
+  { label: '+8', colour: '#f59e0b', ink: DARK },
+  { label: '+20', colour: '#b45309', ink: LIGHT },
+  { label: '+35', colour: '#78350f', ink: LIGHT },
+];
+
+export function ClimateLegend({ layer, unit }: { layer: ClimateMapLayer; unit: 'C' | 'F' }) {
   const meta = CLIMATE_LAYER_META[layer];
-  let gradient = 'linear-gradient(to top, #2563eb, #fde047, #fb923c, #ef4444, #7f1d1d, #4c0519)';
-  let topLabel = unit === 'F' ? '+15°F' : '+8°C';
-  let midLabel = unit === 'F' ? '+5°F' : '+3°C';
-  let botLabel = '0°';
+  let title = `°${unit}`;
+  let cells: LegendCell[] = warmingCells(unit);
 
   if (layer === 'precip_pct') {
-    gradient = 'linear-gradient(to top, #78350f, #f59e0b, #e2e8f0, #2dd4bf, #115e59)';
-    topLabel = '+45%';
-    midLabel = '0%';
-    botLabel = '-40%';
+    title = '%';
+    cells = PRECIP_CELLS;
   } else if (layer === 'hot_days') {
-    gradient = 'linear-gradient(to top, #fef3c7, #fde047, #fb923c, #ef4444, #991b1b, #4c0519)';
-    topLabel = '+110d';
-    midLabel = '+40d';
-    botLabel = '0d';
+    title = 'd/yr';
+    cells = HOT_CELLS;
   } else if (layer === 'frost_days') {
-    gradient = 'linear-gradient(to top, #991b1b, #dc2626, #f97316, #fed7aa, #93c5fd)';
-    topLabel = '+15d';
-    midLabel = '-30d';
-    botLabel = '-90d';
+    title = 'd/yr';
+    cells = FROST_CELLS;
   } else if (layer === 'dry_days') {
-    gradient = 'linear-gradient(to top, #0f766e, #5eead4, #e2e8f0, #f59e0b, #78350f)';
-    topLabel = '+35d';
-    midLabel = '0d';
-    botLabel = '-20d';
+    title = 'd/yr';
+    cells = DRY_CELLS;
   }
 
   return (
-    <div className="season-scale-column" aria-label={meta.label()}>
-      <div className="legend-pill">
-        <span className="legend-title">{meta.shortLabel()}</span>
-        <div className="legend-body">
-          <div className="legend-bar" style={{ background: gradient }} />
-          <div className="legend-ticks">
-            <span>{topLabel}</span>
-            <span>{midLabel}</span>
-            <span>{botLabel}</span>
-          </div>
+    <div className="scale-column season-scale-column" title={meta.label()} aria-label={meta.label()}>
+      <div className="scale">
+        <span className="scale-title">{title}</span>
+        <div className="scale-cells">
+          {cells.map((c, i) => (
+            <span key={i} style={{ background: c.colour, color: c.ink }}>
+              {c.label}
+            </span>
+          ))}
         </div>
       </div>
     </div>

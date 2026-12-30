@@ -3,7 +3,8 @@ import { Icon } from '../../src/components/Icon';
 import { formatCoords } from '../../src/i18n';
 import type { Place } from '../../src/weather/home';
 import type { AnalogCity } from '../data/analogs';
-import type { HistoryStripesData, PlaceClimateSummary } from '../data/client';
+import type { ClimateManifest, HistoryStripesData, PlaceClimateSummary } from '../data/client';
+import { stripeColor } from '../data/ramps';
 import { ct } from '../i18n';
 import {
   DECADES,
@@ -14,7 +15,8 @@ import {
 } from '../types';
 
 interface ClimatePlaceCardProps {
-  place: Place | null;
+  place: Place;
+  manifest: ClimateManifest | null;
   summary: PlaceClimateSummary | null;
   analog: AnalogCity | null;
   stripes: HistoryStripesData | null;
@@ -24,6 +26,7 @@ interface ClimatePlaceCardProps {
   saved: boolean;
   showAnalogLink: boolean;
   loading: boolean;
+  onSelectDecade: (dec: ClimateDecade) => void;
   onToggleSave: () => void;
   onToggleAnalogLink: () => void;
   onJumpAnalog: (analog: AnalogCity) => void;
@@ -72,7 +75,6 @@ function TrajectoryChart({
   const ssp245 = summary.trajectory.ssp245;
   const ssp585 = summary.trajectory.ssp585;
 
-  // Local historical scaling factor relative to global warming
   const local2090 = ssp245[ssp245.length - 1]?.tempAnom ?? 2.0;
   const global2090 = stripes?.projectedGlobal?.ssp245?.['2090'] ?? 2.05;
   const localScale = Math.max(0.5, Math.min(2.2, local2090 / Math.max(global2090, 0.5)));
@@ -105,7 +107,6 @@ function TrajectoryChart({
   const p245: Array<[number, number]> = [lastObs, ...ssp245.map((p): [number, number] => [p.decade, p.tempAnom])];
   const p585: Array<[number, number]> = [lastObs, ...ssp585.map((p): [number, number] => [p.decade, p.tempAnom])];
 
-  // Spread cone for active scenario
   const activeSeries = scenario === 'ssp245' ? ssp245 : ssp585;
   const upper: Array<[number, number]> = [
     lastObs,
@@ -122,13 +123,12 @@ function TrajectoryChart({
   const activePt = activeSeries.find((p) => p.decade === decade);
 
   return (
-    <div className="climate-chart-box">
-      <div className="climate-chart-title">
-        <span>{ct('trajectoryTitle')}</span>
+    <div className="season-outlook-box">
+      <div className="season-period-meta">
+        <strong>{ct('trajectoryTitle')}</strong>
         <span>{ct('vsBaseline')}</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={ct('trajectoryTitle')}>
-        {/* Zero baseline */}
         <line
           x1={padL}
           x2={W - padR}
@@ -138,7 +138,6 @@ function TrajectoryChart({
           strokeOpacity={0.22}
           strokeDasharray="3 3"
         />
-        {/* Y-axis ticks */}
         {[0, Math.round(maxY / 2), Math.round(maxY)].map((v) => (
           <text
             key={v}
@@ -152,11 +151,8 @@ function TrajectoryChart({
             {v === 0 ? '0°' : fmtDelta(v, unit).replace('.0', '')}
           </text>
         ))}
-        {/* Active scenario spread cone */}
         <path d={conePath} fill={scenario === 'ssp585' ? '#ef4444' : '#f59e0b'} fillOpacity={0.18} />
-        {/* Observed history */}
         <path d={toPath(obsPts)} fill="none" stroke="#94a3b8" strokeWidth={1.6} />
-        {/* SSP2-4.5 */}
         <path
           d={toPath(p245)}
           fill="none"
@@ -164,7 +160,6 @@ function TrajectoryChart({
           strokeWidth={scenario === 'ssp245' ? 2.4 : 1.3}
           strokeOpacity={scenario === 'ssp245' ? 1 : 0.45}
         />
-        {/* SSP5-8.5 */}
         <path
           d={toPath(p585)}
           fill="none"
@@ -172,7 +167,6 @@ function TrajectoryChart({
           strokeWidth={scenario === 'ssp585' ? 2.4 : 1.3}
           strokeOpacity={scenario === 'ssp585' ? 1 : 0.45}
         />
-        {/* Active decade marker */}
         {activePt && (
           <circle
             cx={xOf(activePt.decade)}
@@ -183,7 +177,6 @@ function TrajectoryChart({
             strokeWidth={1.5}
           />
         )}
-        {/* X-axis decade labels */}
         {[1960, 2000, ...DECADES].map((yr) => (
           <text
             key={yr}
@@ -205,6 +198,7 @@ function TrajectoryChart({
 
 export function ClimatePlaceCard({
   place,
+  manifest,
   summary,
   analog,
   stripes,
@@ -214,20 +208,14 @@ export function ClimatePlaceCard({
   saved,
   showAnalogLink,
   loading,
+  onSelectDecade,
   onToggleSave,
   onToggleAnalogLink,
   onJumpAnalog,
   onClose,
 }: ClimatePlaceCardProps) {
-  const [expanded, setExpanded] = useState(false);
-
-  if (!place) {
-    return (
-      <section className="season-card season-card-empty">
-        <p>{ct('addPlaceHint')}</p>
-      </section>
-    );
-  }
+  const [showTrajectory, setShowTrajectory] = useState(false);
+  const [showExtremes, setShowExtremes] = useState(false);
 
   const a = summary?.active;
   const loAnom = a ? a.tempAnom - a.spread * 0.5 : NaN;
@@ -237,50 +225,91 @@ export function ClimatePlaceCard({
   const futFrost = summary && a ? Math.max(0, Math.round(summary.baselineFrostDays + a.frostDaysDiff)) : 0;
 
   const coordHash = `#${place.lat.toFixed(2)},${place.lon.toFixed(2)}`;
+  const activeSeries = summary?.trajectory[scenario] ?? [];
 
   return (
-    <section className={`season-card ${expanded ? 'expanded' : ''}`} aria-label={place.label}>
+    <aside className="season-card" aria-label={place.label}>
       <div className="season-card-head">
         <div>
           <h2>{place.label}</h2>
-          <small>{formatCoords(place.lat, place.lon)}</small>
+          <div className="season-card-sub">
+            {place.subtitle ? `${place.subtitle} · ` : ''}
+            {formatCoords(place.lat, place.lon)}
+          </div>
         </div>
-        <div className="season-card-actions">
+        <div className="season-card-btns">
           <button
             type="button"
-            className={`icon-btn ${saved ? 'active' : ''}`}
+            className="icon-btn"
             onClick={onToggleSave}
             aria-label={ct('savedPlaces')}
             aria-pressed={saved}
           >
-            <Icon name="star" filled={saved} size={17} />
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => setExpanded((v) => !v)}
-            aria-label={expanded ? ct('collapse') : ct('expand')}
-            aria-expanded={expanded}
-          >
-            <Icon name="expand" size={17} />
+            <Icon name="star" size={18} filled={saved} />
           </button>
           <button type="button" className="icon-btn" onClick={onClose} aria-label={ct('close')}>
-            <Icon name="close" size={16} />
+            <Icon name="close" size={18} />
           </button>
         </div>
       </div>
 
+      <div className="season-chips" role="tablist">
+        {DECADES.map((d) => {
+          const pt = activeSeries.find((p) => p.decade === d);
+          const tint = pt && Number.isFinite(pt.tempAnom) ? stripeColor(pt.tempAnom) : undefined;
+          const active = d === decade;
+          return (
+            <button
+              key={d}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              className={`season-chip ${active ? 'active' : ''}`}
+              style={tint ? { background: tint, color: '#fff', borderColor: tint } : undefined}
+              onClick={() => onSelectDecade(d)}
+            >
+              {ct('decadeLabel', { decade: d })}
+            </button>
+          );
+        })}
+      </div>
+
       {loading || !summary || !a ? (
-        <p className="season-muted">{ct('loading')}</p>
+        <p className="season-note">{ct('loading')}</p>
       ) : (
         <>
-          <div className="climate-headline-row">
-            <span className="climate-headline-val">{fmtDelta(a.tempAnom, unit)}</span>
-            <div className="climate-headline-sub">
-              <span>{ct('modelRange', { lo: fmtDelta(loAnom, unit), hi: fmtDelta(hiAnom, unit) })}</span>
+          <div className="season-outlook-box">
+            <div className="season-period-meta">
+              <strong>{ct('decadeLabel', { decade })}</strong>
               <span>
-                {ct('usualTemp', { temp: fmtTemp(summary.baselineTemp, unit) })} →{' '}
-                <strong>{fmtTemp(futTemp, unit)}</strong>
+                {ct('decadeWindow', { start: decade - 9, end: decade + 10 })} ·{' '}
+                {scenario === 'ssp245' ? ct('ssp245Short') : ct('ssp585Short')}
+              </span>
+            </div>
+
+            <div className="season-outlook-row">
+              <div className="season-outlook-text">
+                <span>{ct('layerTemp')}</span>
+                <strong>
+                  {fmtDelta(a.tempAnom, unit)} ({ct('usualTemp', { temp: fmtTemp(summary.baselineTemp, unit) })} →{' '}
+                  {fmtTemp(futTemp, unit)})
+                </strong>
+              </div>
+            </div>
+
+            <div className="season-outlook-row">
+              <div className="season-outlook-text">
+                <span>{ct('layerPrecip')}</span>
+                <strong>
+                  {fmtSignedInt(a.precipPct)}% ({Math.round(summary.baselinePrecip)} mm/yr)
+                </strong>
+              </div>
+            </div>
+
+            <div className="season-badge-row">
+              <span className="season-source-line">
+                {ct('modelRange', { lo: fmtDelta(loAnom, unit), hi: fmtDelta(hiAnom, unit) })}
+                {manifest ? ` · ${manifest.models.length}m CMIP6` : ''}
               </span>
             </div>
           </div>
@@ -305,16 +334,35 @@ export function ClimatePlaceCard({
             </div>
           )}
 
-          {expanded && (
-            <>
-              <TrajectoryChart
-                summary={summary}
-                stripes={stripes}
-                scenario={scenario}
-                decade={decade}
-                unit={unit}
-              />
+          <div className="season-card-toggles">
+            <button
+              type="button"
+              className={`season-timeline-toggle ${showTrajectory ? 'active' : ''}`}
+              onClick={() => setShowTrajectory((v) => !v)}
+            >
+              {ct('trajectoryTitle')}
+            </button>
+            <button
+              type="button"
+              className={`season-timeline-toggle ${showExtremes ? 'active' : ''}`}
+              onClick={() => setShowExtremes((v) => !v)}
+            >
+              {ct('thresholdsTitle')}
+            </button>
+          </div>
 
+          {showTrajectory && (
+            <TrajectoryChart
+              summary={summary}
+              stripes={stripes}
+              scenario={scenario}
+              decade={decade}
+              unit={unit}
+            />
+          )}
+
+          {showExtremes && (
+            <>
               <div className="climate-metrics-grid">
                 <div className="climate-metric-tile">
                   <span>{ct('hotDaysLabel')}</span>
@@ -331,18 +379,16 @@ export function ClimatePlaceCard({
                   </small>
                 </div>
                 <div className="climate-metric-tile">
-                  <span>{ct('precipLabel')}</span>
-                  <strong>{fmtSignedInt(a.precipPct)}%</strong>
-                  <small>{Math.round(summary.baselinePrecip)} mm/yr</small>
-                </div>
-                <div className="climate-metric-tile">
                   <span>{ct('summerWinterLabel')}</span>
                   <strong>
                     {fmtDelta(a.summerAnom, unit)} / {fmtDelta(a.winterAnom, unit)}
                   </strong>
-                  <small>
-                    {ct('dryDaysLabel')}: {fmtSignedInt(a.dryDaysDiff)}d
-                  </small>
+                  <small>{ct('vsBaseline')}</small>
+                </div>
+                <div className="climate-metric-tile">
+                  <span>{ct('dryDaysLabel')}</span>
+                  <strong>{ct('daysPerYear', { n: fmtSignedInt(a.dryDaysDiff) })}</strong>
+                  <small>{ct('vsBaseline')}</small>
                 </div>
               </div>
 
@@ -360,6 +406,6 @@ export function ClimatePlaceCard({
           )}
         </>
       )}
-    </section>
+    </aside>
   );
 }
