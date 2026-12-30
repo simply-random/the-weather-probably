@@ -335,68 +335,85 @@ def write_synthetic_history(out_dir: Path, years: int = 30) -> Dict[str, Any]:
 
 
 def fetch_era5_monthly(api_key: str, start_year: int, end_year: int) -> Dict[Tuple[str, int, int], np.ndarray]:
-    """Download ERA5 monthly 2m temp (°C) and total precip (mm/month) from CDS in decade chunks."""
+    """Download ERA5 monthly 2m temp (°C) and total precip (mm/month) from CDS in a single request."""
     try:
         import cdsapi  # type: ignore[import-not-found]
         import eccodes  # type: ignore[import-not-found]
     except ImportError as exc:
         raise SystemExit('cdsapi and eccodes are required for ERA5 ingest') from exc
 
-    client = cdsapi.Client(url=CDS_URL, key=api_key, quiet=True)
+    client = cdsapi.Client(url=CDS_URL, key=api_key, quiet=False)
     fetch_start = min(start_year, BASELINE_START)
+    year_list = [f'{y:04d}' for y in range(fetch_start, end_year + 1)]
     grids: Dict[Tuple[str, int, int], np.ndarray] = {}
 
-    var_specs = [
-        ('temp', '2m_temperature'),
-        ('precip', 'total_precipitation'),
-    ]
+    short_name_to_var = {
+        '2t': 'temp',
+        't2m': 'temp',
+        'tp': 'precip',
+    }
+    param_id_to_var = {
+        167: 'temp',
+        228: 'precip',
+    }
 
+    print(
+        f'Requesting ERA5 monthly means ({fetch_start}-{end_year}, 2m_temperature + total_precipitation) from CDS...',
+        flush=True,
+    )
     with tempfile.TemporaryDirectory() as td:
-        for chunk_start in range(fetch_start, end_year + 1, 10):
-            chunk_end = min(chunk_start + 9, end_year)
-            year_list = [f'{y:04d}' for y in range(chunk_start, chunk_end + 1)]
-            for var, cds_var in var_specs:
-                target = Path(td) / f'era5_{var}_{chunk_start}_{chunk_end}.grib'
+        target = Path(td) / f'era5_monthly_{fetch_start}_{end_year}.grib'
+        client.retrieve(
+            'reanalysis-era5-single-levels-monthly-means',
+            {
+                'product_type': ['monthly_averaged_reanalysis'],
+                'variable': ['2m_temperature', 'total_precipitation'],
+                'year': year_list,
+                'month': [f'{m:02d}' for m in range(1, 13)],
+                'time': ['00:00'],
+                'grid': [1.0, 1.0],
+                'data_format': 'grib',
+            },
+            str(target),
+        )
+        print(f'Downloaded {target.name} ({target.stat().st_size / (1024 * 1024):.1f} MB); decoding GRIB...', flush=True)
+
+        with open(target, 'rb') as fh:
+            while True:
+                gid = eccodes.codes_grib_new_from_file(fh)
+                if gid is None:
+                    break
                 try:
-                    client.retrieve(
-                        'reanalysis-era5-single-levels-monthly-means',
-                        {
-                            'product_type': ['monthly_averaged_reanalysis'],
-                            'variable': [cds_var],
-                            'year': year_list,
-                            'month': [f'{m:02d}' for m in range(1, 13)],
-                            'time': ['00:00'],
-                            'grid': [1.0, 1.0],
-                            'data_format': 'grib',
-                        },
-                        str(target),
-                    )
-                except Exception as exc:
-                    print(f'::warning::ERA5 {var} {chunk_start}-{chunk_end} skipped: {exc}')
-                    continue
-
-                with open(target, 'rb') as fh:
-                    while True:
-                        gid = eccodes.codes_grib_new_from_file(fh)
-                        if gid is None:
-                            break
+                    short_name = str(eccodes.codes_get(gid, 'shortName')).strip().lower()
+                    var = short_name_to_var.get(short_name)
+                    if var is None:
                         try:
-                            data_date = int(eccodes.codes_get(gid, 'dataDate'))
-                            y = data_date // 10000
-                            m = (data_date // 100) % 100
-                            ni = int(eccodes.codes_get(gid, 'Ni'))
-                            nj = int(eccodes.codes_get(gid, 'Nj'))
-                            vals = np.asarray(eccodes.codes_get_values(gid), dtype=np.float32).reshape(nj, ni)
-                            arr = isea.regrid_to_1deg(vals)
-                            if var == 'temp':
-                                arr = arr - 273.15
-                            else:
-                                # ERA5 monthly mean tp is m/day -> mm/month
-                                arr = np.maximum(arr * 1000.0 * 30.4375, 0.0)
-                            grids[(var, y, m)] = arr.astype(np.float32)
-                        finally:
-                            eccodes.codes_release(gid)
+                            param_id = int(eccodes.codes_get(gid, 'paramId'))
+                            var = param_id_to_var.get(param_id)
+                        except Exception:
+                            var = None
+                    if var is None:
+                        continue
 
+                    data_date = int(eccodes.codes_get(gid, 'dataDate'))
+                    y = data_date // 10000
+                    m = (data_date // 100) % 100
+                    ni = int(eccodes.codes_get(gid, 'Ni'))
+                    nj = int(eccodes.codes_get(gid, 'Nj'))
+                    vals = np.asarray(eccodes.codes_get_values(gid), dtype=np.float32).reshape(nj, ni)
+                    arr = isea.regrid_to_1deg(vals)
+                    if var == 'temp':
+                        arr = arr - 273.15
+                    else:
+                        # ERA5 monthly mean tp is m/day -> mm/month
+                        arr = np.maximum(arr * 1000.0 * 30.4375, 0.0)
+                    grids[(var, y, m)] = arr.astype(np.float32)
+                finally:
+                    eccodes.codes_release(gid)
+
+    n_temp = sum(1 for (v, _y, _m) in grids if v == 'temp')
+    n_precip = sum(1 for (v, _y, _m) in grids if v == 'precip')
+    print(f'Decoded ERA5 grids: {n_temp} temp months, {n_precip} precip months.', flush=True)
     return grids
 
 
