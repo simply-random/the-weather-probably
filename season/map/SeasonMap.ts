@@ -7,7 +7,7 @@ import { FieldLayer } from '../../src/weather/fieldGl';
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 import type { WeatherGrid } from '../../src/weather/types';
 import { MAP_STYLES, type Theme } from '../../src/weather/units';
-import { seasonRampTexels } from '../data/ramps';
+import { seasonRampTexels, type SeasonRampKind } from '../data/ramps';
 import type { SeasonVar } from '../types';
 
 const DEFAULT_VIEW = { lon: -40, lat: 28, zoom: 2.2 };
@@ -19,7 +19,7 @@ const CPC_FILL_ID = 'tsp-cpc-fill';
 const CPC_LINE_ID = 'tsp-cpc-line';
 const EMPTY_FC: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
-export type MapFieldKind = SeasonVar | 'sst' | 'soil' | 'past30';
+export type MapFieldKind = SeasonRampKind;
 
 export interface SeasonMapHandlers {
   onTap: (lon: number, lat: number) => void;

@@ -387,6 +387,8 @@
   bottom: calc(74px + var(--safe-bottom, 0px));
   z-index: 12;
   max-width: 420px;
+  max-height: calc(100dvh - 160px);
+  overflow-y: auto;
   margin: 0 auto;
   padding: 14px 16px;
   border-radius: 16px;
@@ -398,6 +400,189 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.season-card-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.season-timeline-toggle.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--tile-bg));
+}
+
+.season-history-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: var(--tile-bg);
+  border: 1px solid var(--glass-border);
+}
+
+.season-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.season-history-head strong {
+  color: var(--text);
+}
+
+.season-history-pills {
+  display: flex;
+  gap: 3px;
+}
+
+.season-history-pill {
+  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.season-history-pill.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text);
+}
+
+.season-history-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  color: var(--text);
+}
+
+.season-history-readout,
+.season-history-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.season-history-readout strong,
+.season-history-stats strong {
+  color: var(--text);
+}
+
+.season-history-enso-key i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin: 0 3px 1px 4px;
+  vertical-align: middle;
+}
+
+.season-history-enso-key .dot-nino {
+  background: #ef4444;
+}
+
+.season-history-enso-key .dot-nina {
+  background: #3b82f6;
+}
+
+.season-history-dock {
+  max-width: 620px;
+  gap: 8px;
+}
+
+.season-hdock-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.season-hdock-modes,
+.season-hdock-window {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.season-hdock-pill,
+.season-hdock-exit {
+  border: 1px solid var(--glass-border);
+  background: var(--tile-bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.season-hdock-pill.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 22%, var(--tile-bg));
+  color: var(--text);
+}
+
+.season-hdock-exit {
+  color: var(--accent);
+}
+
+.season-hdock-select {
+  border: 1px solid var(--glass-border);
+  background: var(--tile-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.season-hdock-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.season-hdock-avg-row,
+.season-hdock-diff-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.season-hdock-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.season-hdock-minus {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.season-hdock-status {
+  font-size: 12px;
+  color: var(--muted);
 }
 
 @media (min-width: 860px) {

@@ -7,9 +7,11 @@ import type { SeasonVar } from '../types';
 interface SeasonActionRailProps {
   variable: SeasonVar;
   overlay: SignalOverlay;
+  historyActive: boolean;
   signalsOpen: boolean;
   settingsOpen: boolean;
   onSelectLayer: (v: SeasonVar) => void;
+  onToggleHistory: () => void;
   onOpenSignals: () => void;
   onOpenSettings: () => void;
   onZoom: (delta: 1 | -1) => void;
@@ -18,9 +20,11 @@ interface SeasonActionRailProps {
 export function SeasonActionRail({
   variable,
   overlay,
+  historyActive,
   signalsOpen,
   settingsOpen,
   onSelectLayer,
+  onToggleHistory,
   onOpenSignals,
   onOpenSettings,
   onZoom,
@@ -50,6 +54,17 @@ export function SeasonActionRail({
       >
         <Icon name="precipitation" size={20} />
         <span className="rail-sub">{t('short.precip')}</span>
+      </button>
+
+      <button
+        type="button"
+        className={`rail-btn ${historyActive ? 'rail-on' : ''}`}
+        onClick={onToggleHistory}
+        title={st('pastYears')}
+        aria-pressed={historyActive}
+      >
+        <Icon name="period" size={20} />
+        <span className="rail-sub">{st('pastYears')}</span>
       </button>
 
       <button

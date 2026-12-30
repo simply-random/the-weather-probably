@@ -22,6 +22,7 @@ import type { WeatherGrid } from '../src/weather/types';
 import { loadSettings, saveSettings, type UserSettings } from '../src/weather/units';
 import { SeasonActionRail } from './components/SeasonActionRail';
 import { SeasonBottomDock } from './components/SeasonBottomDock';
+import { SeasonHistoryDock } from './components/SeasonHistoryDock';
 import { SeasonLegend } from './components/SeasonLegend';
 import { SeasonPlaceCard } from './components/SeasonPlaceCard';
 import { SeasonSavedDrawer, type SavedPlaceChip } from './components/SeasonSavedDrawer';
@@ -47,7 +48,16 @@ import {
   polarVortexContextNote,
   sampleNormalTemp,
 } from './data/context';
-import { chipTint } from './data/ramps';
+import {
+  availableYearsForWindow,
+  computeHistoryMapGrid,
+  fetchHistoryManifest,
+  fetchPlaceHistory,
+  type HistoryViewState,
+  type LoadedHistory,
+  type PlaceHistory,
+} from './data/history';
+import { chipTint, type SeasonRampKind } from './data/ramps';
 import {
   fetchAoNao,
   fetchCpcOutlooks,
@@ -110,6 +120,22 @@ export function SeasonApp() {
   const [s2sRun, setS2sRun] = useState<LoadedRun | null>(null);
   const [c3sRun, setC3sRun] = useState<LoadedRun | null>(null);
   const [cfsRun, setCfsRun] = useState<LoadedRun | null>(null);
+  const [historyRun, setHistoryRun] = useState<LoadedHistory | null>(null);
+  const [placeHistory, setPlaceHistory] = useState<PlaceHistory | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyView, setHistoryView] = useState<HistoryViewState>(() => {
+    const now = new Date();
+    const y = now.getUTCFullYear() - 1;
+    return {
+      active: false,
+      mode: 'avg',
+      span: 'season',
+      month: now.getUTCMonth() + 1,
+      year: y,
+      compareYear: Math.max(1997, y - 10),
+      windowYears: 10,
+    };
+  });
   const [placeOutlooks, setPlaceOutlooks] = useState<PlacePeriodOutlooks | null>(null);
   const [c3sPlaceOutlooks, setC3sPlaceOutlooks] = useState<PlacePeriodOutlooks | null>(null);
   const [cfsPlaceOutlooks, setCfsPlaceOutlooks] = useState<PlacePeriodOutlooks | null>(null);
@@ -135,7 +161,7 @@ export function SeasonApp() {
   const searchRef = useRef<HTMLInputElement | null>(null);
   const fieldCacheRef = useRef<Map<string, Float32Array>>(new Map());
   const skillCacheRef = useRef<Map<string, Float32Array | null>>(new Map());
-  const activeGridRef = useRef<{ grid: WeatherGrid; values: Float32Array; kind: SeasonVar | 'sst' | 'soil' | 'past30' } | null>(null);
+  const activeGridRef = useRef<{ grid: WeatherGrid; values: Float32Array; kind: SeasonRampKind } | null>(null);
 
   const selectPlace = useCallback((next: Place, fly = true) => {
     setPlace(next);
@@ -177,6 +203,17 @@ export function SeasonApp() {
     fetchLongrangeManifest('s2s', 'gefs', ac.signal).then((r) => !ac.signal.aborted && r && setS2sRun(r));
     fetchLongrangeManifest('c3s', 'c3s', ac.signal).then((r) => !ac.signal.aborted && r && setC3sRun(r));
     fetchLongrangeManifest('seasonal', 'cfs', ac.signal).then((r) => !ac.signal.aborted && r && setCfsRun(r));
+    fetchHistoryManifest(ac.signal).then((h) => {
+      if (ac.signal.aborted || !h) return;
+      setHistoryRun(h);
+      setHistoryView((prev) => {
+        const yrs = availableYearsForWindow(h.manifest, prev.month, prev.span);
+        if (yrs.length === 0) return prev;
+        const latest = yrs[yrs.length - 1];
+        const cmp = yrs[Math.max(0, yrs.length - 11)];
+        return { ...prev, year: latest, compareYear: cmp };
+      });
+    });
     fetchEnsoStatus(ac.signal).then((d) => !ac.signal.aborted && d && setEnsoStatus(d));
     fetchEnsoPlume(ac.signal).then((d) => !ac.signal.aborted && d && setEnsoPlume(d));
     fetchPolarVortex(ac.signal).then((d) => !ac.signal.aborted && d && setPolarVortex(d));
@@ -201,6 +238,14 @@ export function SeasonApp() {
     if (cur.kind === 'past30') {
       return `${st('overlayPast30')}: ${v >= 0 ? '+' : ''}${v.toFixed(1)} °C`;
     }
+    if (cur.kind === 'histTemp') {
+      const val = settings.temp === 'F' ? v * 1.8 : v;
+      return `${val >= 0 ? '+' : ''}${val.toFixed(1)} °${settings.temp}`;
+    }
+    if (cur.kind === 'histPrecip') {
+      const pct = Math.round(v);
+      return `${pct >= 0 ? '+' : ''}${pct}%`;
+    }
     if (cur.kind === 'soil') {
       return `Soil ${v >= 0 ? '+' : ''}${Math.round(v)} mm`;
     }
@@ -217,7 +262,7 @@ export function SeasonApp() {
           ? st('wetter')
           : st('drier');
     return `${word} ${pct}%`;
-  }, []);
+  }, [settings.temp]);
 
   useEffect(() => {
     const el = mapContainerRef.current;
@@ -395,6 +440,44 @@ export function SeasonApp() {
       return () => ac.abort();
     }
 
+    if (historyView.active) {
+      if (!historyRun) {
+        activeGridRef.current = null;
+        mapRef.current?.clearField();
+        return;
+      }
+      const ac = new AbortController();
+      setHistoryLoading(true);
+      computeHistoryMapGrid(
+        historyRun.baseUrl,
+        historyRun.manifest,
+        variable,
+        historyView,
+        fieldCacheRef.current,
+        ac.signal,
+      )
+        .then((values) => {
+          if (ac.signal.aborted) return;
+          setHistoryLoading(false);
+          if (!values) {
+            activeGridRef.current = null;
+            mapRef.current?.clearField();
+            return;
+          }
+          const kind: SeasonRampKind = variable === 'temp' ? 'histTemp' : 'histPrecip';
+          activeGridRef.current = { grid: historyRun.manifest.grid, values, kind };
+          mapRef.current?.setField(historyRun.manifest.grid, values, kind);
+        })
+        .catch(() => {
+          if (!ac.signal.aborted) {
+            setHistoryLoading(false);
+            activeGridRef.current = null;
+            mapRef.current?.clearField();
+          }
+        });
+      return () => ac.abort();
+    }
+
     if (!activeRun) {
       activeGridRef.current = null;
       mapRef.current?.clearField();
@@ -426,7 +509,20 @@ export function SeasonApp() {
         }
       });
     return () => ac.abort();
-  }, [activeRun, variable, activePeriod.id, activeSkillGrid, overlay, usdm, cpcOutlooks]);
+  }, [activeRun, variable, activePeriod.id, activeSkillGrid, overlay, usdm, cpcOutlooks, historyView, historyRun]);
+
+  // Fetch 30-year point history for the selected place
+  useEffect(() => {
+    if (!place || !historyRun) {
+      setPlaceHistory(null);
+      return;
+    }
+    const ac = new AbortController();
+    fetchPlaceHistory(historyRun.baseUrl, historyRun.manifest, place.lon, place.lat, ac.signal).then((h) => {
+      if (!ac.signal.aborted) setPlaceHistory(h);
+    });
+    return () => ac.abort();
+  }, [place, historyRun]);
 
   // Fetch and merge place outlooks across CFSv2, C3S, and GEFS (keeping C3S & CFS separate for agreement)
   useEffect(() => {
@@ -549,11 +645,21 @@ export function SeasonApp() {
       <SeasonActionRail
         variable={variable}
         overlay={overlay}
+        historyActive={historyView.active}
         signalsOpen={drawer === 'signals'}
         settingsOpen={drawer === 'settings'}
         onSelectLayer={(v) => {
           setVariable(v);
           setOverlay('none');
+        }}
+        onToggleHistory={() => {
+          setOverlay('none');
+          setHistoryView((prev) => ({
+            ...prev,
+            active: !prev.active,
+            month: prev.active ? prev.month : targetMonth,
+            span: activePeriod.group === 'seasonal' ? 'season' : 'month',
+          }));
         }}
         onOpenSignals={() => setDrawer((d) => (d === 'signals' ? 'none' : 'signals'))}
         onOpenSettings={() => setDrawer((d) => (d === 'settings' ? 'none' : 'settings'))}
@@ -575,6 +681,25 @@ export function SeasonApp() {
           droughtLevel={droughtLevel}
           ensoHint={ensoHint}
           vortexHint={vortexHint}
+          history={placeHistory}
+          historyManifest={historyRun?.manifest ?? null}
+          historyActive={historyView.active}
+          historyMonth={historyView.active ? historyView.month : targetMonth}
+          historySpan={historyView.active ? historyView.span : activePeriod.group === 'seasonal' ? 'season' : 'month'}
+          historyWindow={historyView.windowYears}
+          historySelectedYear={historyView.active && historyView.mode === 'single' ? historyView.year : null}
+          onHistoryWindow={(w) => setHistoryView((prev) => ({ ...prev, windowYears: w }))}
+          onPickHistoryYear={(year) => {
+            setOverlay('none');
+            setHistoryView((prev) => ({
+              ...prev,
+              active: true,
+              mode: 'single',
+              year,
+              month: prev.active ? prev.month : targetMonth,
+              span: prev.active ? prev.span : activePeriod.group === 'seasonal' ? 'season' : 'month',
+            }));
+          }}
           onSelectPeriod={setPeriodIndex}
           onToggleSave={handleToggleSave}
           onClose={() => {
@@ -584,13 +709,23 @@ export function SeasonApp() {
         />
       )}
 
-      <SeasonLegend variable={variable} overlay={overlay} />
+      <SeasonLegend variable={variable} overlay={overlay} historyActive={historyView.active} />
 
-      <SeasonBottomDock
-        periodIndex={periodIndex}
-        dateRange={dateRange}
-        onPeriodIndex={setPeriodIndex}
-      />
+      {historyView.active ? (
+        <SeasonHistoryDock
+          manifest={historyRun?.manifest ?? null}
+          state={historyView}
+          loading={historyLoading}
+          onChange={(patch) => setHistoryView((prev) => ({ ...prev, ...patch }))}
+          onExit={() => setHistoryView((prev) => ({ ...prev, active: false }))}
+        />
+      ) : (
+        <SeasonBottomDock
+          periodIndex={periodIndex}
+          dateRange={dateRange}
+          onPeriodIndex={setPeriodIndex}
+        />
+      )}
 
       <SeasonSavedDrawer
         open={drawer === 'saved'}

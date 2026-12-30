@@ -11,10 +11,12 @@ import {
   type TercileOutlook,
 } from '../data/client';
 import { DROUGHT_NAMES } from '../data/context';
+import type { HistoryManifest, HistorySpan, HistoryWindow, PlaceHistory } from '../data/history';
 import { chipTint } from '../data/ramps';
 import { skillSentence } from '../data/skill';
 import { st } from '../i18n';
 import { PERIODS, WEATHER_APP_URL, type SeasonVar } from '../types';
+import { PastYearsChart } from './PastYearsChart';
 
 interface SeasonPlaceCardProps {
   place: Place;
@@ -30,6 +32,15 @@ interface SeasonPlaceCardProps {
   droughtLevel: number | null;
   ensoHint: string | null;
   vortexHint: string | null;
+  history: PlaceHistory | null;
+  historyManifest: HistoryManifest | null;
+  historyActive: boolean;
+  historyMonth: number;
+  historySpan: HistorySpan;
+  historyWindow: HistoryWindow;
+  historySelectedYear: number | null;
+  onHistoryWindow: (w: HistoryWindow) => void;
+  onPickHistoryYear: (year: number) => void;
   onSelectPeriod: (i: number) => void;
   onToggleSave: () => void;
   onClose: () => void;
@@ -106,11 +117,22 @@ export function SeasonPlaceCard({
   droughtLevel,
   ensoHint,
   vortexHint,
+  history,
+  historyManifest,
+  historyActive,
+  historyMonth,
+  historySpan,
+  historyWindow,
+  historySelectedYear,
+  onHistoryWindow,
+  onPickHistoryYear,
   onSelectPeriod,
   onToggleSave,
   onClose,
 }: SeasonPlaceCardProps) {
   const [showTimeline, setShowTimeline] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const historyVisible = showHistory || historyActive;
   const period = PERIODS[periodIndex] ?? PERIODS[0];
   const weatherHref = `${WEATHER_APP_URL}/#lat=${place.lat.toFixed(3)}&lon=${place.lon.toFixed(3)}`;
   const periodOutlook = outlooks?.[period.id];
@@ -204,8 +226,8 @@ export function SeasonPlaceCard({
       {ensoHint && <p className="season-note">{ensoHint}</p>}
       {vortexHint && <p className="season-note">{vortexHint}</p>}
 
-      {outlooks && (
-        <div>
+      <div className="season-card-toggles">
+        {outlooks && (
           <button
             type="button"
             className="season-timeline-toggle"
@@ -213,26 +235,49 @@ export function SeasonPlaceCard({
           >
             {showTimeline ? st('hidePeriods') : st('allPeriods')}
           </button>
-          {showTimeline && (
-            <div className="season-timeline">
-              {PERIODS.map((p, i) => {
-                const po = outlooks[p.id];
-                if (!po) return null;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className={`season-timeline-row ${i === periodIndex ? 'active' : ''}`}
-                    onClick={() => onSelectPeriod(i)}
-                  >
-                    <strong>{p.shortLabel}</strong>
-                    <span>{shortWord('temp', po.temp)}</span>
-                    <span>{shortWord('precip', po.precip)}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+        )}
+        <button
+          type="button"
+          className={`season-timeline-toggle ${historyVisible ? 'active' : ''}`}
+          onClick={() => setShowHistory((v) => !v)}
+        >
+          {historyVisible ? st('hidePastYears') : st('pastYears')}
+        </button>
+      </div>
+
+      {historyVisible && (
+        <PastYearsChart
+          history={history}
+          manifest={historyManifest}
+          variable={variable}
+          tempUnit={tempUnit}
+          startMonth={historyMonth}
+          span={historySpan}
+          windowYears={historyWindow}
+          selectedYear={historySelectedYear}
+          onWindowYears={onHistoryWindow}
+          onPickYear={onPickHistoryYear}
+        />
+      )}
+
+      {outlooks && showTimeline && (
+        <div className="season-timeline">
+          {PERIODS.map((p, i) => {
+            const po = outlooks[p.id];
+            if (!po) return null;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                className={`season-timeline-row ${i === periodIndex ? 'active' : ''}`}
+                onClick={() => onSelectPeriod(i)}
+              >
+                <strong>{p.shortLabel}</strong>
+                <span>{shortWord('temp', po.temp)}</span>
+                <span>{shortWord('precip', po.precip)}</span>
+              </button>
+            );
+          })}
         </div>
       )}
 

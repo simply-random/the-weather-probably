@@ -111,15 +111,30 @@ const PAST30_STOPS: Stop[] = [
   [5.0, '#7f1d1d', 0.92],
 ];
 
-const CACHE: Record<SeasonVar | 'sst' | 'soil' | 'past30', RampTexels> = {
+const HIST_PRECIP_STOPS: Stop[] = [
+  [-80, '#78350f', 0.92],
+  [-45, '#b45309', 0.84],
+  [-20, '#fcd34d', 0.6],
+  [-8, '#fcd34d', 0.0],
+  [8, '#86efac', 0.0],
+  [20, '#86efac', 0.6],
+  [45, '#16a34a', 0.84],
+  [80, '#14532d', 0.92],
+];
+
+export type SeasonRampKind = SeasonVar | 'sst' | 'soil' | 'past30' | 'histTemp' | 'histPrecip';
+
+const CACHE: Record<SeasonRampKind, RampTexels> = {
   temp: buildTexels(TEMP_STOPS, -100, 100),
   precip: buildTexels(PRECIP_STOPS, -100, 100),
   sst: buildTexels(SST_STOPS, -3.5, 3.5),
   soil: buildTexels(SOIL_STOPS, -100, 100),
   past30: buildTexels(PAST30_STOPS, -6, 6),
+  histTemp: buildTexels(PAST30_STOPS, -6, 6),
+  histPrecip: buildTexels(HIST_PRECIP_STOPS, -100, 100),
 };
 
-export function seasonRampTexels(kind: SeasonVar | 'sst' | 'soil' | 'past30'): RampTexels {
+export function seasonRampTexels(kind: SeasonRampKind): RampTexels {
   return CACHE[kind];
 }
 

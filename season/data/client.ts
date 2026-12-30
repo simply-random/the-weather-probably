@@ -82,7 +82,7 @@ export interface TercileSummary {
 const PROB_THRESHOLD = 40;
 
 /** Parse `VITE_SEASON_DATA_URLS` (`s2s=https://...,seasonal=https://...`) with `/data` dev fallback. */
-export function dataBaseUrl(dataset: 's2s' | 'seasonal' | 'c3s' | 'signals' | 'climate'): string {
+export function dataBaseUrl(dataset: 's2s' | 'seasonal' | 'c3s' | 'signals' | 'climate' | 'history'): string {
   const raw = (import.meta.env.VITE_SEASON_DATA_URLS as string | undefined) || '';
   for (const part of raw.split(',')) {
     const eq = part.indexOf('=');

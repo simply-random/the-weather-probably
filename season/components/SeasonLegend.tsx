@@ -62,7 +62,25 @@ const SOIL_CELLS: LegendCell[] = [
   { label: '+80', colour: '#14532d', ink: LIGHT },
 ];
 
-export function SeasonLegend({ variable, overlay }: { variable: SeasonVar; overlay: SignalOverlay }) {
+const HIST_PRECIP_CELLS: LegendCell[] = [
+  { label: '-80', colour: '#78350f', ink: LIGHT },
+  { label: '-45', colour: '#b45309', ink: LIGHT },
+  { label: '-20', colour: '#fcd34d', ink: DARK },
+  { label: '0', colour: NEUTRAL, ink: 'var(--text)' },
+  { label: '+20', colour: '#86efac', ink: DARK },
+  { label: '+45', colour: '#16a34a', ink: LIGHT },
+  { label: '+80', colour: '#14532d', ink: LIGHT },
+];
+
+export function SeasonLegend({
+  variable,
+  overlay,
+  historyActive,
+}: {
+  variable: SeasonVar;
+  overlay: SignalOverlay;
+  historyActive?: boolean;
+}) {
   let unit = '%';
   let cells = variable === 'temp' ? TEMP_CELLS : PRECIP_CELLS;
   let description =
@@ -70,7 +88,17 @@ export function SeasonLegend({ variable, overlay }: { variable: SeasonVar; overl
       ? `${st('colder')} – ${st('equalChances')} – ${st('warmer')}`
       : `${st('drier')} – ${st('equalChances')} – ${st('wetter')}`;
 
-  if (overlay === 'past30') {
+  if (historyActive && overlay === 'none') {
+    if (variable === 'temp') {
+      unit = '°C';
+      cells = PAST30_CELLS;
+      description = `${st('pastYears')} (${st('varTemp')}, °C)`;
+    } else {
+      unit = '%';
+      cells = HIST_PRECIP_CELLS;
+      description = `${st('pastYears')} (${st('varPrecip')}, %)`;
+    }
+  } else if (overlay === 'past30') {
     unit = '°C';
     cells = PAST30_CELLS;
     description = st('overlayPast30');

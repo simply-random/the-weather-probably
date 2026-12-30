@@ -53,6 +53,20 @@ export const messages = {
   importPlaces: 'Import',
   importDone: 'Imported {n} places.',
   importFailed: 'Could not read that places file.',
+  pastYears: 'Past years',
+  hidePastYears: 'Hide past years',
+  historyVsNormal: 'vs 1991–2020',
+  historyUnavailable: 'Past-years ERA5 archive is not published yet.',
+  historyWarmest: 'Warmest',
+  historyColdest: 'Coldest',
+  historyWettest: 'Wettest',
+  historyDriest: 'Driest',
+  historyTrend: 'Trend',
+  historyModeSingle: 'Year',
+  historyModeAvg: 'Last X yrs',
+  historyModeDiff: 'Compare',
+  historyWindow: 'Month or season',
+  historyLastYears: 'Last {n} yrs avg',
 } as const;
 
 export type SeasonMessageKey = keyof typeof messages;

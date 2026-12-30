@@ -1,0 +1,48 @@
+name: Ingest ERA5 Monthly History (Past 30 Years)
+
+on:
+  schedule:
+    # Monthly on the 10th at 06:00 UTC (ERA5 monthly means publish around the 5th–7th)
+    - cron: '0 6 10 * *'
+  workflow_dispatch:
+    inputs:
+      years:
+        description: 'Number of past years to publish (default 30)'
+        required: false
+        default: '30'
+
+jobs:
+  ingest-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install system ecCodes & Python deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libeccodes0
+          pip install -q -r pipeline/requirements.txt cdsapi
+      - name: Self-test history pipeline
+        run: python3 pipeline/ingest_history.py --self-test
+      - name: Ingest ERA5 monthly anomalies
+        env:
+          CDS_API_KEY: ${{ secrets.CDS_API_KEY }}
+        run: python3 pipeline/ingest_history.py --out-dir out-history --years "${{ inputs.years || 30 }}"
+      - name: Create Pages project if missing
+        if: hashFiles('out-history/history/era5/manifest.json') != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          projects=$(npx --yes wrangler@4 pages project list)
+          if ! grep -qF theseasonprobably-history.pages.dev <<< "$projects"; then
+            npx --yes wrangler@4 pages project create theseasonprobably-history --production-branch=main
+          fi
+      - name: Deploy ERA5 history grids to Cloudflare Pages
+        if: hashFiles('out-history/history/era5/manifest.json') != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy out-history --project-name=theseasonprobably-history --branch=main
