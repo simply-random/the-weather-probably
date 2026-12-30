@@ -15,7 +15,7 @@ watchBottomStrip();
 const tapped = placeFromHash(window.location.hash);
 if (tapped) {
   saveHome(tapped);
-  window.history.replaceState(null, '', '/');
+  window.history.replaceState(null, '', import.meta.env.BASE_URL);
 }
 
 // Text first, so the app doesn't open in English and then switch
@@ -29,7 +29,7 @@ setLanguage(loadSettings().language)
     );
   });
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+if (import.meta.env.PROD && import.meta.env.BASE_URL === '/' && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });

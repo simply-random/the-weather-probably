@@ -117,7 +117,7 @@ export function SisterSettingsDrawer({
           </div>
 
           <div className="brand">
-            <img src="/icon.svg" alt="" width={32} height={32} />
+            <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={32} height={32} />
             <div>
               <strong>{appName}</strong>
               <small>{subtitle} · © 2026 simply-random</small>

@@ -6,7 +6,16 @@ on:
     paths:
       - 'hub/**'
       - 'src/**'
-      - 'vite.hub.config.ts'
+      - 'season/**'
+      - 'climate/**'
+      - 'sky/**'
+      - 'ocean/**'
+      - 'air/**'
+      - 'ground/**'
+      - 'trip/**'
+      - 'shared/**'
+      - 'scripts/build_hub_all.mjs'
+      - 'vite*.config.ts'
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig.json'
@@ -27,7 +36,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run build:hub
+      - run: npm run build:hub:all
+        env:
+          VITE_DATA_BASE_URL: ${{ vars.VITE_DATA_BASE_URL }}
+          VITE_DATA_BASE_URLS: ${{ vars.VITE_DATA_BASE_URLS || 'gfs=https://theweatherprobably-gfs.pages.dev,ecmwf=https://theweatherprobably-ecmwf.pages.dev,hrrr=https://theweatherprobably-hrrr.pages.dev,aifs=https://theweatherprobably-aifs.pages.dev,nbm=https://theweatherprobably-nbm.pages.dev,hrdps=https://theweatherprobably-hrdps.pages.dev,icon=https://theweatherprobably-icon.pages.dev,wave=https://theweatherprobably-wave.pages.dev,aero=https://theweatherprobably-aero.pages.dev,outlook=https://theweatherprobably-outlook.pages.dev' }}
+          VITE_SEASON_DATA_URLS: ${{ vars.VITE_SEASON_DATA_URLS || 's2s=https://theseasonprobably-s2s.pages.dev,seasonal=https://theseasonprobably-seasonal.pages.dev,c3s=https://theseasonprobably-c3s.pages.dev,signals=https://theseasonprobably-signals.pages.dev,climate=https://theseasonprobably-climate.pages.dev,history=https://theseasonprobably-history.pages.dev' }}
+          VITE_CLIMATE_DATA_URL: ${{ vars.VITE_CLIMATE_DATA_URL || 'https://theclimateprobably-data.pages.dev' }}
       - name: Create the Pages project if it does not exist
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -37,7 +51,7 @@ jobs:
           if ! grep -qF probably-apps.pages.dev <<< "$projects"; then
             npx --yes wrangler@4 pages project create probably-apps --production-branch=main
           fi
-      - name: Deploy the app
+      - name: Deploy the unified Hub + all 8 apps
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

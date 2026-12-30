@@ -42,11 +42,12 @@ function localClimateDataPlugin(): Plugin {
 }
 
 export default defineConfig({
+  base: process.env.VITE_BASE_PATH || '/',
   root: path.resolve(process.cwd(), 'climate'),
   publicDir: path.resolve(process.cwd(), 'climate/public'),
   plugins: [react(), localClimateDataPlugin()],
   build: {
-    outDir: path.resolve(process.cwd(), 'dist-climate'),
+    outDir: process.env.VITE_OUT_DIR ? path.resolve(process.cwd(), process.env.VITE_OUT_DIR) : path.resolve(process.cwd(), 'dist-climate'),
     emptyOutDir: true,
     rollupOptions: {
       output: {

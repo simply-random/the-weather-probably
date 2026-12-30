@@ -19,6 +19,7 @@
     "build:season": "tsc && vite build --config vite.season.config.ts",
     "build:climate": "tsc && vite build --config vite.climate.config.ts",
     "build:hub": "tsc && vite build --config vite.hub.config.ts",
+    "build:hub:all": "tsc && node scripts/build_hub_all.mjs",
     "build:sky": "tsc && vite build --config vite.sky.config.ts",
     "build:ocean": "tsc && vite build --config vite.ocean.config.ts",
     "build:air": "tsc && vite build --config vite.air.config.ts",

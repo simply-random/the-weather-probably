@@ -41,11 +41,12 @@ function localSeasonDataPlugin(): Plugin {
 }
 
 export default defineConfig({
+  base: process.env.VITE_BASE_PATH || '/',
   root: path.resolve(process.cwd(), 'season'),
   publicDir: path.resolve(process.cwd(), 'season/public'),
   plugins: [react(), localSeasonDataPlugin()],
   build: {
-    outDir: path.resolve(process.cwd(), 'dist-season'),
+    outDir: process.env.VITE_OUT_DIR ? path.resolve(process.cwd(), process.env.VITE_OUT_DIR) : path.resolve(process.cwd(), 'dist-season'),
     emptyOutDir: true,
     rollupOptions: {
       output: {

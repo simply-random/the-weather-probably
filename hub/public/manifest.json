@@ -3,6 +3,7 @@
   "short_name": "Probably",
   "description": "Free public Earth and weather PWAs: Weather, Season, Climate, Sky, Ocean, Air, Ground, and Trip",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0b1220",
   "theme_color": "#0b1220",

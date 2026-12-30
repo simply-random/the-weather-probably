@@ -60,7 +60,7 @@ export function HubApp() {
                 {apps.map((app) => (
                   <a
                     key={app.id}
-                    href={`${app.url}/${coordHash}`}
+                    href={`/${app.id}/${coordHash}`}
                     className="hub-card"
                     style={{ '--card-accent': app.accent } as CSSProperties}
                   >
