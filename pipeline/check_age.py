@@ -24,8 +24,10 @@ MAX_AGE_H = {
 }
 
 # Season app endpoints: project -> (relative path, JSON timestamp key, max age in hours)
+# GEFS 35-day (f840) 00Z files land on NOAA S3 at ~03:15 UTC the *next* day (~27 h after initTime),
+# so a healthy daily ingest peaks at ~53–58 h old right before the next day's run.
 SEASON_CHECKS: Dict[str, Tuple[str, str, int]] = {
-    's2s': ('longrange/gefs/latest.json', 'initTime', 48),
+    's2s': ('longrange/gefs/latest.json', 'initTime', 72),
     'seasonal': ('longrange/cfs/latest.json', 'initTime', 48),
     'signals': ('signals/enso_status.json', 'updated', 48),
 }
@@ -77,8 +79,8 @@ def run_self_test() -> None:
     now = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
     assert parse_timestamp('2026122900') == datetime(2026, 12, 29, 0, 0, tzinfo=timezone.utc)
     assert parse_timestamp('2026-12-28T13:30:00Z') == datetime(2026, 12, 28, 13, 30, tzinfo=timezone.utc)
-    assert find_problem('s2s', datetime(2026, 12, 28, 0, 0, tzinfo=timezone.utc), now, 48) is None
-    assert find_problem('s2s', datetime(2026, 12, 26, 0, 0, tzinfo=timezone.utc), now, 48) is not None
+    assert find_problem('s2s', datetime(2026, 12, 27, 6, 0, tzinfo=timezone.utc), now, 72) is None
+    assert find_problem('s2s', datetime(2026, 12, 26, 6, 0, tzinfo=timezone.utc), now, 72) is not None
     print('check_age self-test passed.')
 
 

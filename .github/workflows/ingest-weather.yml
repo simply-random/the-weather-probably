@@ -47,7 +47,7 @@ jobs:
       force: ${{ steps.projects.outputs.force }}
       projects: ${{ steps.names.outputs.projects }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # A project that does not exist yet has no address to check, so it is created here and its first publish is forced
       - name: Create missing Pages projects
         id: projects
@@ -96,8 +96,8 @@ jobs:
       group: ingest-${{ matrix.model }}
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: pip
@@ -126,7 +126,7 @@ jobs:
         id: deploy
         if: steps.ingest.outputs.changed == 'true'
         continue-on-error: true
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -137,7 +137,7 @@ jobs:
       - name: Deploy again
         id: retry
         if: steps.deploy.outcome == 'failure'
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -148,7 +148,7 @@ jobs:
         run: date -u > deploy-refused.txt
       - name: Keep the note
         if: failure() && steps.retry.outcome == 'failure'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: deploy-refused.txt
           key: deploy-refused-${{ matrix.model }}-${{ github.run_id }}-${{ github.run_attempt }}

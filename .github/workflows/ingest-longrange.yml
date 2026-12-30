@@ -2,8 +2,8 @@ name: Ingest Long-Range Subseasonal Grids (GEFS 35-day)
 
 on:
   schedule:
-    # Daily after the 00Z GEFS 35-day run completes (~09:30 UTC)
-    - cron: '15 10 * * *'
+    # Daily after the prior day's 00Z GEFS 35-day f840 run lands on NOAA S3 (~03:15 UTC)
+    - cron: '0 5 * * *'
   workflow_dispatch:
     inputs:
       lag_days:
@@ -16,8 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Install system ecCodes & Python deps
@@ -51,8 +51,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Install system ecCodes & Python deps

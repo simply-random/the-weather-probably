@@ -30,8 +30,8 @@ jobs:
           - '45-48'
           - '49-52'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Install system ecCodes & Python deps
@@ -40,7 +40,7 @@ jobs:
           pip install -q -r pipeline/requirements.txt
       - name: Build GEFS climate weeks ${{ matrix.weeks }}
         run: python3 pipeline/build_gefs_climate.py --out-dir out-climate --weeks "${{ matrix.weeks }}" --years "${{ inputs.years }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: gefs-climate-${{ matrix.weeks }}
           path: out-climate/climate/gefs
@@ -50,13 +50,13 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: gefs-climate-*
           path: out-climate/climate/gefs
           merge-multiple: true
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Build skill & monthly normal temperature grids
