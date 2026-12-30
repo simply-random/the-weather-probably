@@ -2,7 +2,7 @@ const CACHE_NAME = 'tcp-shell-v1';
 const DATA_CACHE = 'tcp-data-v1';
 const MAX_DATA_ENTRIES = 120;
 const PROJ_DATA_RE = /(?:^|\/data)\/projections\/.+\.(?:json|i16\.gz)$/;
-const PRECACHE_URLS = ['/', '/manifest.json', '/icon.svg'];
+const PRECACHE_URLS = ['/', '/manifest.json', '/icon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
