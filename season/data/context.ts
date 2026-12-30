@@ -82,21 +82,71 @@ export function pickCpcForPeriod(
   if (!cpc) return null;
   const suffix = variable === 'temp' ? 'temp' : 'precip';
   if (periodId === 'w2') {
-    const d814 = cpc[`d814_${suffix}` as keyof CpcOutlooksData] as FeatureCollection | undefined;
+    const d814 = cpc[`d814_${suffix}`] as FeatureCollection | undefined;
     if (d814?.features?.length) return d814;
-    const d610 = cpc[`d610_${suffix}` as keyof CpcOutlooksData] as FeatureCollection | undefined;
+    const d610 = cpc[`d610_${suffix}`] as FeatureCollection | undefined;
     if (d610?.features?.length) return d610;
   }
-  return (cpc[`wk34_${suffix}` as keyof CpcOutlooksData] as FeatureCollection | undefined) ?? null;
+  if (periodId.startsWith('s')) {
+    const seas = cpc[`${periodId}_${suffix}`] as FeatureCollection | undefined;
+    if (seas?.features?.length) return seas;
+  }
+  if (periodId.startsWith('m')) {
+    const s1 = cpc[`s1_${suffix}`] as FeatureCollection | undefined;
+    if (s1?.features?.length) return s1;
+  }
+  return (cpc[`wk34_${suffix}`] as FeatureCollection | undefined) ?? null;
 }
 
-/** Short context connecting the current ENSO state to the user's latitude band. */
-export function ensoContextNote(enso: EnsoStatusData | null, lat: number): string | null {
+const ensoCompCache = new Map<string, Float32Array | null>();
+
+/** Fetch empirical historical El Niño / La Niña warm-fraction grid (0..100%) for a season. */
+export async function fetchEnsoComposite(
+  phase: 'el_nino' | 'la_nina',
+  season: string,
+  signal?: AbortSignal,
+): Promise<Float32Array | null> {
+  const key = `${phase}_${season}`;
+  if (ensoCompCache.has(key)) return ensoCompCache.get(key) ?? null;
+  const base = dataBaseUrl('climate');
+  try {
+    const res = await fetch(`${base}/climate/enso/${key}.i16.gz`, { signal });
+    if (!res.ok || (res.headers.get('Content-Type') || '').includes('text/html')) {
+      ensoCompCache.set(key, null);
+      return null;
+    }
+    const raw = await gunzipIfNeeded(await res.arrayBuffer());
+    const [vals] = decodeField(raw, SKILL_GRID, { scale: 1, offset: 0, vector: false });
+    ensoCompCache.set(key, vals);
+    return vals;
+  } catch {
+    return null;
+  }
+}
+
+/** Short context connecting the current ENSO state to the user's location (empirical when available). */
+export function ensoContextNote(
+  enso: EnsoStatusData | null,
+  lat: number,
+  lon?: number,
+  composite?: Float32Array | null,
+): string | null {
   if (!enso || enso.nino34Ssta === null) return null;
   const ssta = enso.nino34Ssta;
   if (Math.abs(ssta) < 0.5) return null;
   const kind = ssta >= 1.5 ? 'Strong El Niño' : ssta >= 0.5 ? 'El Niño' : ssta <= -1.5 ? 'Strong La Niña' : 'La Niña';
   const sign = ssta >= 0 ? `+${ssta.toFixed(1)}` : ssta.toFixed(1);
+
+  if (composite && lon !== undefined) {
+    const warmPct = sampleField(composite, SKILL_GRID, lon, lat);
+    if (Number.isFinite(warmPct)) {
+      const r = Math.round(warmPct / 5) * 5;
+      if (r >= 60) return `${kind} (${sign} °C): historically, ~${r}% of similar seasons here were warmer than usual.`;
+      if (r <= 40) return `${kind} (${sign} °C): historically, ~${100 - r}% of similar seasons here were colder than usual.`;
+      return `${kind} (${sign} °C): historically mixed here (~${r}% warmer than usual).`;
+    }
+  }
+
   if (Math.abs(lat) <= 23.5) {
     return `${kind} (${sign} °C) is active — tropical rainfall and temperatures are strongly linked to ENSO.`;
   }

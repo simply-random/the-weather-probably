@@ -50,4 +50,9 @@ export const messages: SeasonMessages = {
   modelsAgree: 'C3S·CFSv2 일치',
   modelsSplit: 'C3S·CFSv2 차이',
   droughtNow: '현재 가뭄: {level}',
+  overlayPast30: '최근 30일',
+  exportPlaces: '내보내기',
+  importPlaces: '가져오기',
+  importDone: '{n}개 장소를 가져왔습니다.',
+  importFailed: '장소 파일을 읽을 수 없습니다.',
 };

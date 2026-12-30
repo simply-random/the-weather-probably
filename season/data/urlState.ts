@@ -9,7 +9,7 @@ export interface SeasonUrlState {
   overlay?: SignalOverlay;
 }
 
-const VALID_OVERLAYS = new Set<SignalOverlay>(['none', 'sst', 'soil', 'usdm', 'cpc']);
+const VALID_OVERLAYS = new Set<SignalOverlay>(['none', 'past30', 'sst', 'soil', 'usdm', 'cpc']);
 
 export function parseSeasonHash(hash: string): SeasonUrlState {
   const clean = hash.replace(/^#/, '');

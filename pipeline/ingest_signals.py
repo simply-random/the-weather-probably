@@ -245,7 +245,7 @@ def ingest_usdm() -> Dict[str, Any]:
     return simplify_geojson(raw, stride=10)
 
 
-def parse_kml_polygons(kml_text: str) -> Dict[str, Any]:
+def parse_kml_polygons(kml_text: str, stride: int = 1) -> Dict[str, Any]:
     """Parse CPC outlook KML into a lightweight GeoJSON FeatureCollection."""
     root = ET.fromstring(kml_text)
     ns = {'k': 'http://www.opengis.net/kml/2.2'}
@@ -257,11 +257,12 @@ def parse_kml_polygons(kml_text: str) -> Dict[str, Any]:
             coord_text = poly.findtext('.//k:outerBoundaryIs/k:LinearRing/k:coordinates', '', ns)
             if not coord_text:
                 continue
-            ring = []
+            raw_ring = []
             for tok in coord_text.strip().split():
                 parts = tok.split(',')
                 if len(parts) >= 2:
-                    ring.append([round(float(parts[0]), 2), round(float(parts[1]), 2)])
+                    raw_ring.append([round(float(parts[0]), 2), round(float(parts[1]), 2)])
+            ring = _simplify_ring(raw_ring, stride) if stride > 1 else raw_ring
             if len(ring) >= 4:
                 if ring[0] != ring[-1]:
                     ring.append(ring[0])
@@ -273,7 +274,7 @@ def parse_kml_polygons(kml_text: str) -> Dict[str, Any]:
     return {'type': 'FeatureCollection', 'features': features}
 
 
-def parse_kml_or_kmz(raw: bytes) -> Dict[str, Any]:
+def parse_kml_or_kmz(raw: bytes, stride: int = 1) -> Dict[str, Any]:
     """Parse either a KML document or a KMZ (zipped KML) into GeoJSON."""
     if raw[:2] == b'PK':
         with zipfile.ZipFile(io.BytesIO(raw)) as zf:
@@ -283,11 +284,11 @@ def parse_kml_or_kmz(raw: bytes) -> Dict[str, Any]:
             kml_text = zf.read(kml_names[0]).decode('utf-8', errors='replace')
     else:
         kml_text = raw.decode('utf-8', errors='replace')
-    return parse_kml_polygons(kml_text)
+    return parse_kml_polygons(kml_text, stride=stride)
 
 
 def ingest_cpc_outlooks() -> Dict[str, Any]:
-    """Fetch CPC official US outlooks across 6-10d, 8-14d, Weeks 3-4, and Seasonal KML/KMZ."""
+    """Fetch CPC official US outlooks across 6-10d, 8-14d, Weeks 3-4, and Seasons 1-7 KML/KMZ."""
     base = 'https://ftp.cpc.ncep.noaa.gov/GIS/us_tempprcpfcst'
     out: Dict[str, Any] = {'source': 'NOAA CPC', 'updated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
     files = [
@@ -301,10 +302,71 @@ def ingest_cpc_outlooks() -> Dict[str, Any]:
     for key, fname in files:
         try:
             raw = fetch_raw(f'{base}/{fname}', timeout=30)
-            out[key] = parse_kml_or_kmz(raw)
+            out[key] = parse_kml_or_kmz(raw, stride=3)
         except Exception:
             out[key] = {'type': 'FeatureCollection', 'features': []}
+
+    # Seasonal leads 1..7 from seaskmls_latest.zip
+    try:
+        zraw = fetch_raw(f'{base}/seaskmls_latest.zip', timeout=45)
+        with zipfile.ZipFile(io.BytesIO(zraw)) as zf:
+            names = set(zf.namelist())
+            for lead in range(1, 8):
+                for suffix, kml_sfx in [('temp', 'temp'), ('precip', 'prcp')]:
+                    fname = f'lead{lead}_{kml_sfx}.kml'
+                    if fname in names:
+                        kml_text = zf.read(fname).decode('utf-8', errors='replace')
+                        out[f's{lead}_{suffix}'] = parse_kml_polygons(kml_text, stride=4)
+    except Exception as exc:
+        print(f'::warning::CPC seaskmls_latest.zip failed: {exc}')
     return out
+
+
+def ingest_past30_temp() -> Tuple[bytes, Dict[str, Any]]:
+    """Compute observed past-30-day 2m temperature anomaly (°C, 1.0° 181x360) from GFS 1.0° f000 analyses
+    minus CPC NMME monthly normal temperature.
+    """
+    from scipy.io import netcdf_file  # type: ignore[import-not-found]
+
+    now = dt.datetime.now(dt.timezone.utc)
+    clim_by_m: Dict[int, np.ndarray] = {}
+    anoms: List[np.ndarray] = []
+
+    for off in range(1, 31):
+        day = now - dt.timedelta(days=off)
+        m = day.month
+        if m not in clim_by_m:
+            c_url = f'https://ftp.cpc.ncep.noaa.gov/NMME/clim/CFSv2.tmp2m.{m:02d}.mon.clim.nc'
+            c_raw = fetch_raw(c_url, timeout=30)
+            with netcdf_file(io.BytesIO(c_raw), 'r', mmap=False) as nc:
+                c_arr = np.array(nc.variables['clim'].data[0], dtype=np.float32) - 273.15
+            c_arr[c_arr > 1e5] = np.nan
+            clim_by_m[m] = c_arr
+
+        ymd = day.strftime('%Y%m%d')
+        grib_url = f'https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{ymd}/00/atmos/gfs.t00z.pgrb2.1p00.f000'
+        try:
+            idx_txt = fetch_text(grib_url + '.idx', timeout=20)
+            entries = ig.parse_noaa_idx(idx_txt)
+            rec = next((r for r in entries if r['var'] == 'TMP' and r['level'] == '2 m above ground'), None)
+            if not rec:
+                continue
+            raw = ig.http_get_bytes(grib_url, byte_range=(rec['start'], rec['end']), timeout=20, retries=2)
+            arr, _ = ig.decode_grib_message(raw)
+            if arr.shape == (181, 360):
+                anoms.append((arr.astype(np.float32) - 273.15) - clim_by_m[m])
+        except Exception:
+            continue
+
+    if len(anoms) < 10:
+        raise RuntimeError(f'Too few GFS analysis days for past 30d ({len(anoms)})')
+    mean_anom = np.clip(np.nanmean(np.stack(anoms, axis=0), axis=0), -15.0, 15.0).astype(np.float32)
+    return ig.encode_field_i16_gz([mean_anom], scale=0.1), {
+        'days': len(anoms),
+        'endDate': (now - dt.timedelta(days=1)).strftime('%Y-%m-%d'),
+        'scale': 0.1,
+        'source': 'NOAA GFS 1° Analysis vs NMME 1992–2019',
+    }
 
 
 def decode_oisst_anom(nc_path: Path) -> np.ndarray:
@@ -613,6 +675,7 @@ def main() -> None:
     for gname, mname, fn in [
         ('sst_anom.i16.gz', 'sst_meta.json', ingest_sst_anom),
         ('soil_anom.i16.gz', 'soil_meta.json', ingest_soil_anom),
+        ('past30_temp.i16.gz', 'past30_meta.json', ingest_past30_temp),
     ]:
         try:
             grid_bytes, meta = fn()

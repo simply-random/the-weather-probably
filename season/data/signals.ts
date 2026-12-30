@@ -58,9 +58,10 @@ export interface CpcOutlooksData {
   d814_precip?: FeatureCollection;
   wk34_temp: FeatureCollection;
   wk34_precip: FeatureCollection;
+  [key: string]: FeatureCollection | string | undefined;
 }
 
-export type SignalOverlay = 'none' | 'sst' | 'soil' | 'usdm' | 'cpc';
+export type SignalOverlay = 'none' | 'past30' | 'sst' | 'soil' | 'usdm' | 'cpc';
 
 export const SIGNAL_GRID: WeatherGrid = {
   type: 'll',
@@ -95,10 +96,18 @@ async function gunzipIfNeeded(buf: ArrayBuffer): Promise<ArrayBuffer> {
   return buf;
 }
 
-export async function fetchSignalGrid(kind: 'sst' | 'soil', signal?: AbortSignal): Promise<Float32Array | null> {
+export async function fetchSignalGrid(
+  kind: 'sst' | 'soil' | 'past30',
+  signal?: AbortSignal,
+): Promise<Float32Array | null> {
   const base = dataBaseUrl('signals');
-  const file = kind === 'sst' ? 'signals/sst_anom.i16.gz' : 'signals/soil_anom.i16.gz';
-  const scale = kind === 'sst' ? 0.05 : 1.0;
+  const file =
+    kind === 'sst'
+      ? 'signals/sst_anom.i16.gz'
+      : kind === 'soil'
+        ? 'signals/soil_anom.i16.gz'
+        : 'signals/past30_temp.i16.gz';
+  const scale = kind === 'sst' ? 0.05 : kind === 'soil' ? 1.0 : 0.1;
   try {
     const res = await fetch(`${base}/${file}`, { signal });
     if (!res.ok) return null;

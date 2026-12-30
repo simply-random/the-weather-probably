@@ -62,7 +62,7 @@ jobs:
       - name: Build skill & monthly normal temperature grids
         run: |
           pip install -q -r pipeline/requirements.txt
-          python3 pipeline/build_skill.py --synthetic-out out-climate --build-normals out-climate
+          python3 pipeline/build_skill.py --build-all-fast out-climate
       - name: Create Pages project if missing
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

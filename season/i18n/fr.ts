@@ -50,4 +50,9 @@ export const messages: SeasonMessages = {
   modelsAgree: 'C3S et CFSv2 d’accord',
   modelsSplit: 'C3S et CFSv2 partagés',
   droughtNow: 'Sécheresse actuelle : {level}',
+  overlayPast30: '30 derniers jours',
+  exportPlaces: 'Exporter',
+  importPlaces: 'Importer',
+  importDone: '{n} lieux importés.',
+  importFailed: 'Impossible de lire ce fichier de lieux.',
 };

@@ -50,4 +50,9 @@ export const messages: SeasonMessages = {
   modelsAgree: 'C3S と CFSv2 が一致',
   modelsSplit: 'C3S と CFSv2 に差',
   droughtNow: '現在の干ばつ: {level}',
+  overlayPast30: '過去30日間',
+  exportPlaces: '書き出し',
+  importPlaces: '読み込み',
+  importDone: '{n} 件の場所を読み込みました。',
+  importFailed: '場所ファイルを読み込めませんでした。',
 };

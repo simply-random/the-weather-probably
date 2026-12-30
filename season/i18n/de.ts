@@ -50,4 +50,9 @@ export const messages: SeasonMessages = {
   modelsAgree: 'C3S & CFSv2 einig',
   modelsSplit: 'C3S & CFSv2 uneinig',
   droughtNow: 'Aktuelle Dürre: {level}',
+  overlayPast30: 'Letzte 30 Tage',
+  exportPlaces: 'Exportieren',
+  importPlaces: 'Importieren',
+  importDone: '{n} Orte importiert.',
+  importFailed: 'Ortedatei konnte nicht gelesen werden.',
 };

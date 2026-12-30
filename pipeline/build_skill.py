@@ -133,23 +133,108 @@ def build_monthly_normals(out_dir: Path) -> None:
     print(f'Wrote {ok}/12 monthly normal temperature grids -> {ndir}')
 
 
+def build_enso_composites(out_dir: Path) -> None:
+    """Compute historical El Niño / La Niña warm-fraction hit rates (0..100%) per season
+    from CPC ONI (`oni.ascii.txt`) and CPC GHCN+CAMS 1x1 monthly land temperature (`ghcn_cams.1x1.nc`).
+    Writes `climate/enso/{el_nino|la_nina}_{DJF|MAM|JJA|SON}.i16.gz` (scale 1.0, integer %).
+    """
+    import io
+    from scipy.io import netcdf_file  # type: ignore[import-not-found]
+
+    edir = out_dir / 'climate' / 'enso'
+    edir.mkdir(parents=True, exist_ok=True)
+    season_months = {'DJF': (12, 1, 2), 'MAM': (3, 4, 5), 'JJA': (6, 7, 8), 'SON': (9, 10, 11)}
+
+    try:
+        oni_txt = ig.http_get_bytes('https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt', timeout=30, retries=3).decode('utf-8', errors='replace')
+        oni: Dict[Tuple[int, str], float] = {}
+        for ln in oni_txt.splitlines()[1:]:
+            parts = ln.split()
+            if len(parts) >= 4 and parts[1].isdigit():
+                oni[(int(parts[1]), parts[0])] = float(parts[3])
+
+        nc_raw = ig.http_get_bytes('https://ftp.cpc.ncep.noaa.gov/NMME/obs/ghcn_cams.1x1.nc', timeout=120, retries=2)
+        with netcdf_file(io.BytesIO(nc_raw), 'r', mmap=False) as nc:
+            var = next(v for k, v in nc.variables.items() if len(v.shape) == 3)
+            data = np.array(var.data, dtype=np.float32)  # (T, 181, 360) from Jan 1948
+            lats = np.array(nc.variables['lat'].data, dtype=np.float32) if 'lat' in nc.variables else np.linspace(-90, 90, 181)
+        data[(data > 1e5) | (data < -200)] = np.nan
+        if lats[0] < lats[-1]:
+            data = data[:, ::-1, :]  # ensure north-to-south
+
+        # Monthly index t = (year - 1948)*12 + (month - 1); use 1981..2018 (38 years)
+        n_t = data.shape[0]
+        written = 0
+        for season, months in season_months.items():
+            # Compute seasonal mean for each year 1981..2018
+            seas_by_yr: Dict[int, np.ndarray] = {}
+            for yr in range(1981, 2019):
+                idxs = []
+                for m in months:
+                    y_m = yr - 1 if (season == 'DJF' and m == 12) else yr
+                    ti = (y_m - 1948) * 12 + (m - 1)
+                    if 0 <= ti < n_t:
+                        idxs.append(ti)
+                if len(idxs) == 3:
+                    seas_by_yr[yr] = np.nanmean(data[idxs], axis=0)
+            if len(seas_by_yr) < 15:
+                continue
+            all_stack = np.stack(list(seas_by_yr.values()), axis=0)
+            clim_med = np.nanmedian(all_stack, axis=0)
+
+            for phase, cond in [('el_nino', lambda v: v >= 0.5), ('la_nina', lambda v: v <= -0.5)]:
+                hits = [arr for yr, arr in seas_by_yr.items() if (yr, season) in oni and cond(oni[(yr, season)])]
+                if len(hits) < 3:
+                    continue
+                st = np.stack(hits, axis=0)
+                valid = np.isfinite(st) & np.isfinite(clim_med)[None, :, :]
+                warmer = valid & (st > clim_med[None, :, :])
+                cnt = valid.sum(axis=0)
+                pct = np.where(cnt >= 3, (warmer.sum(axis=0) * 100.0) / np.maximum(cnt, 1), np.nan).astype(np.float32)
+                (edir / f'{phase}_{season}.i16.gz').write_bytes(ig.encode_field_i16_gz([pct], scale=1.0))
+                written += 1
+
+        (edir / 'manifest.json').write_text(
+            json.dumps({
+                'grid': lm.LONGRANGE_GRID,
+                'scale': 1.0,
+                'files': written,
+                'source': 'CPC ONI + GHCN-CAMS 1981–2018',
+                'builtAt': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+            }, indent=2) + '\n',
+            encoding='utf-8',
+        )
+        print(f'Wrote {written} empirical ENSO composite grids -> {edir}')
+    except Exception as exc:
+        print(f'::warning::build_enso_composites failed: {exc}')
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--synthetic-out', type=Path, default=None)
     ap.add_argument('--build-normals', type=Path, default=None)
+    ap.add_argument('--build-enso', type=Path, default=None)
+    ap.add_argument('--build-all-fast', type=Path, default=None)
     ap.add_argument('--self-test', action='store_true')
     args = ap.parse_args()
 
     if args.self_test:
         run_self_test()
         return
+    if args.build_all_fast:
+        write_synthetic_skill(args.build_all_fast)
+        build_monthly_normals(args.build_all_fast)
+        build_enso_composites(args.build_all_fast)
+        return
     if args.synthetic_out:
         write_synthetic_skill(args.synthetic_out)
         print(f'Wrote skill grids to {args.synthetic_out}/climate/skill')
     if args.build_normals:
         build_monthly_normals(args.build_normals)
-    if not args.synthetic_out and not args.build_normals:
-        print('Use --synthetic-out <dir>, --build-normals <dir>, or --self-test')
+    if args.build_enso:
+        build_enso_composites(args.build_enso)
+    if not (args.synthetic_out or args.build_normals or args.build_enso or args.build_all_fast):
+        print('Use --build-all-fast <dir>, --synthetic-out <dir>, --build-normals <dir>, or --self-test')
 
 
 if __name__ == '__main__':

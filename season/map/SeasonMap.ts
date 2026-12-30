@@ -15,10 +15,11 @@ const CPC_FILL_ID = 'tsp-cpc-fill';
 const CPC_LINE_ID = 'tsp-cpc-line';
 const EMPTY_FC: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
-export type MapFieldKind = SeasonVar | 'sst' | 'soil';
+export type MapFieldKind = SeasonVar | 'sst' | 'soil' | 'past30';
 
 export interface SeasonMapHandlers {
   onTap: (lon: number, lat: number) => void;
+  onCpcTap?: (label: string) => void;
   onHover?: (lon: number, lat: number) => void;
   onHoverEnd?: () => void;
 }
@@ -55,6 +56,13 @@ export class SeasonMap {
     });
 
     this.map.on('click', (e) => {
+      if (handlers.onCpcTap && this.map.getLayer(CPC_FILL_ID)) {
+        const hits = this.map.queryRenderedFeatures(e.point, { layers: [CPC_FILL_ID] });
+        const label = hits[0]?.properties?.name;
+        if (typeof label === 'string' && label.trim()) {
+          handlers.onCpcTap(`CPC: ${label.trim()}`);
+        }
+      }
       const lon = ((e.lngLat.lng + 540) % 360) - 180;
       const lat = Math.max(-85, Math.min(85, e.lngLat.lat));
       handlers.onTap(lon, lat);

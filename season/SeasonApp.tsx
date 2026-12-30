@@ -7,6 +7,7 @@ import type { CityResult } from '../src/weather/citySearch';
 import {
   isFavorite,
   loadFavorites,
+  mergeFavorites,
   saveFavorites,
   toggleFavorite,
   type SavedLocation,
@@ -17,7 +18,7 @@ import type { WeatherGrid } from '../src/weather/types';
 import { loadSettings, saveSettings, type UserSettings } from '../src/weather/units';
 import { SeasonBottomDock } from './components/SeasonBottomDock';
 import { SeasonPlaceCard } from './components/SeasonPlaceCard';
-import { SeasonSavedDrawer } from './components/SeasonSavedDrawer';
+import { SeasonSavedDrawer, type SavedPlaceChip } from './components/SeasonSavedDrawer';
 import { SeasonSettingsDrawer } from './components/SeasonSettingsDrawer';
 import { SeasonSignalsDrawer } from './components/SeasonSignalsDrawer';
 import {
@@ -34,10 +35,12 @@ import {
   compareModels,
   droughtAtPoint,
   ensoContextNote,
+  fetchEnsoComposite,
   fetchMonthlyNormalTemp,
   pickCpcForPeriod,
   sampleNormalTemp,
 } from './data/context';
+import { chipTint } from './data/ramps';
 import {
   fetchCpcOutlooks,
   fetchEnsoStatus,
@@ -97,6 +100,8 @@ export function SeasonApp() {
   const [cfsPlaceOutlooks, setCfsPlaceOutlooks] = useState<PlacePeriodOutlooks | null>(null);
   const [activeSkillGrid, setActiveSkillGrid] = useState<Float32Array | null>(null);
   const [normalTempGrid, setNormalTempGrid] = useState<Float32Array | null>(null);
+  const [ensoCompGrid, setEnsoCompGrid] = useState<Float32Array | null>(null);
+  const [savedSummaries, setSavedSummaries] = useState<Record<string, SavedPlaceChip>>({});
 
   // Signals state
   const [ensoStatus, setEnsoStatus] = useState<EnsoStatusData | null>(null);
@@ -112,7 +117,7 @@ export function SeasonApp() {
   const searchRef = useRef<HTMLInputElement | null>(null);
   const fieldCacheRef = useRef<Map<string, Float32Array>>(new Map());
   const skillCacheRef = useRef<Map<string, Float32Array | null>>(new Map());
-  const activeGridRef = useRef<{ grid: WeatherGrid; values: Float32Array; kind: SeasonVar | 'sst' | 'soil' } | null>(null);
+  const activeGridRef = useRef<{ grid: WeatherGrid; values: Float32Array; kind: SeasonVar | 'sst' | 'soil' | 'past30' } | null>(null);
 
   const selectPlace = useCallback((next: Place, fly = true) => {
     setPlace(next);
@@ -150,6 +155,8 @@ export function SeasonApp() {
     }
     if (cur.kind === 'sst') {
       setHoverText(`SST ${v >= 0 ? '+' : ''}${v.toFixed(1)} °C`);
+    } else if (cur.kind === 'past30') {
+      setHoverText(`${st('overlayPast30')}: ${v >= 0 ? '+' : ''}${v.toFixed(1)} °C`);
     } else if (cur.kind === 'soil') {
       setHoverText(`Soil ${v >= 0 ? '+' : ''}${Math.round(v)} mm`);
     } else if (Math.abs(v) < 40) {
@@ -175,6 +182,7 @@ export function SeasonApp() {
       onTap: (lon, lat) => {
         selectPlace({ lon, lat, label: formatCoords(lat, lon) }, false);
       },
+      onCpcTap: (label) => setToast(label),
       onHover: formatHover,
       onHoverEnd: () => setHoverText(null),
     });
@@ -261,12 +269,54 @@ export function SeasonApp() {
     return () => ac.abort();
   }, [targetMonth]);
 
+  // Load empirical ENSO composite when El Niño / La Niña is active
+  useEffect(() => {
+    const ssta = ensoStatus?.nino34Ssta;
+    if (ssta === null || ssta === undefined || Math.abs(ssta) < 0.5) {
+      setEnsoCompGrid(null);
+      return;
+    }
+    const phase = ssta >= 0.5 ? 'el_nino' : 'la_nina';
+    const ac = new AbortController();
+    fetchEnsoComposite(phase, currentSeason, ac.signal).then((g) => {
+      if (!ac.signal.aborted) setEnsoCompGrid(g);
+    });
+    return () => ac.abort();
+  }, [ensoStatus?.nino34Ssta, currentSeason]);
+
+  // Populate Saved Places outlook chips when Saved drawer is open
+  useEffect(() => {
+    if (drawer !== 'saved' || !activeRun || !favorites.length) return;
+    const ac = new AbortController();
+    Promise.all(
+      favorites.map(async (loc) => {
+        const out = await fetchPlaceOutlook(activeRun.baseUrl, activeRun.manifest, loc.lon, loc.lat, ac.signal);
+        const o = out?.[activePeriod.id]?.[variable];
+        if (!o) return null;
+        const pNear = 100 - o.pBelow - o.pAbove;
+        let text = st('equalChances');
+        if (o.pAbove >= 40 && o.pAbove >= o.pBelow && o.pAbove >= pNear) {
+          text = `${variable === 'temp' ? st('warmer') : st('wetter')} ${Math.round(o.pAbove / 5) * 5}%`;
+        } else if (o.pBelow >= 40 && o.pBelow > o.pAbove && o.pBelow >= pNear) {
+          text = `${variable === 'temp' ? st('colder') : st('drier')} ${Math.round(o.pBelow / 5) * 5}%`;
+        }
+        return [loc.id, { text, color: chipTint(variable, o.pBelow, o.pAbove) }] as const;
+      }),
+    ).then((entries) => {
+      if (ac.signal.aborted) return;
+      const next: Record<string, SavedPlaceChip> = {};
+      for (const e of entries) if (e) next[e[0]] = e[1];
+      setSavedSummaries(next);
+    });
+    return () => ac.abort();
+  }, [drawer, activeRun, favorites, activePeriod.id, variable]);
+
   // Render active map layer + GeoJSON overlays
   useEffect(() => {
     mapRef.current?.setUsdm(overlay === 'usdm' ? usdm : null);
     mapRef.current?.setCpc(overlay === 'cpc' ? pickCpcForPeriod(cpcOutlooks, activePeriod.id, variable) : null);
 
-    if (overlay === 'sst' || overlay === 'soil') {
+    if (overlay === 'sst' || overlay === 'soil' || overlay === 'past30') {
       const cacheKey = `signal:${overlay}`;
       const cached = fieldCacheRef.current.get(cacheKey);
       if (cached) {
@@ -413,7 +463,7 @@ export function SeasonApp() {
     place && normalTempGrid ? sampleNormalTemp(normalTempGrid, place.lon, place.lat, settings.temp) : null;
   const modelAgreement = compareModels(activePeriod.id, variable, c3sPlaceOutlooks, cfsPlaceOutlooks);
   const droughtLevel = place ? droughtAtPoint(usdm, place.lon, place.lat) : null;
-  const ensoHint = place ? ensoContextNote(ensoStatus, place.lat) : null;
+  const ensoHint = place ? ensoContextNote(ensoStatus, place.lat, place.lon, ensoCompGrid) : null;
 
   return (
     <div className="app-shell">
@@ -467,11 +517,20 @@ export function SeasonApp() {
       <SeasonSavedDrawer
         open={drawer === 'saved'}
         favorites={favorites}
+        summaries={savedSummaries}
         onPick={(loc) => {
           selectPlace({ lon: loc.lon, lat: loc.lat, label: loc.name, subtitle: loc.subtitle }, true);
           setDrawer('none');
         }}
         onRemove={handleRemoveFavorite}
+        onImport={(incoming) => {
+          setFavorites((prev) => {
+            const next = mergeFavorites(prev, incoming);
+            saveFavorites(next);
+            return next;
+          });
+        }}
+        onToast={setToast}
         onClose={() => setDrawer('none')}
       />
 

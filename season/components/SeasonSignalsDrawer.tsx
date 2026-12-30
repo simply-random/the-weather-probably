@@ -19,6 +19,7 @@ interface SeasonSignalsDrawerProps {
 
 const OVERLAY_OPTIONS: Array<{ id: SignalOverlay; label: () => string }> = [
   { id: 'none', label: () => st('overlayForecast') },
+  { id: 'past30', label: () => st('overlayPast30') },
   { id: 'sst', label: () => st('overlaySst') },
   { id: 'soil', label: () => st('overlaySoil') },
   { id: 'usdm', label: () => st('overlayUsdm') },

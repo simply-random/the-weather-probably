@@ -3,6 +3,25 @@ import { st } from '../i18n';
 import type { SeasonVar } from '../types';
 
 export function SeasonLegend({ variable, overlay }: { variable: SeasonVar; overlay: SignalOverlay }) {
+  if (overlay === 'past30') {
+    return (
+      <div className="season-legend" aria-hidden="true">
+        <div
+          className="season-legend-bar"
+          style={{
+            background:
+              'linear-gradient(90deg, #1e3a8a 0%, #2563eb 25%, #93c5fd 42%, rgba(255,255,255,0.2) 50%, #fdba74 58%, #dc2626 75%, #7f1d1d 100%)',
+          }}
+        />
+        <div className="season-legend-labels">
+          <span>-5 °C</span>
+          <span>{st('overlayPast30')}</span>
+          <span>+5 °C</span>
+        </div>
+      </div>
+    );
+  }
+
   if (overlay === 'sst') {
     return (
       <div className="season-legend" aria-hidden="true">

@@ -48,6 +48,11 @@ export const messages = {
   modelsAgree: 'C3S & CFSv2 agree',
   modelsSplit: 'C3S & CFSv2 split',
   droughtNow: 'Drought now: {level}',
+  overlayPast30: 'Past 30 days',
+  exportPlaces: 'Export',
+  importPlaces: 'Import',
+  importDone: 'Imported {n} places.',
+  importFailed: 'Could not read that places file.',
 } as const;
 
 export type SeasonMessageKey = keyof typeof messages;
