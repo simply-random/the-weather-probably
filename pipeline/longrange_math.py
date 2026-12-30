@@ -48,15 +48,13 @@ def regrid_0p5_to_1p0(arr: np.ndarray) -> np.ndarray:
         return arr.astype(np.float32, copy=False)
     if arr.shape != (361, 720):
         raise ValueError(f'Expected (361, 720) or (181, 360), got {arr.shape}')
-    # Subsample exact 1° coordinates (0, 2, 4, ...) with 3x3 box smoothing on interior points
+    # Subsample exact 1° coordinates (0, 2, 4, ...) with 3x3 smoothing on interior points
     a = arr.astype(np.float32, copy=False)
     out = a[::2, ::2].copy()
-    # Light 2-point longitude wrap smoothing on interior rows to reduce aliasing
-    interior = a[1:-1, :]
-    west = np.roll(interior, 1, axis=1)
-    east = np.roll(interior, -1, axis=1)
-    smooth = 0.25 * (west + 2.0 * interior + east)
-    out[1:-1, :] = 0.5 * out[1:-1, :] + 0.25 * smooth[0::2, ::2] + 0.25 * smooth[1::2, ::2]
+    west = np.roll(a, 1, axis=1)
+    east = np.roll(a, -1, axis=1)
+    smooth = 0.25 * (west + 2.0 * a + east)
+    out[1:-1, :] = 0.5 * smooth[2:-1:2, ::2] + 0.25 * smooth[1:-2:2, ::2] + 0.25 * smooth[3::2, ::2]
     return out
 
 

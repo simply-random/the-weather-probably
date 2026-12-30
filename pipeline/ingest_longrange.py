@@ -97,7 +97,7 @@ def load_gefs_climate(
                     raw = (climate_dir / rel).read_bytes()
                 elif climate_url:
                     try:
-                        raw = ig.fetch_bytes(f'{climate_url.rstrip("/")}/{rel}', timeout=20)
+                        raw = ig.http_get_bytes(f'{climate_url.rstrip("/")}/{rel}', timeout=20, retries=3)
                     except Exception:
                         raw = None
                 if raw is None:
@@ -139,20 +139,20 @@ def fetch_gefs_member(
     for step in all_steps:
         grib_url, idx_url = gefs_0p5_url(ymd, member, step)
         try:
-            entries = ig.parse_idx(ig.fetch_bytes(idx_url, timeout=20).decode('utf-8', errors='replace'))
+            entries = ig.parse_noaa_idx(ig.http_get_bytes(idx_url, timeout=20, retries=3).decode('utf-8', errors='replace'))
         except Exception:
             continue
         for rec in entries:
             if step in temp_steps and rec['var'] == 'TMP' and rec['level'] == '2 m above ground':
                 try:
-                    raw = ig.fetch_bytes(grib_url, byte_range=(rec['start'], rec['end']), timeout=20)
+                    raw = ig.http_get_bytes(grib_url, byte_range=(rec['start'], rec['end']), timeout=20, retries=3)
                     arr, _ = ig.decode_grib_message(raw)
                     t_hr[step] = lm.regrid_0p5_to_1p0(arr) - 273.15
                 except Exception:
                     pass
             elif step in precip_steps and rec['var'] == 'APCP' and rec['level'] == 'surface':
                 try:
-                    raw = ig.fetch_bytes(grib_url, byte_range=(rec['start'], rec['end']), timeout=20)
+                    raw = ig.http_get_bytes(grib_url, byte_range=(rec['start'], rec['end']), timeout=20, retries=3)
                     arr, _ = ig.decode_grib_message(raw)
                     p_hr[step] = lm.regrid_0p5_to_1p0(arr)
                 except Exception:

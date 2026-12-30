@@ -46,16 +46,25 @@ SST_SCALE = 0.05
 SOIL_SCALE = 1.0
 
 
+def fetch_raw(url: str, timeout: int = 45, retries: int = 3) -> bytes:
+    import time
+
+    last_err: Optional[Exception] = None
+    for attempt in range(retries):
+        req = urllib.request.Request(url, headers={'User-Agent': UA})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except Exception as exc:
+            last_err = exc
+            if attempt + 1 < retries:
+                time.sleep(2 * (attempt + 1))
+    assert last_err is not None
+    raise last_err
+
+
 def fetch_text(url: str, timeout: int = 30) -> str:
-    req = urllib.request.Request(url, headers={'User-Agent': UA})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode('utf-8', errors='replace')
-
-
-def fetch_raw(url: str, timeout: int = 45) -> bytes:
-    req = urllib.request.Request(url, headers={'User-Agent': UA})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+    return fetch_raw(url, timeout=timeout).decode('utf-8', errors='replace')
 
 
 def romi_phase(r1: float, r2: float) -> int:

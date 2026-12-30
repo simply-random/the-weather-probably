@@ -113,7 +113,7 @@ def fetch_cfs_run_month(ymd: str, cyc: str, target_ym: str) -> Optional[Tuple[np
     """Fetch (temp_C, precip_mm_day, nino34_C) for one CFSv2 init and target YYYYMM."""
     grib_url, idx_url = cfs_flxf_url(ymd, cyc, target_ym)
     try:
-        entries = ig.parse_idx(ig.fetch_bytes(idx_url, timeout=20).decode('utf-8', errors='replace'))
+        entries = ig.parse_noaa_idx(ig.http_get_bytes(idx_url, timeout=20, retries=3).decode('utf-8', errors='replace'))
     except Exception:
         return None
 
@@ -131,7 +131,7 @@ def fetch_cfs_run_month(ymd: str, cyc: str, target_ym: str) -> Optional[Tuple[np
     decoded: Dict[str, np.ndarray] = {}
     for k, rec in picked.items():
         try:
-            raw = ig.fetch_bytes(grib_url, byte_range=(rec['start'], rec['end']), timeout=20)
+            raw = ig.http_get_bytes(grib_url, byte_range=(rec['start'], rec['end']), timeout=20, retries=3)
             arr, _ = ig.decode_grib_message(raw)
             decoded[k] = regrid_to_1deg(arr)
         except Exception:

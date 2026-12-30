@@ -77,10 +77,10 @@ def fetch_member_period_means(
     ]:
         grib_url, idx_url = reforecast_urls(date, member, span, var_file)
         try:
-            idx_text = ig.fetch_bytes(idx_url, timeout=30).decode('utf-8', errors='replace')
+            idx_text = ig.http_get_bytes(idx_url, timeout=30, retries=3).decode('utf-8', errors='replace')
         except Exception:
             return None
-        entries = ig.parse_idx(idx_text)
+        entries = ig.parse_noaa_idx(idx_text)
         # Filter messages within days 7..35 (168..840h)
         picks: List[Tuple[int, dict]] = []
         for rec in entries:
@@ -101,7 +101,7 @@ def fetch_member_period_means(
                             picks.append((hb, rec))
         for hr, rec in picks:
             try:
-                raw = ig.fetch_bytes(grib_url, byte_range=(rec['start'], rec['end']), timeout=30)
+                raw = ig.http_get_bytes(grib_url, byte_range=(rec['start'], rec['end']), timeout=30, retries=3)
                 arr, _ = ig.decode_grib_message(raw)
                 g1 = lm.regrid_0p5_to_1p0(arr)
                 if is_temp:
