@@ -99,9 +99,44 @@ def run_self_test() -> None:
     print('build_skill self-test passed.')
 
 
+def build_monthly_normals(out_dir: Path) -> None:
+    """Build 12 monthly normal 2m temperature grids (`climate/normals/t2m_m{01..12}.i16.gz`, 0.1 °C)
+    from CPC NMME 1992–2019 lead-0 climatology so the Place Card can show what 'usual' actually is.
+    """
+    import io
+    from scipy.io import netcdf_file  # type: ignore[import-not-found]
+
+    ndir = out_dir / 'climate' / 'normals'
+    ndir.mkdir(parents=True, exist_ok=True)
+    ok = 0
+    for m in range(1, 13):
+        url = f'https://ftp.cpc.ncep.noaa.gov/NMME/clim/CFSv2.tmp2m.{m:02d}.mon.clim.nc'
+        try:
+            raw = ig.http_get_bytes(url, timeout=30, retries=3)
+            with netcdf_file(io.BytesIO(raw), 'r', mmap=False) as nc:
+                arr = np.array(nc.variables['clim'].data[0], dtype=np.float32) - 273.15
+            arr[arr > 1e5] = np.nan
+            (ndir / f't2m_m{m:02d}.i16.gz').write_bytes(ig.encode_field_i16_gz([arr], scale=0.1))
+            ok += 1
+        except Exception as exc:
+            print(f'::warning::normal m{m:02d} failed: {exc}')
+    (ndir / 'manifest.json').write_text(
+        json.dumps({
+            'grid': lm.LONGRANGE_GRID,
+            'scale': 0.1,
+            'months': ok,
+            'source': 'CPC NMME CFSv2 1992–2019',
+            'builtAt': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        }, indent=2) + '\n',
+        encoding='utf-8',
+    )
+    print(f'Wrote {ok}/12 monthly normal temperature grids -> {ndir}')
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--synthetic-out', type=Path, default=None)
+    ap.add_argument('--build-normals', type=Path, default=None)
     ap.add_argument('--self-test', action='store_true')
     args = ap.parse_args()
 
@@ -111,8 +146,10 @@ def main() -> None:
     if args.synthetic_out:
         write_synthetic_skill(args.synthetic_out)
         print(f'Wrote skill grids to {args.synthetic_out}/climate/skill')
-        return
-    print('Use --synthetic-out <dir> or --self-test')
+    if args.build_normals:
+        build_monthly_normals(args.build_normals)
+    if not args.synthetic_out and not args.build_normals:
+        print('Use --synthetic-out <dir>, --build-normals <dir>, or --self-test')
 
 
 if __name__ == '__main__':

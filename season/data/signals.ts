@@ -52,6 +52,10 @@ export interface SnowData {
 export interface CpcOutlooksData {
   source: string;
   updated: string;
+  d610_temp?: FeatureCollection;
+  d610_precip?: FeatureCollection;
+  d814_temp?: FeatureCollection;
+  d814_precip?: FeatureCollection;
   wk34_temp: FeatureCollection;
   wk34_precip: FeatureCollection;
 }

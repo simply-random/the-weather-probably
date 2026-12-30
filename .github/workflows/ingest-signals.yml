@@ -19,8 +19,8 @@ jobs:
         run: pip install -q -r pipeline/requirements.txt
       - name: Self-test signals pipeline
         run: python3 pipeline/ingest_signals.py --self-test
-      - name: Ingest signals
-        run: python3 pipeline/ingest_signals.py --out-dir out-signals
+      - name: Ingest signals (with carry-forward on transient failures)
+        run: python3 pipeline/ingest_signals.py --out-dir out-signals --prev-url https://theseasonprobably-signals.pages.dev
       - name: Create Pages project if missing
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -19,6 +19,8 @@ export type MapFieldKind = SeasonVar | 'sst' | 'soil';
 
 export interface SeasonMapHandlers {
   onTap: (lon: number, lat: number) => void;
+  onHover?: (lon: number, lat: number) => void;
+  onHoverEnd?: () => void;
 }
 
 /**
@@ -56,6 +58,17 @@ export class SeasonMap {
       const lon = ((e.lngLat.lng + 540) % 360) - 180;
       const lat = Math.max(-85, Math.min(85, e.lngLat.lat));
       handlers.onTap(lon, lat);
+    });
+
+    this.map.on('mousemove', (e) => {
+      if (!handlers.onHover) return;
+      const lon = ((e.lngLat.lng + 540) % 360) - 180;
+      const lat = Math.max(-85, Math.min(85, e.lngLat.lat));
+      handlers.onHover(lon, lat);
+    });
+
+    this.map.on('mouseout', () => {
+      handlers.onHoverEnd?.();
     });
   }
 

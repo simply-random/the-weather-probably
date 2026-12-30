@@ -172,6 +172,7 @@ def main() -> None:
         print('::warning::No C3S centres retrieved for this month yet; leaving existing data untouched.')
         return
 
+    nmme_clim = isea.fetch_nmme_cfsv2_clim(init_time.month)
     results: Dict[Tuple[str, str], Tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
     for var in ilr.VAR_ORDER:
         for pid in C3S_PERIOD_ORDER:
@@ -189,8 +190,14 @@ def main() -> None:
                 by_centre[centre] = period_stack.astype(np.float32)
             pb, pa, mean = pool_multimodel_anomalies(by_centre, shrink=isea.SEASONAL_SHRINK[pid] * 0.7)
             if var == 'precip':
-                # Convert m/s anomaly to approximate % anomaly (clamped)
-                mean = np.clip(mean * 86400.0 * 1000.0 * 15.0, -100.0, 400.0).astype(np.float32)
+                # Convert m/s anomaly -> mm/day anomaly, then divide by monthly climatology for true % of usual
+                anom_mm_day = mean * 86400.0 * 1000.0
+                if nmme_clim is not None:
+                    clim_mm_day = np.mean(np.stack([nmme_clim['precip'][l - 1] for l in leads], axis=0), axis=0)
+                    denom = np.maximum(clim_mm_day.astype(np.float32), 0.5)
+                    mean = np.clip((anom_mm_day / denom) * 100.0, -100.0, 400.0).astype(np.float32)
+                else:
+                    mean = np.clip(anom_mm_day * 15.0, -100.0, 400.0).astype(np.float32)
             results[(var, pid)] = (pb, pa, mean)
 
     run_id = init_time.strftime('%Y%m0100')

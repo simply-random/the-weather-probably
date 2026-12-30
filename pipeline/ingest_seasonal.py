@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import io
 import json
 import sys
 import urllib.request
@@ -145,6 +146,31 @@ def fetch_cfs_run_month(ymd: str, cyc: str, target_ym: str) -> Optional[Tuple[np
 
 # Rough 1991-2020 monthly Niño 3.4 climatology (°C, Jan..Dec) used as fallback when NMME clim isn't loaded
 NINO34_CLIM_C = [26.55, 26.73, 27.22, 27.78, 27.88, 27.64, 27.22, 26.86, 26.74, 26.73, 26.68, 26.60]
+NMME_CLIM_BASE = 'https://ftp.cpc.ncep.noaa.gov/NMME/clim'
+
+
+def fetch_nmme_cfsv2_clim(init_month: int) -> Optional[Dict[str, np.ndarray]]:
+    """Fetch CPC NMME pre-computed 1992–2019 CFSv2 monthly climatologies (9, 181, 360).
+
+    Returns {'temp': °C, 'precip': mm/day, 'sst': °C} or None on error.
+    """
+    from scipy.io import netcdf_file  # type: ignore[import-not-found]
+
+    out: Dict[str, np.ndarray] = {}
+    for key, var_name, is_k in [('temp', 'tmp2m', True), ('precip', 'prate', False), ('sst', 'tmpsfc', True)]:
+        url = f'{NMME_CLIM_BASE}/CFSv2.{var_name}.{init_month:02d}.mon.clim.nc'
+        try:
+            raw = ig.http_get_bytes(url, timeout=30, retries=3)
+            with netcdf_file(io.BytesIO(raw), 'r', mmap=False) as nc:
+                arr = np.array(nc.variables['clim'].data, dtype=np.float32)
+            arr[arr > 1e10] = np.nan
+            if is_k:
+                arr = arr - 273.15
+            out[key] = arr
+        except Exception as exc:
+            print(f'::warning::NMME CFSv2 clim {var_name} m{init_month:02d} failed: {exc}')
+            return None
+    return out
 
 
 def write_seasonal_run(
@@ -356,6 +382,7 @@ def main() -> None:
         for cyc in ('00', '06', '12', '18'):
             runs.append((ymd, cyc))
 
+    nmme_clim = fetch_nmme_cfsv2_clim(now.month)
     lead_targets = {lead: f'{add_months(now.year, now.month, lead)[0]:04d}{add_months(now.year, now.month, lead)[1]:02d}' for lead in range(1, 10)}
     by_lead_t: Dict[int, List[np.ndarray]] = {l: [] for l in range(1, 10)}
     by_lead_p: Dict[int, List[np.ndarray]] = {l: [] for l in range(1, 10)}
@@ -372,8 +399,12 @@ def main() -> None:
             tc, pm, n34 = res
             by_lead_t[lead].append(tc)
             by_lead_p[lead].append(pm)
-            _, target_m = add_months(now.year, now.month, lead)
-            nino_by_lead[lead].append(n34 - NINO34_CLIM_C[target_m - 1])
+            if nmme_clim is not None and lead - 1 < nmme_clim['sst'].shape[0]:
+                clim_n34 = nino34_mean(nmme_clim['sst'][lead - 1])
+            else:
+                _, target_m = add_months(now.year, now.month, lead)
+                clim_n34 = NINO34_CLIM_C[target_m - 1]
+            nino_by_lead[lead].append(n34 - clim_n34)
 
     min_members = min(len(v) for v in by_lead_t.values())
     if min_members < 8:
@@ -389,7 +420,19 @@ def main() -> None:
         stacked[('temp', pid)] = t_stack.astype(np.float32)
         stacked[('precip', pid)] = p_stack.astype(np.float32)
 
-    climate = ilr.fallback_climate_from_members(stacked)
+    if nmme_clim is not None:
+        climate: Dict[Tuple[str, str], Tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+        for var in ilr.VAR_ORDER:
+            for pid in SEASONAL_PERIOD_ORDER:
+                leads = PERIOD_LEADS[pid]
+                c_mean = np.mean(np.stack([nmme_clim[var][l - 1] for l in leads], axis=0), axis=0).astype(np.float32)
+                ens_std = np.maximum(np.nanstd(stacked[(var, pid)], axis=0).astype(np.float32), 0.5 if var == 'temp' else 0.6)
+                climate[(var, pid)] = (c_mean, c_mean - 0.4307 * ens_std, c_mean + 0.4307 * ens_std)
+        calibration = 'nmme-1992-2019'
+    else:
+        climate = ilr.fallback_climate_from_members(stacked)
+        calibration = 'cfs-lagged'
+
     results: Dict[Tuple[str, str], Tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
     for var in ilr.VAR_ORDER:
         for pid in SEASONAL_PERIOD_ORDER:
@@ -400,7 +443,7 @@ def main() -> None:
 
     run_id = now.strftime('%Y%m%d00')
     write_seasonal_run(
-        args.out_dir, 'cfs', run_id, now, member_count=min_members, calibration='cfs-lagged',
+        args.out_dir, 'cfs', run_id, now, member_count=min_members, calibration=calibration,
         results=results, label=f'CFSv2 {min_members}m',
     )
     write_enso_plume(args.out_dir, now, nino_by_lead, source=f'CFSv2 ({min_members}m)')

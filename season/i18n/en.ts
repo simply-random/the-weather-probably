@@ -36,6 +36,18 @@ export const messages = {
   about: 'About',
   aboutText: 'Free public weeks-to-months outlooks from NOAA GEFS, CFSv2, NMME, and Copernicus C3S.',
   locationDenied: 'Could not read your location.',
+  mapOverlay: 'Map overlay',
+  overlayForecast: 'Forecast map',
+  overlaySst: 'SST anomaly',
+  overlaySoil: 'Soil moisture',
+  overlayUsdm: 'US Drought',
+  overlayCpc: 'CPC cross-check',
+  allPeriods: 'All 9 months',
+  hidePeriods: 'Hide timeline',
+  usualTemp: 'usual {val}',
+  modelsAgree: 'C3S & CFSv2 agree',
+  modelsSplit: 'C3S & CFSv2 split',
+  droughtNow: 'Drought now: {level}',
 } as const;
 
 export type SeasonMessageKey = keyof typeof messages;

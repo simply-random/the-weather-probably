@@ -17,12 +17,12 @@ interface SeasonSignalsDrawerProps {
   onClose: () => void;
 }
 
-const OVERLAY_OPTIONS: Array<{ id: SignalOverlay; label: string }> = [
-  { id: 'none', label: 'Forecast map' },
-  { id: 'sst', label: 'SST anomaly' },
-  { id: 'soil', label: 'Soil moisture' },
-  { id: 'usdm', label: 'US Drought' },
-  { id: 'cpc', label: 'CPC cross-check' },
+const OVERLAY_OPTIONS: Array<{ id: SignalOverlay; label: () => string }> = [
+  { id: 'none', label: () => st('overlayForecast') },
+  { id: 'sst', label: () => st('overlaySst') },
+  { id: 'soil', label: () => st('overlaySoil') },
+  { id: 'usdm', label: () => st('overlayUsdm') },
+  { id: 'cpc', label: () => st('overlayCpc') },
 ];
 
 export function SeasonSignalsDrawer({
@@ -52,7 +52,7 @@ export function SeasonSignalsDrawer({
 
         {/* Map overlay switcher */}
         <div className="season-field">
-          <label>Map overlay</label>
+          <label>{st('mapOverlay')}</label>
           <div className="season-overlay-grid">
             {OVERLAY_OPTIONS.map((opt) => (
               <button
@@ -61,7 +61,7 @@ export function SeasonSignalsDrawer({
                 className={`season-chip ${overlay === opt.id ? 'active' : ''}`}
                 onClick={() => onOverlay(opt.id)}
               >
-                {opt.label}
+                {opt.label()}
               </button>
             ))}
           </div>

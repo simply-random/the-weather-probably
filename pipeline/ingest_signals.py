@@ -32,6 +32,7 @@ import sys
 import tempfile
 import urllib.request
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -272,12 +273,35 @@ def parse_kml_polygons(kml_text: str) -> Dict[str, Any]:
     return {'type': 'FeatureCollection', 'features': features}
 
 
+def parse_kml_or_kmz(raw: bytes) -> Dict[str, Any]:
+    """Parse either a KML document or a KMZ (zipped KML) into GeoJSON."""
+    if raw[:2] == b'PK':
+        with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+            kml_names = [n for n in zf.namelist() if n.lower().endswith('.kml')]
+            if not kml_names:
+                return {'type': 'FeatureCollection', 'features': []}
+            kml_text = zf.read(kml_names[0]).decode('utf-8', errors='replace')
+    else:
+        kml_text = raw.decode('utf-8', errors='replace')
+    return parse_kml_polygons(kml_text)
+
+
 def ingest_cpc_outlooks() -> Dict[str, Any]:
+    """Fetch CPC official US outlooks across 6-10d, 8-14d, Weeks 3-4, and Seasonal KML/KMZ."""
+    base = 'https://ftp.cpc.ncep.noaa.gov/GIS/us_tempprcpfcst'
     out: Dict[str, Any] = {'source': 'NOAA CPC', 'updated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
-    for key, fname in [('wk34_temp', 'wk34temp_latest.kml'), ('wk34_precip', 'wk34prcp_latest.kml')]:
+    files = [
+        ('d610_temp', '610temp_latest.kmz'),
+        ('d610_precip', '610prcp_latest.kmz'),
+        ('d814_temp', '814temp_latest.kmz'),
+        ('d814_precip', '814prcp_latest.kmz'),
+        ('wk34_temp', 'wk34temp_latest.kml'),
+        ('wk34_precip', 'wk34prcp_latest.kml'),
+    ]
+    for key, fname in files:
         try:
-            kml = fetch_text(f'https://ftp.cpc.ncep.noaa.gov/GIS/us_tempprcpfcst/{fname}', timeout=30)
-            out[key] = parse_kml_polygons(kml)
+            raw = fetch_raw(f'{base}/{fname}', timeout=30)
+            out[key] = parse_kml_or_kmz(raw)
         except Exception:
             out[key] = {'type': 'FeatureCollection', 'features': []}
     return out
@@ -535,9 +559,25 @@ def run_self_test() -> None:
     print('ingest_signals self-test passed.')
 
 
+def carry_forward(prev_url: Optional[str], rel_path: str, dest: Path) -> bool:
+    """When an upstream signal fails transiently, preserve the previous live copy so UI cards don't vanish."""
+    if not prev_url:
+        return False
+    try:
+        raw = fetch_raw(f'{prev_url.rstrip("/")}/{rel_path}', timeout=20, retries=2)
+        if raw.lstrip()[:15].lower().startswith(b'<!doctype') or raw.lstrip()[:5].lower().startswith(b'<html'):
+            return False
+        dest.write_bytes(raw)
+        print(f'carried forward {rel_path} from {prev_url}')
+        return True
+    except Exception:
+        return False
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--out-dir', type=Path, default=Path('data'))
+    ap.add_argument('--prev-url', default=None, help='Base URL of previous live deploy for carry-forward on transient failures')
     ap.add_argument('--synthetic-out', type=Path, default=None)
     ap.add_argument('--self-test', action='store_true')
     args = ap.parse_args()
@@ -568,6 +608,7 @@ def main() -> None:
             print(f'wrote {fname}')
         except Exception as exc:
             print(f'::warning::signal {fname} failed: {exc}')
+            carry_forward(args.prev_url, f'signals/{fname}', sdir / fname)
 
     for gname, mname, fn in [
         ('sst_anom.i16.gz', 'sst_meta.json', ingest_sst_anom),
@@ -580,6 +621,8 @@ def main() -> None:
             print(f'wrote {gname} ({meta})')
         except Exception as exc:
             print(f'::warning::signal {gname} failed: {exc}')
+            carry_forward(args.prev_url, f'signals/{gname}', sdir / gname)
+            carry_forward(args.prev_url, f'signals/{mname}', sdir / mname)
 
 
 if __name__ == '__main__':

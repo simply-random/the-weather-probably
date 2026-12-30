@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Icon } from '../../src/components/Icon';
 import { formatCoords } from '../../src/i18n';
 import type { Place } from '../../src/weather/home';
@@ -9,6 +10,7 @@ import {
   type PlacePeriodOutlooks,
   type TercileOutlook,
 } from '../data/client';
+import { DROUGHT_NAMES } from '../data/context';
 import { chipTint } from '../data/ramps';
 import { skillSentence } from '../data/skill';
 import { st } from '../i18n';
@@ -23,19 +25,45 @@ interface SeasonPlaceCardProps {
   manifest: LongrangeManifest | null;
   outlooks: PlacePeriodOutlooks | null;
   skillRpss: number | null;
+  usualTemp: string | null;
+  modelAgreement: 'agree' | 'split' | null;
+  droughtLevel: number | null;
+  ensoHint: string | null;
   onSelectPeriod: (i: number) => void;
   onToggleSave: () => void;
   onClose: () => void;
 }
 
-function renderOutlookLine(label: string, variable: SeasonVar, outlook: TercileOutlook, tempUnit: TempUnit) {
+function shortWord(variable: SeasonVar, o: TercileOutlook): string {
+  const s = summarizeTercile(o);
+  if (s.category === 'equal') return '—';
+  if (s.category === 'near') return `${st('nearUsual')} ${s.prob}%`;
+  const word =
+    variable === 'temp'
+      ? s.category === 'above'
+        ? st('warmer')
+        : st('colder')
+      : s.category === 'above'
+        ? st('wetter')
+        : st('drier');
+  return `${word} ${s.prob}%`;
+}
+
+function renderOutlookLine(
+  label: string,
+  variable: SeasonVar,
+  outlook: TercileOutlook,
+  tempUnit: TempUnit,
+  usualTemp?: string | null,
+) {
   const s = summarizeTercile(outlook);
   const anomStr = formatAnomaly(variable, s.anom, tempUnit);
+  const usualSuffix = variable === 'temp' && usualTemp ? ` · ${st('usualTemp', { val: usualTemp })}` : '';
   let headline: string;
   if (s.category === 'equal') {
-    headline = st('equalChances');
+    headline = usualTemp && variable === 'temp' ? `${st('equalChances')} (${st('usualTemp', { val: usualTemp })})` : st('equalChances');
   } else if (s.category === 'near') {
-    headline = `${st('nearUsual')} (${s.prob}%)`;
+    headline = `${st('nearUsual')} (${s.prob}%${usualSuffix})`;
   } else {
     const word =
       variable === 'temp'
@@ -45,7 +73,7 @@ function renderOutlookLine(label: string, variable: SeasonVar, outlook: TercileO
         : s.category === 'above'
           ? st('wetter')
           : st('drier');
-    headline = `${word} (${s.prob}%, ${anomStr})`;
+    headline = `${word} (${s.prob}%, ${anomStr}${usualSuffix})`;
   }
 
   return (
@@ -55,17 +83,9 @@ function renderOutlookLine(label: string, variable: SeasonVar, outlook: TercileO
         <strong>{headline}</strong>
       </div>
       <div className="season-tercile-bar" aria-label={`${outlook.pBelow}% / ${outlook.pNear}% / ${outlook.pAbove}%`}>
-        <div
-          className={`season-tb-below ${variable}`}
-          style={{ width: `${outlook.pBelow}%` }}
-          title={`${outlook.pBelow}%`}
-        />
+        <div className={`season-tb-below ${variable}`} style={{ width: `${outlook.pBelow}%` }} title={`${outlook.pBelow}%`} />
         <div className="season-tb-near" style={{ width: `${outlook.pNear}%` }} title={`${outlook.pNear}%`} />
-        <div
-          className={`season-tb-above ${variable}`}
-          style={{ width: `${outlook.pAbove}%` }}
-          title={`${outlook.pAbove}%`}
-        />
+        <div className={`season-tb-above ${variable}`} style={{ width: `${outlook.pAbove}%` }} title={`${outlook.pAbove}%`} />
       </div>
     </div>
   );
@@ -80,10 +100,15 @@ export function SeasonPlaceCard({
   manifest,
   outlooks,
   skillRpss,
+  usualTemp,
+  modelAgreement,
+  droughtLevel,
+  ensoHint,
   onSelectPeriod,
   onToggleSave,
   onClose,
 }: SeasonPlaceCardProps) {
+  const [showTimeline, setShowTimeline] = useState(false);
   const period = PERIODS[periodIndex] ?? PERIODS[0];
   const weatherHref = `${WEATHER_APP_URL}/#lat=${place.lat.toFixed(3)}&lon=${place.lon.toFixed(3)}`;
   const periodOutlook = outlooks?.[period.id];
@@ -145,24 +170,67 @@ export function SeasonPlaceCard({
         <div className="season-outlook-box">
           <div className="season-period-meta">
             <strong>{period.label()}</strong>
-            {periodMeta && (
-              <span>
-                {periodMeta.label ?? `${periodMeta.start} – ${periodMeta.end}`}
+            {periodMeta && <span>{periodMeta.label ?? `${periodMeta.start} – ${periodMeta.end}`}</span>}
+          </div>
+          {renderOutlookLine(st('varTemp'), 'temp', periodOutlook.temp, tempUnit, usualTemp)}
+          {renderOutlookLine(st('varPrecip'), 'precip', periodOutlook.precip, tempUnit)}
+          <div className="season-badge-row">
+            {manifest && (
+              <span className="season-source-line">
+                {manifest.label ?? `${manifest.model.toUpperCase()} ${manifest.members}m`} · {manifest.run.slice(0, 8)}
+              </span>
+            )}
+            {modelAgreement && (
+              <span className={`season-mini-badge ${modelAgreement}`}>
+                {modelAgreement === 'agree' ? st('modelsAgree') : st('modelsSplit')}
               </span>
             )}
           </div>
-          {renderOutlookLine(st('varTemp'), 'temp', periodOutlook.temp, tempUnit)}
-          {renderOutlookLine(st('varPrecip'), 'precip', periodOutlook.precip, tempUnit)}
-          {manifest && (
-            <div className="season-source-line">
-              {manifest.label ?? `${manifest.model.toUpperCase()} ${manifest.members}m`} · {manifest.run.slice(0, 8)}
-            </div>
-          )}
         </div>
       ) : (
         <p className="season-note">
           <strong>{period.label()}:</strong> {st('noDataYet')}
         </p>
+      )}
+
+      {droughtLevel !== null && (
+        <div className="season-drought-pill">
+          {st('droughtNow', { level: DROUGHT_NAMES[droughtLevel] ?? `D${droughtLevel}` })}
+        </div>
+      )}
+
+      {ensoHint && <p className="season-note">{ensoHint}</p>}
+
+      {outlooks && (
+        <div>
+          <button
+            type="button"
+            className="season-timeline-toggle"
+            onClick={() => setShowTimeline((v) => !v)}
+          >
+            {showTimeline ? st('hidePeriods') : st('allPeriods')}
+          </button>
+          {showTimeline && (
+            <div className="season-timeline">
+              {PERIODS.map((p, i) => {
+                const po = outlooks[p.id];
+                if (!po) return null;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={`season-timeline-row ${i === periodIndex ? 'active' : ''}`}
+                    onClick={() => onSelectPeriod(i)}
+                  >
+                    <strong>{p.shortLabel}</strong>
+                    <span>{shortWord('temp', po.temp)}</span>
+                    <span>{shortWord('precip', po.precip)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       )}
 
       <p className="season-note">
