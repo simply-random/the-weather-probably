@@ -34,7 +34,7 @@ export function SeasonLegend({ variable, overlay }: { variable: SeasonVar; overl
         />
         <div className="season-legend-labels">
           <span>-3 °C</span>
-          <span>SST anomaly</span>
+          <span>{st('overlaySst')}</span>
           <span>+3 °C</span>
         </div>
       </div>
@@ -53,7 +53,7 @@ export function SeasonLegend({ variable, overlay }: { variable: SeasonVar; overl
         />
         <div className="season-legend-labels">
           <span>-80 mm</span>
-          <span>Soil moisture</span>
+          <span>{st('overlaySoil')}</span>
           <span>+80 mm</span>
         </div>
       </div>

@@ -88,15 +88,15 @@ export function SeasonSignalsDrawer({
         {ensoStatus && (
           <div className="season-signal-card">
             <div className="season-signal-head">
-              <strong>ENSO Status</strong>
+              <strong>El Niño &amp; La Niña Status</strong>
               <span className="season-signal-badge">{ensoStatus.alertStatus}</span>
             </div>
             {ensoStatus.synopsis && <p className="season-note">{ensoStatus.synopsis}</p>}
             <div className="season-source-line">
               {ensoStatus.nino34Ssta !== null &&
-                `Niño 3.4: ${ensoStatus.nino34Ssta >= 0 ? '+' : ''}${ensoStatus.nino34Ssta.toFixed(1)} °C`}
+                `Pacific warmth: ${ensoStatus.nino34Ssta >= 0 ? '+' : ''}${ensoStatus.nino34Ssta.toFixed(1)} °C`}
               {ensoStatus.oniAnom !== null &&
-                ` · ONI (${ensoStatus.oniSeason}): ${ensoStatus.oniAnom >= 0 ? '+' : ''}${ensoStatus.oniAnom.toFixed(1)} °C`}
+                ` · 3-month index (ONI): ${ensoStatus.oniAnom >= 0 ? '+' : ''}${ensoStatus.oniAnom.toFixed(1)} °C`}
             </div>
           </div>
         )}
@@ -110,50 +110,72 @@ export function SeasonSignalsDrawer({
         {/* MJO 8-phase wheel */}
         {mjo && <MjoPhaseChart data={mjo} />}
 
-        {/* Teleconnections: IOD, SAM (AAO), PNA, QBO */}
+        {/* Other Big Weather Patterns: IOD, SAM (AAO), PNA, QBO */}
         {teleconnections && (
           <div className="season-signal-card">
             <div className="season-signal-head">
-              <strong>Teleconnections</strong>
+              <strong>Other Big Weather Patterns</strong>
             </div>
             {teleconnections.iod !== null && (
-              <div className="season-outlook-text">
-                <span>IOD (Indian Ocean)</span>
-                <strong>
-                  {teleconnections.iod >= 0 ? '+' : ''}
-                  {teleconnections.iod.toFixed(2)} °C (
-                  {teleconnections.iod >= 0.4 ? 'Positive' : teleconnections.iod <= -0.4 ? 'Negative' : 'Neutral'})
-                </strong>
+              <div className="season-pattern-row">
+                <div className="season-outlook-text">
+                  <span>Indian Ocean (IOD)</span>
+                  <strong>
+                    {teleconnections.iod >= 0.4 ? 'Positive' : teleconnections.iod <= -0.4 ? 'Negative' : 'Neutral'}{' '}
+                    ({teleconnections.iod >= 0 ? '+' : ''}
+                    {teleconnections.iod.toFixed(1)}°)
+                  </strong>
+                </div>
+                <small className="season-source-line">Drives rain &amp; drought across Australia, E. Africa &amp; India</small>
               </div>
             )}
             {teleconnections.sam && (
-              <div className="season-outlook-text">
-                <span>SAM / AAO (S. Hem.)</span>
-                <strong>
-                  {teleconnections.sam.val >= 0 ? '+' : ''}
-                  {teleconnections.sam.val.toFixed(2)} (
-                  {teleconnections.sam.val >= 0.5 ? 'Positive' : teleconnections.sam.val <= -0.5 ? 'Negative' : 'Neutral'})
-                </strong>
+              <div className="season-pattern-row">
+                <div className="season-outlook-text">
+                  <span>Southern Storm Track (SAM)</span>
+                  <strong>
+                    {teleconnections.sam.val >= 0.5
+                      ? 'Shifted south'
+                      : teleconnections.sam.val <= -0.5
+                        ? 'Shifted north'
+                        : 'Normal'}{' '}
+                    ({teleconnections.sam.val >= 0 ? '+' : ''}
+                    {teleconnections.sam.val.toFixed(1)})
+                  </strong>
+                </div>
+                <small className="season-source-line">Steers storms across Australia, NZ &amp; southern S. America</small>
               </div>
             )}
             {teleconnections.pna && (
-              <div className="season-outlook-text">
-                <span>PNA (N. America)</span>
-                <strong>
-                  {teleconnections.pna.val >= 0 ? '+' : ''}
-                  {teleconnections.pna.val.toFixed(2)} (
-                  {teleconnections.pna.val >= 0.5 ? 'Positive' : teleconnections.pna.val <= -0.5 ? 'Negative' : 'Neutral'})
-                </strong>
+              <div className="season-pattern-row">
+                <div className="season-outlook-text">
+                  <span>West–East US Seesaw (PNA)</span>
+                  <strong>
+                    {teleconnections.pna.val >= 0.5
+                      ? 'Warm West / Cool East'
+                      : teleconnections.pna.val <= -0.5
+                        ? 'Cool West / Warm East'
+                        : 'Neutral'}{' '}
+                    ({teleconnections.pna.val >= 0 ? '+' : ''}
+                    {teleconnections.pna.val.toFixed(1)})
+                  </strong>
+                </div>
+                <small className="season-source-line">North American 1–3 week jet-stream pattern</small>
               </div>
             )}
             {teleconnections.qbo30 !== null && (
-              <div className="season-outlook-text">
-                <span>QBO (50 hPa)</span>
-                <strong>
-                  {teleconnections.qbo30 >= 0 ? '+' : ''}
-                  {teleconnections.qbo30.toFixed(1)} m/s (
-                  {teleconnections.qbo30 <= -2 ? 'Easterly' : teleconnections.qbo30 >= 2 ? 'Westerly' : 'Transition'})
-                </strong>
+              <div className="season-pattern-row">
+                <div className="season-outlook-text">
+                  <span>High Tropical Winds (QBO)</span>
+                  <strong>
+                    {teleconnections.qbo30 <= -2 ? 'Easterly' : teleconnections.qbo30 >= 2 ? 'Westerly' : 'Flipping'}{' '}
+                    ({teleconnections.qbo30 >= 0 ? '+' : ''}
+                    {Math.round(teleconnections.qbo30)} m/s)
+                  </strong>
+                </div>
+                <small className="season-source-line">
+                  Flips every ~14 months; easterly winds raise winter Polar Vortex breakdown odds
+                </small>
               </div>
             )}
             <div className="season-source-line">{teleconnections.source}</div>

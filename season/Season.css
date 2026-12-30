@@ -266,6 +266,12 @@
   gap: 6px;
 }
 
+.season-pattern-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .season-hover-pill {
   position: fixed;
   top: 14px;

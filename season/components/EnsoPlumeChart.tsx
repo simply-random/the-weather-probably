@@ -9,7 +9,7 @@ function ensoLabel(v: number): string {
   if (v >= 0.5) return 'El Niño';
   if (v <= -1.5) return 'Strong La Niña';
   if (v <= -0.5) return 'La Niña';
-  return 'ENSO-neutral';
+  return 'Neutral';
 }
 
 export function EnsoPlumeChart({ data }: { data: EnsoPlumeData }) {
@@ -44,38 +44,32 @@ export function EnsoPlumeChart({ data }: { data: EnsoPlumeData }) {
   return (
     <div className="season-signal-card">
       <div className="season-signal-head">
-        <strong>ENSO (Niño 3.4)</strong>
+        <strong>El Niño &amp; La Niña Forecast</strong>
         <span className="season-signal-badge">{ensoLabel(first.p50)}</span>
       </div>
       <p className="season-note">
-        Next month: <strong>{sign(first.p50)}</strong> ({ensoLabel(first.p50)}) → {last.label}:{' '}
-        <strong>{sign(last.p50)}</strong> ({ensoLabel(last.p50)}).
+        Next month: <strong>{ensoLabel(first.p50)}</strong> ({sign(first.p50)}) → {last.label}:{' '}
+        <strong>{ensoLabel(last.p50)}</strong> ({sign(last.p50)}).
       </p>
 
-      <svg viewBox={`0 0 ${W} ${H}`} className="season-plume-svg" role="img" aria-label="Niño 3.4 forecast plume">
-        {/* El Niño (+0.5) and La Niña (-0.5) thresholds */}
+      <svg viewBox={`0 0 ${W} ${H}`} className="season-plume-svg" role="img" aria-label="El Niño and La Niña forecast">
         <line x1={PAD.left} x2={W - PAD.right} y1={yOf(0.5)} y2={yOf(0.5)} stroke="#ef4444" strokeDasharray="3 3" opacity="0.65" />
         <line x1={PAD.left} x2={W - PAD.right} y1={yOf(0)} y2={yOf(0)} stroke="currentColor" opacity="0.25" />
         <line x1={PAD.left} x2={W - PAD.right} y1={yOf(-0.5)} y2={yOf(-0.5)} stroke="#3b82f6" strokeDasharray="3 3" opacity="0.65" />
 
-        {/* Y ticks */}
         {[-2, -1, 0, 1, 2].map((tick) => (
           <text key={tick} x={PAD.left - 6} y={yOf(tick) + 3} textAnchor="end" fontSize="9" fill="currentColor" opacity="0.65">
             {tick > 0 ? `+${tick}` : tick}°
           </text>
         ))}
 
-        {/* 10-90% and 25-75% bands */}
         <path d={bandPath('p10', 'p90')} fill="#f59e0b" opacity="0.18" />
         <path d={bandPath('p25', 'p75')} fill="#f59e0b" opacity="0.34" />
-
-        {/* Median line & dots */}
         <path d={medianLine} fill="none" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         {pts.map((p, i) => (
           <circle key={p.ym} cx={xOf(i)} cy={yOf(p.p50)} r="2.6" fill="#f59e0b" />
         ))}
 
-        {/* X labels (every 2nd month to avoid crowding) */}
         {pts.map((p, i) =>
           i % 2 === 0 || i === pts.length - 1 ? (
             <text key={p.ym} x={xOf(i)} y={H - 8} textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.7">
@@ -86,7 +80,7 @@ export function EnsoPlumeChart({ data }: { data: EnsoPlumeData }) {
       </svg>
 
       <div className="season-source-line">
-        {data.source} · 10–90% &amp; 25–75% spread · ±0.5 °C thresholds
+        Above +0.5 °C = El Niño · Below -0.5 °C = La Niña · Pacific warmth (Niño 3.4, {data.source})
       </div>
     </div>
   );

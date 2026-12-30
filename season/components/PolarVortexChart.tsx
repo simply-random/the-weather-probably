@@ -4,6 +4,20 @@ const W = 320;
 const H = 160;
 const PAD = { top: 14, right: 12, bottom: 26, left: 36 };
 
+function plainVortexStatus(data: PolarVortexData): string {
+  if (data.isSummer) return 'Summer pause';
+  if (data.currentU10 < 0) return 'Reversed (SSW)';
+  if (data.currentU10 < 10) return 'Weakening';
+  if (data.currentU10 < 35) return 'Steady';
+  return 'Strong';
+}
+
+function plainColdAirNote(ao: number): string {
+  if (ao >= 0.5) return 'Arctic air locked north';
+  if (ao <= -0.5) return 'Arctic air spilling south';
+  return 'Balanced';
+}
+
 export function PolarVortexChart({ data, aoNao }: { data: PolarVortexData; aoNao: AoNaoData | null }) {
   const pts = data.points;
   if (!pts.length) return null;
@@ -30,23 +44,22 @@ export function PolarVortexChart({ data, aoNao }: { data: PolarVortexData; aoNao
     .join(' ');
 
   const ticks = [-20, 0, 20, 40, 60].filter((t) => t >= yMin && t <= yMax);
-  const fmtIdx = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}`;
+  const fmtIdx = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}`;
+  const status = plainVortexStatus(data);
 
   return (
     <div className="season-signal-card">
       <div className="season-signal-head">
-        <strong>Polar Vortex &amp; SSW</strong>
-        <span className="season-signal-badge">{data.status}</span>
+        <strong>Polar Vortex</strong>
+        <span className="season-signal-badge">{status}</span>
       </div>
       <p className="season-note">
-        10 hPa 60°N wind: <strong>{data.currentU10.toFixed(1)} m/s</strong>.{' '}
         {data.isSummer
-          ? 'In summer easterly phase (SSWs occur in winter).'
-          : `35-day Major SSW chance (<0 m/s): ${data.sswChance35d}%.`}
+          ? 'Quiet in summer. Polar vortex breakdowns only happen in winter.'
+          : `${status} (${Math.round(data.currentU10)} m/s) — ${data.sswChance35d}% chance of a sudden wind reversal in the next 5 weeks.`}
       </p>
 
-      <svg viewBox={`0 0 ${W} ${H}`} className="season-plume-svg" role="img" aria-label="Polar Vortex 35-day wind plume">
-        {/* 0 m/s Major SSW reversal threshold */}
+      <svg viewBox={`0 0 ${W} ${H}`} className="season-plume-svg" role="img" aria-label="Polar Vortex 35-day wind forecast">
         <line x1={PAD.left} x2={W - PAD.right} y1={yOf(0)} y2={yOf(0)} stroke="#ef4444" strokeDasharray="3 3" opacity="0.8" />
 
         {ticks.map((tick) => (
@@ -55,12 +68,10 @@ export function PolarVortexChart({ data, aoNao }: { data: PolarVortexData; aoNao
           </text>
         ))}
 
-        {/* 10-90% and 25-75% spread bands */}
         <path d={bandPath('p10', 'p90')} fill="#38bdf8" opacity="0.18" />
         <path d={bandPath('p25', 'p75')} fill="#38bdf8" opacity="0.34" />
         <path d={medianLine} fill="none" stroke="#38bdf8" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
 
-        {/* Day ticks */}
         {[0, 7, 14, 21, 28, 35].map((d) => {
           const idx = pts.findIndex((p) => p.day === d);
           if (idx < 0) return null;
@@ -72,19 +83,18 @@ export function PolarVortexChart({ data, aoNao }: { data: PolarVortexData; aoNao
         })}
       </svg>
 
-      {aoNao && (aoNao.ao || aoNao.nao) && (
+      {aoNao?.ao && (
         <div className="season-outlook-text">
-          <span>Surface coupling</span>
+          <span>{plainColdAirNote(aoNao.ao.val)}</span>
           <strong>
-            {aoNao.ao && `AO ${fmtIdx(aoNao.ao.val)}`}
-            {aoNao.ao && aoNao.nao ? ' · ' : ''}
-            {aoNao.nao && `NAO ${fmtIdx(aoNao.nao.val)}`}
+            AO {fmtIdx(aoNao.ao.val)}
+            {aoNao.nao ? ` · NAO ${fmtIdx(aoNao.nao.val)}` : ''}
           </strong>
         </div>
       )}
 
       <div className="season-source-line">
-        {data.source} ({data.members}m) · 0 m/s = Major SSW reversal
+        If high Arctic winds flip below 0 m/s (SSW), freezing air can spill south 2–4 weeks later.
       </div>
     </div>
   );

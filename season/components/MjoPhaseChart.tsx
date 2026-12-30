@@ -20,19 +20,16 @@ export function MjoPhaseChart({ data }: { data: MjoData }) {
   return (
     <div className="season-signal-card">
       <div className="season-signal-head">
-        <strong>MJO ({data.index})</strong>
-        <span className="season-signal-badge">
-          {active ? `Phase ${latest.phase}` : 'Weak'}
-        </span>
+        <strong>Tropical Rain Wave (MJO)</strong>
+        <span className="season-signal-badge">{active ? `Active · Phase ${latest.phase}` : 'Quiet'}</span>
       </div>
       <p className="season-note">
         {active
-          ? `Active in Phase ${latest.phase} (${mjoRegionName(latest.phase)}, amp ${latest.amp.toFixed(2)}).`
-          : `Weak / inside unit circle (amp ${latest.amp.toFixed(2)}, Phase ${latest.phase}).`}
+          ? `Active over the ${mjoRegionName(latest.phase)} — nudges jet streams 1–3 weeks ahead.`
+          : 'Quiet right now (inside the dashed center circle). When active, it nudges jet streams 1–3 weeks ahead.'}
       </p>
 
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="season-mjo-svg" role="img" aria-label="MJO phase wheel">
-        {/* Outer frame & 8 phase diagonals */}
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="season-mjo-svg" role="img" aria-label="Tropical Rain Wave (MJO) track">
         <circle cx={CX} cy={CY} r={MAX_R * SCALE} fill="none" stroke="currentColor" opacity="0.2" />
         <circle cx={CX} cy={CY} r={1.0 * SCALE} fill="currentColor" fillOpacity="0.06" stroke="currentColor" strokeDasharray="3 3" opacity="0.45" />
         {[0, 45, 90, 135].map((deg) => {
@@ -44,7 +41,6 @@ export function MjoPhaseChart({ data }: { data: MjoData }) {
           );
         })}
 
-        {/* Phase numbers 1..8 */}
         {[1, 2, 3, 4, 5, 6, 7, 8].map((ph) => {
           const midDeg = -157.5 + (ph - 1) * 45;
           const rad = (midDeg * Math.PI) / 180;
@@ -65,13 +61,12 @@ export function MjoPhaseChart({ data }: { data: MjoData }) {
           );
         })}
 
-        {/* 40-day trajectory */}
         <path d={pathD} fill="none" stroke="#38bdf8" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
         <circle cx={xOf(latest.r1)} cy={yOf(latest.r2)} r="4" fill="#f97316" stroke="#fff" strokeWidth="1.2" />
       </svg>
 
       <div className="season-source-line">
-        {data.source} · 40-day observed track through {latest.date}
+        40-day track through {latest.date} · {data.index} ({data.source})
       </div>
     </div>
   );
