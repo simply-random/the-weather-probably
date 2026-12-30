@@ -54,7 +54,7 @@ export class SeasonMap {
       dragRotate: false,
     });
 
-    this.map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+    this.map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
     this.field.setOpacity(0.78);
 
     this.map.on('style.load', () => {
@@ -222,6 +222,10 @@ export class SeasonMap {
 
   flyTo(lon: number, lat: number, zoom = 4.2): void {
     this.map.flyTo({ center: [lon, lat], zoom: Math.max(this.map.getZoom(), zoom), duration: 700 });
+  }
+
+  zoomBy(delta: 1 | -1): void {
+    this.map.zoomTo(this.map.getZoom() + delta, { duration: 220 });
   }
 
   destroy(): void {

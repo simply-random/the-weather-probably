@@ -17,7 +17,9 @@ import { isSameCoord } from '../src/map/mapMarkers';
 import { loadHere, loadHome, saveHere, saveHome, type Place } from '../src/weather/home';
 import type { WeatherGrid } from '../src/weather/types';
 import { loadSettings, saveSettings, type UserSettings } from '../src/weather/units';
+import { SeasonActionRail } from './components/SeasonActionRail';
 import { SeasonBottomDock } from './components/SeasonBottomDock';
+import { SeasonLegend } from './components/SeasonLegend';
 import { SeasonPlaceCard } from './components/SeasonPlaceCard';
 import { SeasonSavedDrawer, type SavedPlaceChip } from './components/SeasonSavedDrawer';
 import { SeasonSettingsDrawer } from './components/SeasonSettingsDrawer';
@@ -542,6 +544,20 @@ export function SeasonApp() {
       {hoverText && <div className="season-hover-pill">{hoverText}</div>}
       {toast && <div className="season-toast">{toast}</div>}
 
+      <SeasonActionRail
+        variable={variable}
+        overlay={overlay}
+        signalsOpen={drawer === 'signals'}
+        settingsOpen={drawer === 'settings'}
+        onSelectLayer={(v) => {
+          setVariable(v);
+          setOverlay('none');
+        }}
+        onOpenSignals={() => setDrawer((d) => (d === 'signals' ? 'none' : 'signals'))}
+        onOpenSettings={() => setDrawer((d) => (d === 'settings' ? 'none' : 'settings'))}
+        onZoom={(delta) => mapRef.current?.zoomBy(delta)}
+      />
+
       {place && (
         <SeasonPlaceCard
           place={place}
@@ -566,15 +582,12 @@ export function SeasonApp() {
         />
       )}
 
+      <SeasonLegend variable={variable} overlay={overlay} />
+
       <SeasonBottomDock
-        variable={variable}
-        overlay={overlay}
         periodIndex={periodIndex}
         dateRange={dateRange}
-        onVariable={setVariable}
         onPeriodIndex={setPeriodIndex}
-        onOpenSignals={() => setDrawer('signals')}
-        onOpenSettings={() => setDrawer('settings')}
       />
 
       <SeasonSavedDrawer
