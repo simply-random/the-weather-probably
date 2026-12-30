@@ -65,10 +65,13 @@ export function HubApp() {
                     style={{ '--card-accent': app.accent } as CSSProperties}
                   >
                     <div className="hub-card-top">
-                      <span className="hub-card-badge">
-                        <span className="hub-card-dot" />
-                        {app.horizon}
-                      </span>
+                      <div className="hub-card-id">
+                        <img className="hub-card-icon" src={app.icon} alt="" width={40} height={40} />
+                        <span className="hub-card-badge">
+                          <span className="hub-card-dot" />
+                          {app.horizon}
+                        </span>
+                      </div>
                       <Icon name="chevron" size={16} />
                     </div>
                     <h2>{app.name}</h2>

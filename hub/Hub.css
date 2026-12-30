@@ -110,6 +110,20 @@ body,
   gap: 10px;
 }
 
+.hub-card-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hub-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
 .hub-card-badge {
   display: inline-flex;
   align-items: center;
