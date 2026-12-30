@@ -291,28 +291,6 @@
   gap: 2px;
 }
 
-.season-hover-pill {
-  position: fixed;
-  top: 14px;
-  right: 16px;
-  z-index: 15;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--glass-strong);
-  border: 1px solid var(--glass-border);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 600;
-  pointer-events: none;
-  display: none;
-}
-
-@media (min-width: 860px) {
-  .season-hover-pill {
-    display: block;
-  }
-}
-
 .season-badge-row {
   display: flex;
   align-items: center;

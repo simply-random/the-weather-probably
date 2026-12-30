@@ -1,8 +1,10 @@
 import type { FeatureCollection } from 'geojson';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { HoverReadout } from '../src/components/HoverReadout';
 import { TopBar } from '../src/components/TopBar';
 import { formatCoords } from '../src/i18n';
 import { useClickOutside } from '../src/state/useClickOutside';
+import { useMouse } from '../src/state/useDesktop';
 import { useTheme } from '../src/state/useTheme';
 import type { CityResult } from '../src/weather/citySearch';
 import {
@@ -102,7 +104,8 @@ export function SeasonApp() {
   const [drawer, setDrawer] = useState<'none' | 'saved' | 'signals' | 'settings'>('none');
   const [overlay, setOverlay] = useState<SignalOverlay>(() => initialHash.current.overlay ?? 'none');
   const [toast, setToast] = useState<string | null>(null);
-  const [hoverText, setHoverText] = useState<string | null>(null);
+  const [mapReady, setMapReady] = useState<SeasonMap | null>(null);
+  const mouse = useMouse();
 
   const [s2sRun, setS2sRun] = useState<LoadedRun | null>(null);
   const [c3sRun, setC3sRun] = useState<LoadedRun | null>(null);
@@ -187,37 +190,33 @@ export function SeasonApp() {
     return () => ac.abort();
   }, []);
 
-  const formatHover = useCallback((lon: number, lat: number) => {
+  const formatHover = useCallback((lon: number, lat: number): string => {
     const cur = activeGridRef.current;
-    if (!cur) {
-      setHoverText(null);
-      return;
-    }
+    if (!cur) return '';
     const v = sampleField(cur.values, cur.grid, lon, lat);
-    if (!Number.isFinite(v)) {
-      setHoverText(null);
-      return;
-    }
+    if (!Number.isFinite(v)) return '';
     if (cur.kind === 'sst') {
-      setHoverText(`SST ${v >= 0 ? '+' : ''}${v.toFixed(1)} °C`);
-    } else if (cur.kind === 'past30') {
-      setHoverText(`${st('overlayPast30')}: ${v >= 0 ? '+' : ''}${v.toFixed(1)} °C`);
-    } else if (cur.kind === 'soil') {
-      setHoverText(`Soil ${v >= 0 ? '+' : ''}${Math.round(v)} mm`);
-    } else if (Math.abs(v) < 40) {
-      setHoverText(st('equalChances'));
-    } else {
-      const pct = Math.round(Math.abs(v) / 5) * 5;
-      const word =
-        cur.kind === 'temp'
-          ? v > 0
-            ? st('warmer')
-            : st('colder')
-          : v > 0
-            ? st('wetter')
-            : st('drier');
-      setHoverText(`${word} ${pct}%`);
+      return `SST ${v >= 0 ? '+' : ''}${v.toFixed(1)} °C`;
     }
+    if (cur.kind === 'past30') {
+      return `${st('overlayPast30')}: ${v >= 0 ? '+' : ''}${v.toFixed(1)} °C`;
+    }
+    if (cur.kind === 'soil') {
+      return `Soil ${v >= 0 ? '+' : ''}${Math.round(v)} mm`;
+    }
+    if (Math.abs(v) < 40) {
+      return st('equalChances');
+    }
+    const pct = Math.round(Math.abs(v) / 5) * 5;
+    const word =
+      cur.kind === 'temp'
+        ? v > 0
+          ? st('warmer')
+          : st('colder')
+        : v > 0
+          ? st('wetter')
+          : st('drier');
+    return `${word} ${pct}%`;
   }, []);
 
   useEffect(() => {
@@ -228,10 +227,9 @@ export function SeasonApp() {
         selectPlace({ lon, lat, label: formatCoords(lat, lon) }, false);
       },
       onCpcTap: (label) => setToast(label),
-      onHover: formatHover,
-      onHoverEnd: () => setHoverText(null),
     });
     mapRef.current = map;
+    setMapReady(map);
     const initial = place;
     const initialUser = here ?? (initial?.located ? initial : null);
     map.setUserLocation(initialUser);
@@ -244,6 +242,7 @@ export function SeasonApp() {
     return () => {
       map.destroy();
       mapRef.current = null;
+      setMapReady(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -544,7 +543,7 @@ export function SeasonApp() {
         onLocate={handleLocate}
       />
 
-      {hoverText && <div className="season-hover-pill">{hoverText}</div>}
+      {mouse && <HoverReadout map={mapReady?.map ?? null} format={formatHover} />}
       {toast && <div className="season-toast">{toast}</div>}
 
       <SeasonActionRail
