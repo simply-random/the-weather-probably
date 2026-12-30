@@ -30,7 +30,7 @@ export interface PlaceHistory {
   precip: number[];
 }
 
-export type HistoryWindow = 5 | 10 | 20 | 30;
+export type HistoryWindow = 1 | 3 | 5 | 10 | 20 | 30;
 export type HistorySpan = 'month' | 'season';
 export type HistoryMapMode = 'single' | 'avg' | 'diff';
 

@@ -26,7 +26,7 @@ interface PastYearsChartProps {
   onPickYear?: (year: number) => void;
 }
 
-const WINDOWS: readonly HistoryWindow[] = [5, 10, 20, 30];
+const WINDOWS: readonly HistoryWindow[] = [1, 3, 5, 10, 20, 30];
 
 function formatHistVal(variable: SeasonVar, val: number, tempUnit: TempUnit): string {
   if (variable === 'temp') {
@@ -94,7 +94,7 @@ export function PastYearsChart({
     <div className="season-history-box">
       <div className="season-history-head">
         <span>
-          <strong>{windowLabel}</strong> · {firstYear}–{lastYear} ({st('historyVsNormal')})
+          <strong>{windowLabel}</strong> · {firstYear === lastYear ? firstYear : `${firstYear}–${lastYear}`} ({st('historyVsNormal')})
         </span>
         <div className="season-history-pills" role="group" aria-label={st('pastYears')}>
           {WINDOWS.map((w) => (
@@ -163,7 +163,7 @@ export function PastYearsChart({
                 <text
                   x={cx}
                   y={H - 1}
-                  textAnchor={i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'}
+                  textAnchor={points.length === 1 ? 'middle' : i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'}
                   fontSize="8.5"
                   fill="currentColor"
                   fillOpacity={0.65}
@@ -184,13 +184,20 @@ export function PastYearsChart({
         </div>
       ) : (
         <div className="season-history-stats">
-          {max && min && (
+          {points.length === 1 ? (
             <span>
-              {variable === 'temp' ? st('historyWarmest') : st('historyWettest')}:{' '}
-              <strong>{max.year}</strong> ({formatHistVal(variable, max.value, tempUnit)}) ·{' '}
-              {variable === 'temp' ? st('historyColdest') : st('historyDriest')}:{' '}
-              <strong>{min.year}</strong> ({formatHistVal(variable, min.value, tempUnit)})
+              <strong>{points[0].year}:</strong> {formatHistVal(variable, points[0].value, tempUnit)}
             </span>
+          ) : (
+            max &&
+            min && (
+              <span>
+                {variable === 'temp' ? st('historyWarmest') : st('historyWettest')}:{' '}
+                <strong>{max.year}</strong> ({formatHistVal(variable, max.value, tempUnit)}) ·{' '}
+                {variable === 'temp' ? st('historyColdest') : st('historyDriest')}:{' '}
+                <strong>{min.year}</strong> ({formatHistVal(variable, min.value, tempUnit)})
+              </span>
+            )
           )}
           {trendPerDecade !== null && (
             <span>

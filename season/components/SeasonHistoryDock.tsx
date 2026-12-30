@@ -17,7 +17,7 @@ interface SeasonHistoryDockProps {
   onExit: () => void;
 }
 
-const WINDOWS: readonly HistoryWindow[] = [5, 10, 20, 30];
+const WINDOWS: readonly HistoryWindow[] = [1, 3, 5, 10, 20, 30];
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
 export function SeasonHistoryDock({ manifest, state, loading, onChange, onExit }: SeasonHistoryDockProps) {

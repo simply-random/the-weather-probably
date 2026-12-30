@@ -658,6 +658,122 @@ def _parse_cpc_teleconnection_csv(url: str) -> List[Dict[str, Any]]:
     return out[-30:]
 
 
+def _monthly_means_from_cpc_csv(url: str, min_year: int) -> Dict[str, float]:
+    """Fetch a NOAA CPC daily teleconnection CSV and aggregate into {'YYYY-MM': mean}."""
+    txt = fetch_text(url, timeout=30)
+    buckets: Dict[str, List[float]] = {}
+    for row in csv.reader(io.StringIO(txt)):
+        if len(row) >= 4 and row[0].strip().isdigit():
+            try:
+                y, m = int(row[0].strip()), int(row[1].strip())
+                if y < min_year:
+                    continue
+                v = float(row[3].strip())
+                if abs(v) < 20:
+                    buckets.setdefault(f'{y:04d}-{m:02d}', []).append(v)
+            except ValueError:
+                pass
+    return {ym: round(sum(vs) / len(vs), 2) for ym, vs in sorted(buckets.items()) if vs}
+
+
+def _monthly_anom_from_nsidc(hemi: str, min_year: int) -> Dict[str, float]:
+    """Aggregate NSIDC daily sea-ice extent into monthly mean anomaly (M km² vs 1981-2010)."""
+    prefix = 'N' if hemi == 'north' else 'S'
+    daily_csv = fetch_text(
+        f'https://noaadata.apps.nsidc.org/NOAA/G02135/{hemi}/daily/data/{prefix}_seaice_extent_daily_v4.0.csv',
+        timeout=30,
+    )
+    clim_csv = fetch_text(
+        f'https://noaadata.apps.nsidc.org/NOAA/G02135/{hemi}/daily/data/{prefix}_seaice_extent_climatology_1981-2010_v4.0.csv',
+        timeout=30,
+    )
+    clim_by_doy: Dict[int, float] = {}
+    for row in csv.reader(io.StringIO(clim_csv)):
+        if len(row) >= 3 and row[0].strip().isdigit():
+            try:
+                clim_by_doy[int(row[0].strip())] = float(row[1].strip())
+            except ValueError:
+                pass
+    buckets: Dict[str, List[float]] = {}
+    for row in csv.reader(io.StringIO(daily_csv)):
+        if len(row) >= 4 and row[0].strip().isdigit():
+            try:
+                y, m, d = int(row[0].strip()), int(row[1].strip()), int(row[2].strip())
+                if y < min_year:
+                    continue
+                ext = float(row[3].strip())
+                doy = dt.date(y, m, d).timetuple().tm_yday
+                if doy in clim_by_doy:
+                    buckets.setdefault(f'{y:04d}-{m:02d}', []).append(ext - clim_by_doy[doy])
+            except ValueError:
+                pass
+    return {ym: round(sum(vs) / len(vs), 2) for ym, vs in sorted(buckets.items()) if vs}
+
+
+ONI_SEASON_TO_MONTH = {
+    'DJF': 1, 'JFM': 2, 'FMA': 3, 'MAM': 4, 'AMJ': 5, 'MJJ': 6,
+    'JJA': 7, 'JAS': 8, 'ASO': 9, 'SON': 10, 'OND': 11, 'NDJ': 12,
+}
+
+
+def ingest_signal_history(years: int = 35) -> Dict[str, Any]:
+    """Build multi-decade monthly history for ENSO (ONI), AO, NAO, PNA, SAM, and sea ice."""
+    now = dt.datetime.now(dt.timezone.utc)
+    min_year = now.year - years + 1
+    series: Dict[str, Dict[str, float]] = {}
+
+    # 1. ONI (ENSO)
+    try:
+        oni_txt = fetch_text('https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt', timeout=25)
+        oni_map: Dict[str, float] = {}
+        for ln in oni_txt.splitlines()[1:]:
+            parts = ln.split()
+            if len(parts) >= 4 and parts[1].isdigit():
+                y = int(parts[1])
+                m = ONI_SEASON_TO_MONTH.get(parts[0])
+                if m and y >= min_year:
+                    try:
+                        oni_map[f'{y:04d}-{m:02d}'] = round(float(parts[3]), 2)
+                    except ValueError:
+                        pass
+        if oni_map:
+            series['oni'] = oni_map
+    except Exception as exc:
+        print(f'::warning::signal history oni failed: {exc}')
+
+    # 2. CPC daily teleconnection indices -> monthly means
+    cpc_urls = {
+        'ao': 'https://ftp.cpc.ncep.noaa.gov/cwlinks/norm.daily.ao.cdas.z1000.19500101_current.csv',
+        'nao': 'https://ftp.cpc.ncep.noaa.gov/cwlinks/norm.daily.nao.cdas.z500.19500101_current.csv',
+        'pna': 'https://ftp.cpc.ncep.noaa.gov/cwlinks/norm.daily.pna.cdas.z500.19500101_current.csv',
+        'sam': 'https://ftp.cpc.ncep.noaa.gov/cwlinks/norm.daily.aao.cdas.z700.19790101_current.csv',
+    }
+    for key, url in cpc_urls.items():
+        try:
+            vals = _monthly_means_from_cpc_csv(url, min_year)
+            if vals:
+                series[key] = vals
+        except Exception as exc:
+            print(f'::warning::signal history {key} failed: {exc}')
+
+    # 3. NSIDC Arctic & Antarctic sea-ice monthly anomalies
+    for key, hemi in (('arcticIce', 'north'), ('antarcticIce', 'south')):
+        try:
+            vals = _monthly_anom_from_nsidc(hemi, min_year)
+            if vals:
+                series[key] = vals
+        except Exception as exc:
+            print(f'::warning::signal history {key} failed: {exc}')
+
+    return {
+        'updated': now.strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'startYear': min_year,
+        'endYear': now.year,
+        'source': 'NOAA CPC & NSIDC',
+        'series': series,
+    }
+
+
 def ingest_ao_nao() -> Dict[str, Any]:
     ao = _parse_cpc_teleconnection_csv('https://ftp.cpc.ncep.noaa.gov/cwlinks/norm.daily.ao.cdas.z1000.19500101_current.csv')
     nao = _parse_cpc_teleconnection_csv('https://ftp.cpc.ncep.noaa.gov/cwlinks/norm.daily.nao.cdas.z500.19500101_current.csv')
@@ -764,6 +880,29 @@ def write_synthetic_signals(out_dir: Path) -> None:
         'source': 'NOAA CPC, OISST & GEFS (synthetic)',
     }, indent=2) + '\n', encoding='utf-8')
 
+    # 3c. Synthetic 30-year monthly signal history
+    hist_start = now.year - 29
+    hist_series: Dict[str, Dict[str, float]] = {k: {} for k in ('oni', 'ao', 'nao', 'pna', 'sam', 'arcticIce', 'antarcticIce')}
+    for y in range(hist_start, now.year + 1):
+        max_m = now.month if y == now.year else 12
+        for m in range(1, max_m + 1):
+            ym = f'{y:04d}-{m:02d}'
+            t = (y - hist_start) + (m - 1) / 12.0
+            hist_series['oni'][ym] = round(1.3 * math.sin(t * 1.45) + 0.4 * math.cos(t * 0.6), 2)
+            hist_series['ao'][ym] = round(1.1 * math.cos(t * 2.1 + 0.5), 2)
+            hist_series['nao'][ym] = round(0.9 * math.sin(t * 1.8 - 0.4), 2)
+            hist_series['pna'][ym] = round(0.8 * math.cos(t * 1.6 + 1.1), 2)
+            hist_series['sam'][ym] = round(0.4 + 0.7 * math.sin(t * 1.3), 2)
+            hist_series['arcticIce'][ym] = round(-0.04 * (y - hist_start) + 0.35 * math.sin(t * 1.1), 2)
+            hist_series['antarcticIce'][ym] = round(-0.02 * (y - hist_start) + 0.45 * math.cos(t * 0.9), 2)
+    (sdir / 'history.json').write_text(json.dumps({
+        'updated': now.strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'startYear': hist_start,
+        'endYear': now.year,
+        'source': 'NOAA CPC & NSIDC (synthetic)',
+        'series': hist_series,
+    }, separators=(',', ':')) + '\n', encoding='utf-8')
+
     # 4. SST anomaly & soil moisture anomaly 1.0° grids
     lats = np.linspace(90.0, -90.0, 181, dtype=np.float32)[:, None]
     lons = np.linspace(0.0, 359.0, 360, dtype=np.float32)[None, :]
@@ -830,7 +969,7 @@ def run_self_test() -> None:
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         write_synthetic_signals(root)
-        for name in ('enso_status.json', 'mjo.json', 'seaice.json', 'snow.json', 'polar_vortex.json', 'ao_nao.json', 'teleconnections.json', 'usdm.geojson', 'cpc_outlooks.json', 'sst_anom.i16.gz', 'soil_anom.i16.gz'):
+        for name in ('enso_status.json', 'mjo.json', 'seaice.json', 'snow.json', 'polar_vortex.json', 'ao_nao.json', 'teleconnections.json', 'history.json', 'usdm.geojson', 'cpc_outlooks.json', 'sst_anom.i16.gz', 'soil_anom.i16.gz'):
             assert (root / 'signals' / name).is_file(), name
     print('ingest_signals self-test passed.')
 
@@ -876,6 +1015,7 @@ def main() -> None:
         ('ao_nao.json', ingest_ao_nao),
         ('seaice.json', ingest_seaice),
         ('snow.json', ingest_snow),
+        ('history.json', ingest_signal_history),
         ('usdm.geojson', ingest_usdm),
         ('cpc_outlooks.json', ingest_cpc_outlooks),
     ]

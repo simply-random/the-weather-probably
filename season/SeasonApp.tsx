@@ -67,6 +67,7 @@ import {
   fetchPolarVortex,
   fetchSeaIce,
   fetchSignalGrid,
+  fetchSignalHistory,
   fetchSnow,
   fetchTeleconnections,
   fetchUsdm,
@@ -77,6 +78,7 @@ import {
   type MjoData,
   type PolarVortexData,
   type SeaIceData,
+  type SignalHistoryData,
   type SignalOverlay,
   type SnowData,
   type TeleconnectionsData,
@@ -162,6 +164,7 @@ export function SeasonApp() {
   const [snow, setSnow] = useState<SnowData | null>(null);
   const [usdm, setUsdm] = useState<FeatureCollection | null>(null);
   const [cpcOutlooks, setCpcOutlooks] = useState<CpcOutlooksData | null>(null);
+  const [signalHistory, setSignalHistory] = useState<SignalHistoryData | null>(null);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<SeasonMap | null>(null);
@@ -231,6 +234,7 @@ export function SeasonApp() {
     fetchSnow(ac.signal).then((d) => !ac.signal.aborted && d && setSnow(d));
     fetchUsdm(ac.signal).then((d) => !ac.signal.aborted && d && setUsdm(d));
     fetchCpcOutlooks(ac.signal).then((d) => !ac.signal.aborted && d && setCpcOutlooks(d));
+    fetchSignalHistory(ac.signal).then((d) => !ac.signal.aborted && d && setSignalHistory(d));
     return () => ac.abort();
   }, []);
 
@@ -802,6 +806,24 @@ export function SeasonApp() {
         mjo={mjo}
         seaIce={seaIce}
         snow={snow}
+        signalHistory={signalHistory}
+        historyActive={historyView.active}
+        historyMonth={historyView.active ? historyView.month : targetMonth}
+        historySpan={historyView.active ? historyView.span : activePeriod.group === 'seasonal' ? 'season' : 'month'}
+        historyWindow={historyView.windowYears}
+        historySelectedYear={historyView.active && historyView.mode === 'single' ? historyView.year : null}
+        onHistoryWindow={(w) => setHistoryView((prev) => ({ ...prev, windowYears: w }))}
+        onPickHistoryYear={(year) => {
+          if (mapLayer !== 'temp' && mapLayer !== 'precip') setMapLayer(variable);
+          setHistoryView((prev) => ({
+            ...prev,
+            active: true,
+            mode: 'single',
+            year,
+            month: prev.active ? prev.month : targetMonth,
+            span: prev.active ? prev.span : activePeriod.group === 'seasonal' ? 'season' : 'month',
+          }));
+        }}
         onClose={() => setDrawer('none')}
       />
 

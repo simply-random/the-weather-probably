@@ -1,11 +1,14 @@
+import { useEffect, useState } from 'react';
 import { Icon } from '../../src/components/Icon';
 import type { EnsoPlumeData } from '../data/client';
+import type { HistorySpan, HistoryWindow } from '../data/history';
 import type {
   AoNaoData,
   EnsoStatusData,
   MjoData,
   PolarVortexData,
   SeaIceData,
+  SignalHistoryData,
   SnowData,
   TeleconnectionsData,
 } from '../data/signals';
@@ -14,6 +17,7 @@ import { st } from '../i18n';
 import { EnsoPlumeChart } from './EnsoPlumeChart';
 import { MjoPhaseChart } from './MjoPhaseChart';
 import { PolarVortexChart } from './PolarVortexChart';
+import { SignalHistoryPanel } from './SignalHistoryPanel';
 
 interface SeasonSignalsDrawerProps {
   open: boolean;
@@ -25,6 +29,14 @@ interface SeasonSignalsDrawerProps {
   mjo: MjoData | null;
   seaIce: SeaIceData | null;
   snow: SnowData | null;
+  signalHistory: SignalHistoryData | null;
+  historyActive: boolean;
+  historyMonth: number;
+  historySpan: HistorySpan;
+  historyWindow: HistoryWindow;
+  historySelectedYear: number | null;
+  onHistoryWindow: (w: HistoryWindow) => void;
+  onPickHistoryYear: (year: number) => void;
   onClose: () => void;
 }
 
@@ -38,8 +50,22 @@ export function SeasonSignalsDrawer({
   mjo,
   seaIce,
   snow,
+  signalHistory,
+  historyActive,
+  historyMonth,
+  historySpan,
+  historyWindow,
+  historySelectedYear,
+  onHistoryWindow,
+  onPickHistoryYear,
   onClose,
 }: SeasonSignalsDrawerProps) {
+  const [tab, setTab] = useState<'now' | 'history'>(historyActive ? 'history' : 'now');
+
+  useEffect(() => {
+    if (open) setTab(historyActive ? 'history' : 'now');
+  }, [open, historyActive]);
+
   if (!open) return null;
 
   const fmtAnom = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(2)} M km²`;
@@ -55,6 +81,39 @@ export function SeasonSignalsDrawer({
           </button>
         </div>
 
+        <div className="season-seg" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'now'}
+            className={tab === 'now' ? 'active' : ''}
+            onClick={() => setTab('now')}
+          >
+            Now
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'history'}
+            className={tab === 'history' ? 'active' : ''}
+            onClick={() => setTab('history')}
+          >
+            {st('pastYears')}
+          </button>
+        </div>
+
+        {tab === 'history' ? (
+          <SignalHistoryPanel
+            data={signalHistory}
+            startMonth={historyMonth}
+            span={historySpan}
+            windowYears={historyWindow}
+            selectedYear={historySelectedYear}
+            onWindowYears={onHistoryWindow}
+            onPickYear={onPickHistoryYear}
+          />
+        ) : (
+          <>
         {/* ENSO Status */}
         {ensoStatus && (
           <div className="season-signal-card">
@@ -206,6 +265,8 @@ export function SeasonSignalsDrawer({
               )}
             </div>
           </div>
+        )}
+          </>
         )}
       </aside>
     </div>

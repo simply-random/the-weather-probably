@@ -2,6 +2,7 @@ import type { FeatureCollection } from 'geojson';
 import { decodeField } from '../../src/weather/fieldData';
 import type { WeatherGrid } from '../../src/weather/types';
 import { dataBaseUrl } from './client';
+import { monthsForYearWindow, type HistorySpan, type HistoryWindow } from './history';
 
 export interface EnsoStatusData {
   updated: string;
@@ -108,6 +109,21 @@ export interface CpcOutlooksData {
   [key: string]: FeatureCollection | string | undefined;
 }
 
+export type SignalHistoryKey = 'oni' | 'ao' | 'nao' | 'pna' | 'sam' | 'arcticIce' | 'antarcticIce';
+
+export interface SignalHistoryData {
+  updated: string;
+  startYear: number;
+  endYear: number;
+  source: string;
+  series: Partial<Record<SignalHistoryKey, Record<string, number>>>;
+}
+
+export interface SignalYearPoint {
+  year: number;
+  value: number;
+}
+
 export type SignalOverlay = 'none' | 'past30' | 'sst' | 'soil' | 'usdm' | 'cpc';
 
 export const SIGNAL_GRID: WeatherGrid = {
@@ -177,6 +193,30 @@ export const fetchTeleconnections = (s?: AbortSignal) =>
   fetchJson<TeleconnectionsData>('signals/teleconnections.json', s);
 export const fetchUsdm = (s?: AbortSignal) => fetchJson<FeatureCollection>('signals/usdm.geojson', s);
 export const fetchCpcOutlooks = (s?: AbortSignal) => fetchJson<CpcOutlooksData>('signals/cpc_outlooks.json', s);
+export const fetchSignalHistory = (s?: AbortSignal) => fetchJson<SignalHistoryData>('signals/history.json', s);
+
+export function buildSignalYearSeries(
+  data: SignalHistoryData,
+  key: SignalHistoryKey,
+  startMonth: number,
+  span: HistorySpan,
+  windowYears: HistoryWindow,
+): SignalYearPoint[] {
+  const map = data.series?.[key];
+  if (!map) return [];
+  const pts: SignalYearPoint[] = [];
+  for (let y = data.startYear; y <= data.endYear; y += 1) {
+    const yms = monthsForYearWindow(y, startMonth, span);
+    const vals: number[] = [];
+    for (const ym of yms) {
+      const v = map[ym];
+      if (typeof v === 'number' && Number.isFinite(v)) vals.push(v);
+    }
+    if (vals.length < yms.length) continue;
+    pts.push({ year: y, value: vals.reduce((s, v) => s + v, 0) / vals.length });
+  }
+  return pts.slice(-windowYears);
+}
 
 export function mjoRegionName(phase: number): string {
   const names: Record<number, string> = {
