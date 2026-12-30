@@ -326,6 +326,7 @@ export function SeasonApp() {
 
       <SeasonBottomDock
         variable={variable}
+        overlay={overlay}
         periodIndex={periodIndex}
         dateRange={dateRange}
         onVariable={setVariable}

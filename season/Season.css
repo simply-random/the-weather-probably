@@ -30,11 +30,11 @@
   margin: 0 auto;
   padding: 10px 12px;
   border-radius: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: var(--shadow);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, calc(0.36 * var(--shadow)));
 }
 
 .season-dock-row {
@@ -47,7 +47,8 @@
 
 .season-seg {
   display: inline-flex;
-  background: var(--surface-2);
+  background: var(--tile-bg);
+  border: 1px solid var(--glass-border);
   border-radius: 10px;
   padding: 2px;
   gap: 2px;
@@ -67,7 +68,7 @@
 
 .season-seg button.active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .season-dock-actions {
@@ -79,13 +80,27 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
+  border: 1px solid var(--glass-border);
+  background: var(--tile-bg);
   color: var(--text);
   padding: 5px 10px;
   border-radius: 10px;
   font: inherit;
   font-size: 13px;
+  cursor: pointer;
+}
+
+.season-card .icon-btn,
+.season-drawer .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid var(--glass-border);
+  background: var(--tile-bg);
+  color: var(--text);
   cursor: pointer;
 }
 
@@ -120,7 +135,7 @@
 .season-legend-bar {
   height: 7px;
   border-radius: 999px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--glass-border);
 }
 
 .season-legend-labels {
@@ -136,8 +151,8 @@
   gap: 8px;
   padding: 10px;
   border-radius: 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: var(--tile-bg);
+  border: 1px solid var(--glass-border);
 }
 
 .season-period-meta {
@@ -209,8 +224,8 @@
   gap: 8px;
   padding: 12px;
   border-radius: 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: var(--tile-bg);
+  border: 1px solid var(--glass-border);
 }
 
 .season-signal-head {
@@ -261,17 +276,17 @@
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(116px + var(--safe-bottom, 0px));
+  bottom: calc(148px + var(--safe-bottom, 0px));
   z-index: 12;
   max-width: 420px;
   margin: 0 auto;
   padding: 14px 16px;
   border-radius: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: var(--shadow);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, calc(0.38 * var(--shadow)));
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -320,8 +335,8 @@
 
 .season-chip {
   flex: 0 0 auto;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
+  border: 1px solid var(--glass-border);
+  background: var(--tile-bg);
   color: var(--muted);
   border-radius: 8px;
   padding: 4px 7px;
@@ -333,7 +348,7 @@
 .season-chip.active {
   border-color: var(--accent);
   color: var(--text);
-  background: color-mix(in srgb, var(--accent) 18%, var(--surface-2));
+  background: color-mix(in srgb, var(--accent) 22%, var(--tile-bg));
 }
 
 .season-note {
@@ -369,8 +384,8 @@
 .season-drawer {
   width: min(360px, 92vw);
   height: 100%;
-  background: var(--surface);
-  border-left: 1px solid var(--border);
+  background: var(--glass-strong);
+  border-left: 1px solid var(--glass-border);
   padding: 16px;
   overflow-y: auto;
   display: flex;
@@ -406,8 +421,8 @@
 .season-select {
   padding: 8px 10px;
   border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
+  border: 1px solid var(--glass-border);
+  background: var(--field-bg);
   color: var(--text);
   font: inherit;
   font-size: 14px;
@@ -429,8 +444,8 @@
   gap: 8px;
   padding: 8px 10px;
   border-radius: 10px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: var(--tile-bg);
+  border: 1px solid var(--glass-border);
 }
 
 .season-saved-pick {
@@ -459,9 +474,9 @@
   z-index: 40;
   padding: 8px 14px;
   border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
   color: var(--text);
   font-size: 13px;
-  box-shadow: var(--shadow);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, calc(0.35 * var(--shadow)));
 }

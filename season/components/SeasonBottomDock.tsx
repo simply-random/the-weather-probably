@@ -1,10 +1,12 @@
 import { Icon } from '../../src/components/Icon';
+import type { SignalOverlay } from '../data/signals';
 import { st } from '../i18n';
 import { PERIODS, type SeasonVar } from '../types';
 import { SeasonLegend } from './SeasonLegend';
 
 interface SeasonBottomDockProps {
   variable: SeasonVar;
+  overlay: SignalOverlay;
   periodIndex: number;
   dateRange?: string;
   onVariable: (v: SeasonVar) => void;
@@ -15,6 +17,7 @@ interface SeasonBottomDockProps {
 
 export function SeasonBottomDock({
   variable,
+  overlay,
   periodIndex,
   dateRange,
   onVariable,
@@ -26,7 +29,7 @@ export function SeasonBottomDock({
 
   return (
     <section className="season-dock" aria-label={period.label()}>
-      <SeasonLegend variable={variable} />
+      <SeasonLegend variable={variable} overlay={overlay} />
 
       <div className="season-dock-row">
         <div className="season-seg" role="group">
