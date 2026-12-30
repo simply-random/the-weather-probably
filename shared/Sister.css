@@ -1,0 +1,68 @@
+/* Shared small helpers for sister PWAs layered on src/App.css and season/Season.css */
+
+.sister-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sister-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--tile-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sister-link:hover {
+  border-color: var(--accent);
+}
+
+.sister-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sister-tile {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--tile-bg);
+  border: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sister-tile span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sister-tile strong {
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.sister-tile small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sister-pill-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--tile-bg);
+  border: 1px solid var(--glass-border);
+  font-size: 12.5px;
+}

@@ -5,6 +5,7 @@ import { isLanguageSetting, t } from '../../src/i18n';
 import type { TempUnit, ThemeSetting, UserSettings } from '../../src/weather/units';
 import { CLIMATE_SOURCES } from '../data/sources';
 import { ct, LANGUAGES } from '../i18n';
+import { HUB_APP_URL } from '../../hub/apps';
 import { SEASON_APP_URL, WEATHER_APP_URL } from '../types';
 import { ClimateBrand } from './ClimateBrand';
 
@@ -102,6 +103,10 @@ export function ClimateSettingsDrawer({
           <div className="setting-block">
             <label>{ct('sisterApps')}</label>
             <div className="climate-sister-links">
+              <a className="climate-sister-link" href={HUB_APP_URL} target="_blank" rel="noreferrer">
+                <span>All Apps (Probably Hub)</span>
+                <Icon name="chevron" size={16} />
+              </a>
               <a className="climate-sister-link" href={WEATHER_APP_URL} target="_blank" rel="noreferrer">
                 <span>{ct('openWeather')}</span>
                 <Icon name="chevron" size={16} />

@@ -2,6 +2,12 @@ node_modules/
 dist/
 dist-season/
 dist-climate/
+dist-hub/
+dist-sky/
+dist-ocean/
+dist-air/
+dist-ground/
+dist-trip/
 /data/
 /out/
 .wrangler/

@@ -1,0 +1,497 @@
+import type { FeatureCollection } from 'geojson';
+import * as maplibregl from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { SisterSavedDrawer, SisterScale, SisterSettingsDrawer } from '../shared/SisterDrawerParts';
+import { Icon } from '../src/components/Icon';
+import { TopBar } from '../src/components/TopBar';
+import { formatCoords, setLanguage, t } from '../src/i18n';
+import { createPlacePinElement, createUserLocationElement } from '../src/map/mapMarkers';
+import { useClickOutside } from '../src/state/useClickOutside';
+import { useMouse } from '../src/state/useDesktop';
+import { useTheme } from '../src/state/useTheme';
+import type { CityResult } from '../src/weather/citySearch';
+import { isFavorite, loadFavorites, mergeFavorites, saveFavorites, toggleFavorite, type SavedLocation } from '../src/weather/favorites';
+import { loadHere, loadHome, saveHere, saveHome, type Place } from '../src/weather/home';
+import { loadSettings, MAP_STYLES, saveSettings, type UserSettings } from '../src/weather/units';
+import {
+  fetchEonetHazards,
+  fetchQuakes,
+  fetchRiverFlood,
+  GROUND_SOURCES,
+  haversineKm,
+  type HazardCategory,
+  type QuakeItem,
+  type RiverFloodInfo,
+} from './data/client';
+
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
+
+type DrawerKind = 'none' | 'layers' | 'events' | 'settings' | 'saved';
+const EMPTY_FC: FeatureCollection = { type: 'FeatureCollection', features: [] };
+
+const QUAKE_CELLS = [
+  { label: 'M2.5', colour: '#fde047', ink: '#0f172a' },
+  { label: 'M4.0', colour: '#fb923c', ink: '#0f172a' },
+  { label: 'M5.5', colour: '#ef4444', ink: '#ffffff' },
+  { label: 'M6.5+', colour: '#991b1b', ink: '#ffffff' },
+];
+
+export function GroundApp() {
+  const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
+  const theme = useTheme(settings.theme);
+  const mouse = useMouse();
+
+  const [favorites, setFavorites] = useState<SavedLocation[]>(() => loadFavorites());
+  const [here, setHere] = useState<Place | null>(() => loadHere());
+  const [place, setPlace] = useState<Place | null>(() => loadHome());
+  const [filter, setFilter] = useState<HazardCategory>('all');
+  const [drawer, setDrawer] = useState<DrawerKind>('none');
+  const [quakes, setQuakes] = useState<{ fc: FeatureCollection; items: QuakeItem[] }>({ fc: EMPTY_FC, items: [] });
+  const [hazards, setHazards] = useState({ volcanoes: EMPTY_FC, fires: EMPTY_FC, floods: EMPTY_FC });
+  const [river, setRiver] = useState<RiverFloodInfo | null>(null);
+  const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null);
+
+  const searchRef = useRef<HTMLInputElement | null>(null);
+  const mapElRef = useRef<HTMLDivElement | null>(null);
+  const pinRef = useRef<maplibregl.Marker | null>(null);
+  const userRef = useRef<maplibregl.Marker | null>(null);
+
+  useClickOutside(drawer !== 'none', () => setDrawer('none'));
+
+  useEffect(() => {
+    fetchQuakes().then(setQuakes);
+    fetchEonetHazards().then(setHazards);
+  }, []);
+
+  useEffect(() => {
+    const el = mapElRef.current;
+    if (!el) return;
+    const map = new maplibregl.Map({
+      container: el,
+      style: MAP_STYLES[theme].url,
+      center: [-110, 24],
+      zoom: 2.0,
+      attributionControl: false,
+      pitchWithRotate: false,
+      dragRotate: false,
+    });
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+
+    const attach = () => {
+      if (!map.getSource('tg-quakes')) {
+        map.addSource('tg-quakes', { type: 'geojson', data: EMPTY_FC });
+        map.addLayer({
+          id: 'tg-quakes-circle',
+          type: 'circle',
+          source: 'tg-quakes',
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['coalesce', ['get', 'mag'], 2.5], 2.5, 4, 5, 9, 7, 18],
+            'circle-color': [
+              'interpolate',
+              ['linear'],
+              ['coalesce', ['get', 'mag'], 2.5],
+              2.5,
+              '#fde047',
+              4.0,
+              '#fb923c',
+              5.5,
+              '#ef4444',
+              6.5,
+              '#991b1b',
+            ],
+            'circle-stroke-color': '#ffffff',
+            'circle-stroke-width': 1,
+            'circle-opacity': 0.85,
+          },
+        });
+      }
+      if (!map.getSource('tg-volcanoes')) {
+        map.addSource('tg-volcanoes', { type: 'geojson', data: EMPTY_FC });
+        map.addLayer({
+          id: 'tg-volcanoes-circle',
+          type: 'circle',
+          source: 'tg-volcanoes',
+          paint: { 'circle-radius': 7, 'circle-color': '#dc2626', 'circle-stroke-color': '#fef08a', 'circle-stroke-width': 2 },
+        });
+      }
+      if (!map.getSource('tg-fires')) {
+        map.addSource('tg-fires', { type: 'geojson', data: EMPTY_FC });
+        map.addLayer({
+          id: 'tg-fires-circle',
+          type: 'circle',
+          source: 'tg-fires',
+          paint: { 'circle-radius': 5.5, 'circle-color': '#f97316', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1 },
+        });
+      }
+      if (!map.getSource('tg-floods')) {
+        map.addSource('tg-floods', { type: 'geojson', data: EMPTY_FC });
+        map.addLayer({
+          id: 'tg-floods-circle',
+          type: 'circle',
+          source: 'tg-floods',
+          paint: { 'circle-radius': 6.5, 'circle-color': '#0ea5e9', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5 },
+        });
+      }
+    };
+
+    map.on('load', attach);
+    map.on('style.load', attach);
+    map.on('click', (e) => {
+      const lon = ((e.lngLat.lng + 540) % 360) - 180;
+      const lat = Math.max(-85, Math.min(85, e.lngLat.lat));
+      const next: Place = { lat, lon, label: formatCoords(lat, lon) };
+      setPlace(next);
+      saveHome(next);
+    });
+    setMapInstance(map);
+    return () => {
+      pinRef.current?.remove();
+      userRef.current?.remove();
+      map.remove();
+      setMapInstance(null);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (mapInstance) mapInstance.setStyle(MAP_STYLES[theme].url);
+  }, [mapInstance, theme]);
+
+  // Sync filtered GeoJSON layers
+  useEffect(() => {
+    if (!mapInstance) return;
+    const setData = (id: string, fc: FeatureCollection) => {
+      const src = mapInstance.getSource(id) as maplibregl.GeoJSONSource | undefined;
+      if (src) src.setData(fc);
+    };
+    setData('tg-quakes', filter === 'all' || filter === 'quakes' ? quakes.fc : EMPTY_FC);
+    setData('tg-volcanoes', filter === 'all' || filter === 'volcanoes' ? hazards.volcanoes : EMPTY_FC);
+    setData('tg-fires', filter === 'all' || filter === 'fires' ? hazards.fires : EMPTY_FC);
+    setData('tg-floods', filter === 'all' || filter === 'floods' ? hazards.floods : EMPTY_FC);
+  }, [mapInstance, quakes, hazards, filter]);
+
+  useEffect(() => {
+    if (!mapInstance) return;
+    if (place) {
+      if (!pinRef.current) {
+        pinRef.current = new maplibregl.Marker({ element: createPlacePinElement(), anchor: 'bottom' })
+          .setLngLat([place.lon, place.lat])
+          .addTo(mapInstance);
+      } else {
+        pinRef.current.setLngLat([place.lon, place.lat]);
+      }
+    } else {
+      pinRef.current?.remove();
+      pinRef.current = null;
+    }
+  }, [mapInstance, place]);
+
+  useEffect(() => {
+    if (!mapInstance || !here) return;
+    if (!userRef.current) {
+      userRef.current = new maplibregl.Marker({ element: createUserLocationElement(), anchor: 'center' })
+        .setLngLat([here.lon, here.lat])
+        .addTo(mapInstance);
+    } else {
+      userRef.current.setLngLat([here.lon, here.lat]);
+    }
+  }, [mapInstance, here]);
+
+  useEffect(() => {
+    if (!place) {
+      setRiver(null);
+      return;
+    }
+    let live = true;
+    fetchRiverFlood(place.lat, place.lon).then((r) => {
+      if (live) setRiver(r);
+    });
+    return () => {
+      live = false;
+    };
+  }, [place]);
+
+  const nearbyQuakes = useMemo(() => {
+    if (!place) return [];
+    return quakes.items
+      .map((q) => ({ ...q, distKm: Math.round(haversineKm(place.lat, place.lon, q.lat, q.lon)) }))
+      .filter((q) => q.distKm <= 500)
+      .sort((a, b) => b.mag - a.mag)
+      .slice(0, 3);
+  }, [place, quakes.items]);
+
+  const updateSettings = useCallback((patch: Partial<UserSettings>) => {
+    setSettings((prev) => {
+      const next = { ...prev, ...patch };
+      saveSettings(next);
+      if (patch.language && patch.language !== prev.language) setLanguage(patch.language).catch(() => {});
+      return next;
+    });
+  }, []);
+
+  const handlePickCity = useCallback(
+    (city: CityResult) => {
+      const next: Place = { lat: city.lat, lon: city.lon, label: city.name, subtitle: city.subtitle };
+      setPlace(next);
+      saveHome(next);
+      mapInstance?.easeTo({ center: [city.lon, city.lat], zoom: 5.0, duration: 600 });
+    },
+    [mapInstance],
+  );
+
+  const handleLocate = useCallback(() => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const next: Place = {
+        lat: pos.coords.latitude,
+        lon: pos.coords.longitude,
+        label: formatCoords(pos.coords.latitude, pos.coords.longitude),
+      };
+      setHere(next);
+      saveHere(next);
+      setPlace(next);
+      saveHome(next);
+      mapInstance?.easeTo({ center: [next.lon, next.lat], zoom: 5.5, duration: 600 });
+    });
+  }, [mapInstance]);
+
+  return (
+    <div className={`app-shell ${drawer !== 'none' ? 'drawer-open' : ''}`}>
+      <div ref={mapElRef} className="map-stage" />
+
+      <TopBar
+        searchRef={searchRef}
+        favoriteCount={favorites.length}
+        onPick={handlePickCity}
+        onOpenFavorites={() => setDrawer((d) => (d === 'saved' ? 'none' : 'saved'))}
+        onLocate={handleLocate}
+      />
+
+      <aside className="action-rail" aria-label={t('mapControls')}>
+        <button
+          type="button"
+          className={`rail-btn rail-primary ${drawer === 'layers' ? 'rail-on' : ''}`}
+          onClick={() => setDrawer((d) => (d === 'layers' ? 'none' : 'layers'))}
+        >
+          <Icon name="alert" size={20} />
+          <span className="rail-sub">{filter === 'all' ? 'All' : filter}</span>
+        </button>
+        <button
+          type="button"
+          className={`rail-btn ${drawer === 'events' ? 'rail-on' : ''}`}
+          onClick={() => setDrawer((d) => (d === 'events' ? 'none' : 'events'))}
+        >
+          <Icon name="wave" size={20} />
+          <span className="rail-sub">Feed</span>
+        </button>
+        <button
+          type="button"
+          className={`rail-btn ${drawer === 'settings' ? 'rail-on' : ''}`}
+          onClick={() => setDrawer((d) => (d === 'settings' ? 'none' : 'settings'))}
+        >
+          <Icon name="settings" size={20} />
+          <span className="rail-sub">{t('railSettings')}</span>
+        </button>
+        <div className="zoom-stack">
+          <button type="button" onClick={() => mapInstance?.zoomIn()} aria-label={t('zoomIn')}>
+            <Icon name="plus" size={18} />
+          </button>
+          <button type="button" onClick={() => mapInstance?.zoomOut()} aria-label={t('zoomOut')}>
+            <Icon name="minus" size={18} />
+          </button>
+        </div>
+      </aside>
+
+      {place && (
+        <aside className="season-card" aria-label={place.label}>
+          <div className="season-card-head">
+            <div>
+              <h2>{place.label}</h2>
+              <div className="season-card-sub">
+                {place.subtitle ? `${place.subtitle} · ` : ''}
+                {formatCoords(place.lat, place.lon)}
+              </div>
+            </div>
+            <div className="season-card-btns">
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => {
+                  const next = toggleFavorite(favorites, {
+                    name: place.label,
+                    subtitle: place.subtitle,
+                    lon: place.lon,
+                    lat: place.lat,
+                  });
+                  setFavorites(next);
+                  saveFavorites(next);
+                }}
+              >
+                <Icon name="star" size={18} filled={isFavorite(favorites, place.lon, place.lat)} />
+              </button>
+              <button type="button" className="icon-btn" onClick={() => setPlace(null)}>
+                <Icon name="close" size={18} />
+              </button>
+            </div>
+          </div>
+
+          <div className="season-outlook-box">
+            <div className="season-period-meta">
+              <strong>Local Hazard Check (500 km)</strong>
+              <span>{nearbyQuakes.length} M2.5+ quakes (7d)</span>
+            </div>
+            <div className="sister-grid-2">
+              <div className="sister-tile">
+                <span>Strongest Nearby Quake</span>
+                <strong>{nearbyQuakes[0] ? `M${nearbyQuakes[0].mag.toFixed(1)}` : 'None'}</strong>
+                <small>{nearbyQuakes[0] ? `${nearbyQuakes[0].distKm} km · ${nearbyQuakes[0].place}` : 'Quiet past 7 days'}</small>
+              </div>
+              <div className="sister-tile">
+                <span>River Flood Outlook</span>
+                <strong>{river?.status ?? 'Loading…'}</strong>
+                <small>
+                  {river?.peak7dM3s !== null && river?.peak7dM3s !== undefined
+                    ? `Peak 7d: ${river.peak7dM3s.toFixed(1)} m³/s`
+                    : 'GloFAS global model'}
+                </small>
+              </div>
+            </div>
+          </div>
+        </aside>
+      )}
+
+      <SisterScale title="Mag" description="Earthquake magnitude (USGS)" cells={QUAKE_CELLS} />
+
+      <section className="season-dock" aria-label="Global hazard counts">
+        <div className="season-dock-row">
+          <div className="season-period-label">
+            <span>Live Earth Hazards</span>
+            <small>
+              {quakes.items.length} quakes · {hazards.volcanoes.features.length} volcanoes · {hazards.fires.features.length} fires ·{' '}
+              {hazards.floods.features.length} floods
+            </small>
+          </div>
+          <div className="season-seg">
+            {(['all', 'quakes', 'volcanoes', 'fires', 'floods'] as const).map((cat) => (
+              <button key={cat} type="button" className={filter === cat ? 'active' : ''} onClick={() => setFilter(cat)}>
+                {cat === 'all' ? 'All' : cat.slice(0, 1).toUpperCase() + cat.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {drawer === 'layers' && (
+        <div className="drawer-backdrop">
+          <aside className="drawer-sheet season-drawer" aria-label={t('layers')}>
+            <div className="drawer-handle" />
+            <div className="season-drawer-head">
+              <h3>Hazard Layers</h3>
+              <button type="button" className="icon-btn" onClick={() => setDrawer('none')}>
+                <Icon name="close" size={18} />
+              </button>
+            </div>
+            <div className="season-field">
+              <div className="season-layer-grid">
+                {(
+                  [
+                    ['all', 'All Live Hazards', 'USGS + NASA EONET'],
+                    ['quakes', `Earthquakes (${quakes.items.length})`, 'USGS M2.5+ Past 7d'],
+                    ['volcanoes', `Volcanoes (${hazards.volcanoes.features.length})`, 'NASA EONET'],
+                    ['fires', `Wildfires (${hazards.fires.features.length})`, 'NASA EONET'],
+                    ['floods', `Floods (${hazards.floods.features.length})`, 'NASA EONET'],
+                  ] as const
+                ).map(([id, label, src]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`season-layer-tile ${filter === id ? 'active' : ''}`}
+                    onClick={() => {
+                      setFilter(id);
+                      setDrawer('none');
+                    }}
+                  >
+                    <Icon name="alert" size={18} />
+                    <span className="season-layer-text">
+                      <span>{label}</span>
+                      <small className="season-layer-src">{src}</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {drawer === 'events' && (
+        <div className="drawer-backdrop">
+          <aside className="drawer-sheet drawer-tall season-drawer" aria-label="Strongest Earthquakes">
+            <div className="drawer-handle" />
+            <div className="season-drawer-head">
+              <h3>Strongest Quakes (7d)</h3>
+              <button type="button" className="icon-btn" onClick={() => setDrawer('none')}>
+                <Icon name="close" size={18} />
+              </button>
+            </div>
+            <div className="settings-scroll">
+              <div className="season-saved-list">
+                {quakes.items.slice(0, 15).map((q) => (
+                  <button
+                    key={q.id}
+                    type="button"
+                    className="season-saved-pick"
+                    onClick={() => {
+                      setPlace({ lat: q.lat, lon: q.lon, label: q.place });
+                      mapInstance?.easeTo({ center: [q.lon, q.lat], zoom: 5.5, duration: 600 });
+                      setDrawer('none');
+                    }}
+                  >
+                    <span className="season-saved-name">{q.place}</span>
+                    <span className="season-saved-chip">M{q.mag.toFixed(1)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      <SisterSavedDrawer
+        open={drawer === 'saved'}
+        favorites={favorites}
+        onSelect={(loc) => {
+          const next: Place = { lat: loc.lat, lon: loc.lon, label: loc.name, subtitle: loc.subtitle };
+          setPlace(next);
+          saveHome(next);
+          mapInstance?.easeTo({ center: [loc.lon, loc.lat], zoom: 5.0, duration: 600 });
+        }}
+        onRemove={(loc) => {
+          const next = toggleFavorite(favorites, loc);
+          setFavorites(next);
+          saveFavorites(next);
+        }}
+        onImport={(incoming) => {
+          const next = mergeFavorites(favorites, incoming);
+          setFavorites(next);
+          saveFavorites(next);
+        }}
+        onClose={() => setDrawer('none')}
+      />
+
+      <SisterSettingsDrawer
+        open={drawer === 'settings'}
+        appId="ground"
+        appName="The Ground, Probably"
+        subtitle="Quakes, Volcanoes & Floods"
+        settings={settings}
+        showShortcuts={mouse}
+        shortcuts={[{ keys: ['Esc'], label: t('close') }]}
+        sources={GROUND_SOURCES}
+        onUpdate={updateSettings}
+        onClose={() => setDrawer('none')}
+      />
+    </div>
+  );
+}

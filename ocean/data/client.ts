@@ -1,0 +1,213 @@
+import type { SourceCredit } from '../../shared/SisterDrawerParts';
+import { decodeField } from '../../src/weather/fieldData';
+import type { RampTexels } from '../../src/weather/ramps';
+import type { WeatherGrid } from '../../src/weather/types';
+
+export type OceanLayer = 'wave_height' | 'swell_height' | 'wave_period';
+
+export interface WaveManifest {
+  run: string;
+  hours: number[];
+  grid: WeatherGrid;
+  halfGrid?: WeatherGrid;
+  layers: Record<string, { scale: number; offset?: number; vector?: boolean }>;
+}
+
+export interface MarinePointData {
+  times: string[];
+  waveHeightM: number[];
+  wavePeriodS: number[];
+  waveDirDeg: number[];
+  swellHeightM: number[];
+  swellPeriodS: number[];
+  sstC: number[];
+  currentSpeedMs: number[];
+  currentDirDeg: number[];
+}
+
+export const WAVE_BASE_URL = 'https://theweatherprobably-wave.pages.dev';
+
+export const OCEAN_SOURCES: readonly SourceCredit[] = [
+  {
+    id: 'gfs-wave',
+    name: 'NOAA GFS-Wave 0.25°',
+    agency: 'U.S. Government Public Domain',
+    scope: 'Global 7-day significant wave height, primary swell, and peak period grids',
+    url: 'https://polar.ncep.noaa.gov/waves/',
+  },
+  {
+    id: 'open-meteo-marine',
+    name: 'Open-Meteo Marine',
+    agency: 'CC BY 4.0',
+    scope: 'Hourly ocean current velocity/direction, SST, and swell breakdown for any coastal point',
+    url: 'https://open-meteo.com/en/docs/marine-weather-api',
+  },
+];
+
+export function surfQualityLabel(waveM: number, periodS: number): { score: number; label: string } {
+  if (!Number.isFinite(waveM) || !Number.isFinite(periodS)) return { score: 0, label: 'Flat / Inland' };
+  const heightScore = waveM < 0.3 ? 15 : waveM <= 2.5 ? 70 + (waveM / 2.5) * 30 : Math.max(30, 100 - (waveM - 2.5) * 18);
+  const periodBonus = periodS >= 12 ? 20 : periodS >= 8 ? 10 : -10;
+  const score = Math.round(Math.max(0, Math.min(100, heightScore * 0.8 + periodBonus)));
+  const label = score >= 80 ? 'Clean Groundswell' : score >= 60 ? 'Good Surf' : score >= 35 ? 'Fair / Choppy' : 'Calm / Flat';
+  return { score, label };
+}
+
+export function compassDir(deg: number | undefined): string {
+  if (deg === undefined || !Number.isFinite(deg)) return '—';
+  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+}
+
+async function gunzipIfNeeded(buf: ArrayBuffer): Promise<ArrayBuffer> {
+  const bytes = new Uint8Array(buf);
+  if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b && typeof DecompressionStream !== 'undefined') {
+    const ds = new DecompressionStream('gzip');
+    const w = ds.writable.getWriter();
+    w.write(bytes).catch(() => {});
+    w.close().catch(() => {});
+    return new Response(ds.readable).arrayBuffer();
+  }
+  return buf;
+}
+
+export async function fetchWaveManifest(): Promise<WaveManifest | null> {
+  try {
+    const latest = await fetch(`${WAVE_BASE_URL}/forecast/wave/latest.json`).then((r) => (r.ok ? r.json() : null));
+    if (!latest?.run) return null;
+    const manifest = await fetch(`${WAVE_BASE_URL}/forecast/wave/${latest.run}/manifest.json`).then((r) =>
+      r.ok ? r.json() : null,
+    );
+    return manifest as WaveManifest | null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchWaveField(
+  manifest: WaveManifest,
+  layer: OceanLayer,
+  hour: number,
+): Promise<{ grid: WeatherGrid; values: Float32Array } | null> {
+  const spec = manifest.layers[layer];
+  if (!spec) return null;
+  const hh = String(hour).padStart(3, '0');
+  const grid = manifest.halfGrid ?? manifest.grid;
+  const sub = manifest.halfGrid ? 'half/' : '';
+  try {
+    const res = await fetch(`${WAVE_BASE_URL}/forecast/wave/${manifest.run}/${sub}${layer}/${hh}.i16.gz`);
+    if (!res.ok) return null;
+    const raw = await gunzipIfNeeded(await res.arrayBuffer());
+    const [values] = decodeField(raw, grid, { scale: spec.scale, offset: spec.offset ?? 0, vector: false });
+    return { grid, values };
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchMarinePoint(lat: number, lon: number): Promise<MarinePointData | null> {
+  try {
+    const params = new URLSearchParams({
+      latitude: lat.toFixed(3),
+      longitude: lon.toFixed(3),
+      hourly:
+        'wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,sea_surface_temperature,ocean_current_velocity,ocean_current_direction',
+      forecast_days: '5',
+    });
+    const res = await fetch(`https://marine-api.open-meteo.com/v1/marine?${params}`);
+    if (!res.ok) return null;
+    const j = await res.json();
+    const h = j?.hourly;
+    if (!h?.time?.length) return null;
+    return {
+      times: h.time,
+      waveHeightM: h.wave_height ?? [],
+      wavePeriodS: h.wave_period ?? [],
+      waveDirDeg: h.wave_direction ?? [],
+      swellHeightM: h.swell_wave_height ?? [],
+      swellPeriodS: h.swell_wave_period ?? [],
+      sstC: h.sea_surface_temperature ?? [],
+      currentSpeedMs: h.ocean_current_velocity ?? [],
+      currentDirDeg: h.ocean_current_direction ?? [],
+    };
+  } catch {
+    return null;
+  }
+}
+
+function buildRamp(stops: Array<[number, string, number]>, min: number, max: number): RampTexels {
+  const rgba = new Uint8Array(256 * 4);
+  const hex = (h: string): [number, number, number] => [
+    parseInt(h.slice(1, 3), 16),
+    parseInt(h.slice(3, 5), 16),
+    parseInt(h.slice(5, 7), 16),
+  ];
+  for (let i = 0; i < 256; i += 1) {
+    const v = min + (i / 255) * (max - min);
+    let [r, g, b, a] = [0, 0, 0, 0];
+    if (v <= stops[0][0]) {
+      [r, g, b] = hex(stops[0][1]);
+      a = stops[0][2];
+    } else if (v >= stops[stops.length - 1][0]) {
+      [r, g, b] = hex(stops[stops.length - 1][1]);
+      a = stops[stops.length - 1][2];
+    } else {
+      for (let s = 0; s < stops.length - 1; s += 1) {
+        const [v0, c0, a0] = stops[s];
+        const [v1, c1, a1] = stops[s + 1];
+        if (v >= v0 && v <= v1) {
+          const t = (v - v0) / (v1 - v0 || 1);
+          const [r0, g0, b0] = hex(c0);
+          const [r1, g1, b1] = hex(c1);
+          r = r0 + (r1 - r0) * t;
+          g = g0 + (g1 - g0) * t;
+          b = b0 + (b1 - b0) * t;
+          a = a0 + (a1 - a0) * t;
+          break;
+        }
+      }
+    }
+    rgba[i * 4] = Math.round(r);
+    rgba[i * 4 + 1] = Math.round(g);
+    rgba[i * 4 + 2] = Math.round(b);
+    rgba[i * 4 + 3] = Math.round(a * 255);
+  }
+  return { rgba, min, max };
+}
+
+export const OCEAN_RAMPS: Record<OceanLayer, RampTexels> = {
+  wave_height: buildRamp(
+    [
+      [0, '#0284c7', 0.12],
+      [1, '#0ea5e9', 0.55],
+      [2.5, '#14b8a6', 0.72],
+      [4.5, '#f59e0b', 0.84],
+      [7, '#ef4444', 0.92],
+      [10, '#7e22ce', 0.95],
+    ],
+    0,
+    10,
+  ),
+  swell_height: buildRamp(
+    [
+      [0, '#0284c7', 0.12],
+      [1, '#38bdf8', 0.55],
+      [2.5, '#2dd4bf', 0.74],
+      [4.5, '#fb923c', 0.85],
+      [8, '#dc2626', 0.94],
+    ],
+    0,
+    8,
+  ),
+  wave_period: buildRamp(
+    [
+      [4, '#1e3a8a', 0.35],
+      [8, '#0284c7', 0.62],
+      [12, '#10b981', 0.78],
+      [16, '#f59e0b', 0.86],
+      [20, '#ef4444', 0.92],
+    ],
+    4,
+    20,
+  ),
+};

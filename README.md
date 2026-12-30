@@ -201,3 +201,16 @@ npm run build:climate                                       # builds dist-climat
 ### Additional Data Sources & Licenses (*The Climate, Probably*)
 - **NASA NEX-GDDP-CMIP6:** NASA Earth Exchange Global Daily Downscaled Projections (U.S. Government Public Domain, hosted on AWS Open Data).
 - **Observed Global Temperature Anomaly (1950–2025):** NASA GISTEMP v4 / NOAA NCEI GlobalTemp (U.S. Government Public Domain).
+
+## 6. Full *Probably* Suite & Hub Index
+
+This repository hosts the unified **Probably Hub** (`hub/`, `https://probably-apps.pages.dev`) and five additional Earth-system and planning PWAs built with the same glassmorphic MapLibre + WebGL2 UI/UX and shared Saved Places:
+
+| App | Folder | Local Dev | Production URL |
+|---|---|---|---|
+| **Probably Hub (All Apps)** | `hub/` | `npm run dev:hub` (`:5170`) | `https://probably-apps.pages.dev` |
+| **The Sky, Probably** *(Aurora & Stargazing)* | `sky/` | `npm run dev:sky` (`:5176`) | `https://the-sky-probably.pages.dev` |
+| **The Ocean, Probably** *(Currents & Surf)* | `ocean/` | `npm run dev:ocean` (`:5177`) | `https://the-ocean-probably.pages.dev` |
+| **The Air, Probably** *(AQI, Smoke & Fires)* | `air/` | `npm run dev:air` (`:5178`) | `https://the-air-probably.pages.dev` |
+| **The Ground, Probably** *(Quakes, Volcanoes & Floods)* | `ground/` | `npm run dev:ground` (`:5179`) | `https://the-ground-probably.pages.dev` |
+| **The Trip, Probably** *(Route Weather Planner)* | `trip/` | `npm run dev:trip` (`:5180`) | `https://the-trip-probably.pages.dev` |

@@ -1,0 +1,459 @@
+import * as maplibregl from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { SisterSavedDrawer, SisterScale, SisterSettingsDrawer } from '../shared/SisterDrawerParts';
+import { HoverReadout } from '../src/components/HoverReadout';
+import { Icon } from '../src/components/Icon';
+import { TopBar } from '../src/components/TopBar';
+import { formatCoords, setLanguage, t } from '../src/i18n';
+import { createPlacePinElement, createUserLocationElement } from '../src/map/mapMarkers';
+import { useClickOutside } from '../src/state/useClickOutside';
+import { useMouse } from '../src/state/useDesktop';
+import { useTheme } from '../src/state/useTheme';
+import type { CityResult } from '../src/weather/citySearch';
+import { isFavorite, loadFavorites, mergeFavorites, saveFavorites, toggleFavorite, type SavedLocation } from '../src/weather/favorites';
+import { sampleField } from '../src/weather/fieldData';
+import { FieldLayer } from '../src/weather/fieldGl';
+import { loadHere, loadHome, saveHere, saveHome, type Place } from '../src/weather/home';
+import type { WeatherGrid } from '../src/weather/types';
+import { loadSettings, MAP_STYLES, saveSettings, type UserSettings } from '../src/weather/units';
+import {
+  compassDir,
+  fetchMarinePoint,
+  fetchWaveField,
+  fetchWaveManifest,
+  OCEAN_RAMPS,
+  OCEAN_SOURCES,
+  surfQualityLabel,
+  type MarinePointData,
+  type OceanLayer,
+  type WaveManifest,
+} from './data/client';
+
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
+
+type DrawerKind = 'none' | 'layers' | 'settings' | 'saved';
+
+const WAVE_CELLS = [
+  { label: '0', colour: '#0284c7', ink: '#ffffff' },
+  { label: '1', colour: '#0ea5e9', ink: '#0f172a' },
+  { label: '2.5', colour: '#14b8a6', ink: '#0f172a' },
+  { label: '4.5', colour: '#f59e0b', ink: '#0f172a' },
+  { label: '7', colour: '#ef4444', ink: '#ffffff' },
+  { label: '10', colour: '#7e22ce', ink: '#ffffff' },
+];
+
+const PERIOD_CELLS = [
+  { label: '4', colour: '#1e3a8a', ink: '#ffffff' },
+  { label: '8', colour: '#0284c7', ink: '#ffffff' },
+  { label: '12', colour: '#10b981', ink: '#0f172a' },
+  { label: '16', colour: '#f59e0b', ink: '#0f172a' },
+  { label: '20', colour: '#ef4444', ink: '#ffffff' },
+];
+
+export function OceanApp() {
+  const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
+  const theme = useTheme(settings.theme);
+  const mouse = useMouse();
+
+  const [favorites, setFavorites] = useState<SavedLocation[]>(() => loadFavorites());
+  const [here, setHere] = useState<Place | null>(() => loadHere());
+  const [place, setPlace] = useState<Place | null>(() => loadHome());
+  const [layer, setLayer] = useState<OceanLayer>('wave_height');
+  const [drawer, setDrawer] = useState<DrawerKind>('none');
+  const [manifest, setManifest] = useState<WaveManifest | null>(null);
+  const [hourIdx, setHourIdx] = useState(0);
+  const [marine, setMarine] = useState<MarinePointData | null>(null);
+  const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null);
+
+  const searchRef = useRef<HTMLInputElement | null>(null);
+  const mapElRef = useRef<HTMLDivElement | null>(null);
+  const fieldRef = useRef<FieldLayer>(new FieldLayer('tocean-field'));
+  const pinRef = useRef<maplibregl.Marker | null>(null);
+  const userRef = useRef<maplibregl.Marker | null>(null);
+  const activeFieldRef = useRef<{ grid: WeatherGrid; values: Float32Array } | null>(null);
+  const layerRef = useRef<OceanLayer>(layer);
+  layerRef.current = layer;
+
+  useClickOutside(drawer !== 'none', () => setDrawer('none'));
+
+  useEffect(() => {
+    fetchWaveManifest().then(setManifest);
+  }, []);
+
+  useEffect(() => {
+    const el = mapElRef.current;
+    if (!el) return;
+    const map = new maplibregl.Map({
+      container: el,
+      style: MAP_STYLES[theme].url,
+      center: [-125, 32],
+      zoom: 2.2,
+      attributionControl: false,
+      pitchWithRotate: false,
+      dragRotate: false,
+    });
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+    fieldRef.current.setOpacity(0.76);
+    const attach = () => {
+      const firstSymbol = map.getStyle()?.layers?.find((l) => l.type === 'symbol')?.id;
+      if (!map.getLayer('tocean-field')) map.addLayer(fieldRef.current, firstSymbol);
+      if (activeFieldRef.current) {
+        fieldRef.current.setRamp(OCEAN_RAMPS[layerRef.current]);
+        fieldRef.current.setField(activeFieldRef.current.grid, [activeFieldRef.current.values]);
+      }
+    };
+    map.on('load', attach);
+    map.on('style.load', attach);
+    map.on('click', (e) => {
+      const lon = ((e.lngLat.lng + 540) % 360) - 180;
+      const lat = Math.max(-85, Math.min(85, e.lngLat.lat));
+      const next: Place = { lat, lon, label: formatCoords(lat, lon) };
+      setPlace(next);
+      saveHome(next);
+    });
+    setMapInstance(map);
+    return () => {
+      pinRef.current?.remove();
+      userRef.current?.remove();
+      map.remove();
+      setMapInstance(null);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (mapInstance) mapInstance.setStyle(MAP_STYLES[theme].url);
+  }, [mapInstance, theme]);
+
+  useEffect(() => {
+    if (!manifest || !mapInstance) return;
+    const hour = manifest.hours[hourIdx] ?? manifest.hours[0] ?? 0;
+    let live = true;
+    fetchWaveField(manifest, layer, hour).then((res) => {
+      if (!live || !res) return;
+      activeFieldRef.current = res;
+      fieldRef.current.setRamp(OCEAN_RAMPS[layer]);
+      fieldRef.current.setField(res.grid, [res.values]);
+      mapInstance.triggerRepaint();
+    });
+    return () => {
+      live = false;
+    };
+  }, [manifest, layer, hourIdx, mapInstance]);
+
+  useEffect(() => {
+    if (!mapInstance) return;
+    if (place) {
+      if (!pinRef.current) {
+        pinRef.current = new maplibregl.Marker({ element: createPlacePinElement(), anchor: 'bottom' })
+          .setLngLat([place.lon, place.lat])
+          .addTo(mapInstance);
+      } else {
+        pinRef.current.setLngLat([place.lon, place.lat]);
+      }
+    } else {
+      pinRef.current?.remove();
+      pinRef.current = null;
+    }
+  }, [mapInstance, place]);
+
+  useEffect(() => {
+    if (!mapInstance || !here) return;
+    if (!userRef.current) {
+      userRef.current = new maplibregl.Marker({ element: createUserLocationElement(), anchor: 'center' })
+        .setLngLat([here.lon, here.lat])
+        .addTo(mapInstance);
+    } else {
+      userRef.current.setLngLat([here.lon, here.lat]);
+    }
+  }, [mapInstance, here]);
+
+  useEffect(() => {
+    if (!place) {
+      setMarine(null);
+      return;
+    }
+    let live = true;
+    fetchMarinePoint(place.lat, place.lon).then((d) => {
+      if (live) setMarine(d);
+    });
+    return () => {
+      live = false;
+    };
+  }, [place]);
+
+  const updateSettings = useCallback((patch: Partial<UserSettings>) => {
+    setSettings((prev) => {
+      const next = { ...prev, ...patch };
+      saveSettings(next);
+      if (patch.language && patch.language !== prev.language) setLanguage(patch.language).catch(() => {});
+      return next;
+    });
+  }, []);
+
+  const handlePickCity = useCallback(
+    (city: CityResult) => {
+      const next: Place = { lat: city.lat, lon: city.lon, label: city.name, subtitle: city.subtitle };
+      setPlace(next);
+      saveHome(next);
+      mapInstance?.easeTo({ center: [city.lon, city.lat], zoom: 5.0, duration: 600 });
+    },
+    [mapInstance],
+  );
+
+  const handleLocate = useCallback(() => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const next: Place = {
+        lat: pos.coords.latitude,
+        lon: pos.coords.longitude,
+        label: formatCoords(pos.coords.latitude, pos.coords.longitude),
+      };
+      setHere(next);
+      saveHere(next);
+      setPlace(next);
+      saveHome(next);
+      mapInstance?.easeTo({ center: [next.lon, next.lat], zoom: 5.5, duration: 600 });
+    });
+  }, [mapInstance]);
+
+  const formatHover = useCallback((lon: number, lat: number) => {
+    const f = activeFieldRef.current;
+    if (!f) return '';
+    const v = sampleField(f.values, f.grid, lon, lat);
+    if (!Number.isFinite(v)) return '';
+    return layerRef.current === 'wave_period' ? `${v.toFixed(1)} s` : `${v.toFixed(1)} m`;
+  }, []);
+
+  const forecastHour = manifest?.hours[hourIdx] ?? 0;
+  const marineIdx = Math.min((marine?.times.length ?? 1) - 1, forecastHour);
+  const waveM = marine?.waveHeightM[marineIdx];
+  const periodS = marine?.wavePeriodS[marineIdx];
+  const swellM = marine?.swellHeightM[marineIdx];
+  const sstC = marine?.sstC[marineIdx];
+  const curMs = marine?.currentSpeedMs[marineIdx];
+  const curDir = marine?.currentDirDeg[marineIdx];
+  const surf = surfQualityLabel(waveM ?? NaN, periodS ?? NaN);
+  const fmtSst = (c: number | undefined) =>
+    c === undefined || !Number.isFinite(c) ? '—' : settings.temp === 'F' ? `${Math.round(c * 1.8 + 32)}°F` : `${c.toFixed(1)}°C`;
+
+  return (
+    <div className={`app-shell ${drawer !== 'none' ? 'drawer-open' : ''}`}>
+      <div ref={mapElRef} className="map-stage" />
+
+      <TopBar
+        searchRef={searchRef}
+        favoriteCount={favorites.length}
+        onPick={handlePickCity}
+        onOpenFavorites={() => setDrawer((d) => (d === 'saved' ? 'none' : 'saved'))}
+        onLocate={handleLocate}
+      />
+
+      {mouse && <HoverReadout map={mapInstance} format={formatHover} />}
+
+      <aside className="action-rail" aria-label={t('mapControls')}>
+        <button
+          type="button"
+          className={`rail-btn rail-primary ${drawer === 'layers' ? 'rail-on' : ''}`}
+          onClick={() => setDrawer((d) => (d === 'layers' ? 'none' : 'layers'))}
+        >
+          <Icon name={layer === 'wave_period' ? 'period' : layer === 'swell_height' ? 'swell' : 'wave'} size={20} />
+          <span className="rail-sub">{layer === 'wave_period' ? 'Period' : layer === 'swell_height' ? 'Swell' : 'Waves'}</span>
+        </button>
+        <button
+          type="button"
+          className={`rail-btn ${drawer === 'settings' ? 'rail-on' : ''}`}
+          onClick={() => setDrawer((d) => (d === 'settings' ? 'none' : 'settings'))}
+        >
+          <Icon name="settings" size={20} />
+          <span className="rail-sub">{t('railSettings')}</span>
+        </button>
+        <div className="zoom-stack">
+          <button type="button" onClick={() => mapInstance?.zoomIn()} aria-label={t('zoomIn')}>
+            <Icon name="plus" size={18} />
+          </button>
+          <button type="button" onClick={() => mapInstance?.zoomOut()} aria-label={t('zoomOut')}>
+            <Icon name="minus" size={18} />
+          </button>
+        </div>
+      </aside>
+
+      {place && (
+        <aside className="season-card" aria-label={place.label}>
+          <div className="season-card-head">
+            <div>
+              <h2>{place.label}</h2>
+              <div className="season-card-sub">
+                {place.subtitle ? `${place.subtitle} · ` : ''}
+                {formatCoords(place.lat, place.lon)}
+              </div>
+            </div>
+            <div className="season-card-btns">
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => {
+                  const next = toggleFavorite(favorites, {
+                    name: place.label,
+                    subtitle: place.subtitle,
+                    lon: place.lon,
+                    lat: place.lat,
+                  });
+                  setFavorites(next);
+                  saveFavorites(next);
+                }}
+              >
+                <Icon name="star" size={18} filled={isFavorite(favorites, place.lon, place.lat)} />
+              </button>
+              <button type="button" className="icon-btn" onClick={() => setPlace(null)}>
+                <Icon name="close" size={18} />
+              </button>
+            </div>
+          </div>
+
+          <div className="season-outlook-box">
+            <div className="season-period-meta">
+              <strong>{surf.label}</strong>
+              <span>Surf {surf.score}/100 · +{forecastHour}h</span>
+            </div>
+            <div className="sister-grid-2">
+              <div className="sister-tile">
+                <span>Wave / Swell</span>
+                <strong>
+                  {waveM !== undefined && Number.isFinite(waveM) ? `${waveM.toFixed(1)} m` : '—'}
+                </strong>
+                <small>
+                  Swell: {swellM !== undefined && Number.isFinite(swellM) ? `${swellM.toFixed(1)} m` : '—'} ·{' '}
+                  {compassDir(marine?.waveDirDeg[marineIdx])}
+                </small>
+              </div>
+              <div className="sister-tile">
+                <span>Peak Period</span>
+                <strong>
+                  {periodS !== undefined && Number.isFinite(periodS) ? `${periodS.toFixed(1)} s` : '—'}
+                </strong>
+                <small>≥ 12s = clean groundswell</small>
+              </div>
+              <div className="sister-tile">
+                <span>Ocean Current</span>
+                <strong>
+                  {curMs !== undefined && Number.isFinite(curMs) ? `${(curMs * 1.944).toFixed(1)} kt` : '—'}
+                </strong>
+                <small>Flow: {compassDir(curDir)}</small>
+              </div>
+              <div className="sister-tile">
+                <span>Water Temp (SST)</span>
+                <strong>{fmtSst(sstC)}</strong>
+                <small>Open-Meteo Marine</small>
+              </div>
+            </div>
+          </div>
+        </aside>
+      )}
+
+      <SisterScale
+        title={layer === 'wave_period' ? 's' : 'm'}
+        description={layer === 'wave_period' ? 'Wave period (s)' : 'Wave height (m)'}
+        cells={layer === 'wave_period' ? PERIOD_CELLS : WAVE_CELLS}
+      />
+
+      <section className="season-dock" aria-label="Marine forecast timeline">
+        <div className="season-slider-row">
+          <div className="season-period-label">
+            <span>+{forecastHour}h</span>
+            <small>GFS-Wave 0.25° {manifest?.run ? `· ${manifest.run.slice(0, 8)}` : ''}</small>
+          </div>
+          {manifest && manifest.hours.length > 1 && (
+            <input
+              type="range"
+              className="season-slider"
+              min={0}
+              max={manifest.hours.length - 1}
+              step={1}
+              value={hourIdx}
+              onChange={(e) => setHourIdx(Number(e.target.value))}
+              aria-label="Forecast hour"
+            />
+          )}
+        </div>
+      </section>
+
+      {drawer === 'layers' && (
+        <div className="drawer-backdrop">
+          <aside className="drawer-sheet season-drawer" aria-label={t('layers')}>
+            <div className="drawer-handle" />
+            <div className="season-drawer-head">
+              <h3>{t('layers')}</h3>
+              <button type="button" className="icon-btn" onClick={() => setDrawer('none')}>
+                <Icon name="close" size={18} />
+              </button>
+            </div>
+            <div className="season-field">
+              <div className="season-layer-grid">
+                {(
+                  [
+                    ['wave_height', 'wave', 'Significant Wave Height', 'GFS-Wave 0.25°'],
+                    ['swell_height', 'swell', 'Primary Swell Height', 'GFS-Wave 0.25°'],
+                    ['wave_period', 'period', 'Peak Wave Period', 'GFS-Wave 0.25°'],
+                  ] as const
+                ).map(([id, icon, label, src]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`season-layer-tile ${layer === id ? 'active' : ''}`}
+                    onClick={() => {
+                      setLayer(id);
+                      setDrawer('none');
+                    }}
+                  >
+                    <Icon name={icon} size={18} />
+                    <span className="season-layer-text">
+                      <span>{label}</span>
+                      <small className="season-layer-src">{src}</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      <SisterSavedDrawer
+        open={drawer === 'saved'}
+        favorites={favorites}
+        onSelect={(loc) => {
+          const next: Place = { lat: loc.lat, lon: loc.lon, label: loc.name, subtitle: loc.subtitle };
+          setPlace(next);
+          saveHome(next);
+          mapInstance?.easeTo({ center: [loc.lon, loc.lat], zoom: 5.0, duration: 600 });
+        }}
+        onRemove={(loc) => {
+          const next = toggleFavorite(favorites, loc);
+          setFavorites(next);
+          saveFavorites(next);
+        }}
+        onImport={(incoming) => {
+          const next = mergeFavorites(favorites, incoming);
+          setFavorites(next);
+          saveFavorites(next);
+        }}
+        onClose={() => setDrawer('none')}
+      />
+
+      <SisterSettingsDrawer
+        open={drawer === 'settings'}
+        appId="ocean"
+        appName="The Ocean, Probably"
+        subtitle="Currents, Surf & Marine"
+        settings={settings}
+        showShortcuts={mouse}
+        shortcuts={[{ keys: ['Esc'], label: t('close') }]}
+        sources={OCEAN_SOURCES}
+        onUpdate={updateSettings}
+        onClose={() => setDrawer('none')}
+      />
+    </div>
+  );
+}

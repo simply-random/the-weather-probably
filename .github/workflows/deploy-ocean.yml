@@ -1,0 +1,45 @@
+name: Deploy The Ocean, Probably to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ocean/**'
+      - 'shared/**'
+      - 'hub/apps.ts'
+      - 'src/**'
+      - 'season/Season.css'
+      - 'vite.ocean.config.ts'
+      - 'package.json'
+      - '.github/workflows/deploy-ocean.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:ocean
+      - name: Create the Pages project if it does not exist
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          projects=$(npx --yes wrangler@4 pages project list)
+          if ! grep -qF the-ocean-probably.pages.dev <<< "$projects"; then
+            npx --yes wrangler@4 pages project create the-ocean-probably --production-branch=main
+          fi
+      - name: Deploy the app
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy dist-ocean --project-name=the-ocean-probably --branch=main

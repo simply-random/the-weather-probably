@@ -1,0 +1,10 @@
+{
+  "name": "The Ground, Probably",
+  "short_name": "Ground",
+  "description": "Free public real-time earthquakes, volcanoes, wildfires, and river flood hazards map",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -15,5 +15,5 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false
   },
-  "include": ["src", "season", "climate", "notify", "site"]
+  "include": ["src", "season", "climate", "hub", "shared", "sky", "ocean", "air", "ground", "trip", "notify", "site"]
 }
