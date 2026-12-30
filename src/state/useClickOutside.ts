@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 const DRAG_PX = 6;
 /** A second click within this time makes it a double click, which zooms the map. */
 const DOUBLE_CLICK_MS = 300;
-/** The panel itself, and the buttons that open and close one. */
+const MAP_SEL = '.map-container, .map-stage';
 const INSIDE = '.drawer-sheet, .action-rail, .fav-fab, .pin-models';
 
 /** Close the open panel on a click elsewhere, but let the map behind it be dragged and zoomed. */
@@ -30,8 +30,8 @@ export function useClickOutside(open: boolean, onClose: () => void): void {
       if (target.closest(INSIDE)) return;
       const dragged = Math.hypot(e.clientX - from.x, e.clientY - from.y) > DRAG_PX;
       // A drag that ends on the panel counts as a click on what is behind both
-      if (dragged && !target.closest('.map-container')) return;
-      if (!target.closest('.map-container') || target.closest('.maplibregl-ctrl')) {
+      if (dragged && !target.closest(MAP_SEL)) return;
+      if (!target.closest(MAP_SEL) || target.closest('.maplibregl-ctrl')) {
         close.current();
         return;
       }

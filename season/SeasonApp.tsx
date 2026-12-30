@@ -2,6 +2,7 @@ import type { FeatureCollection } from 'geojson';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TopBar } from '../src/components/TopBar';
 import { formatCoords } from '../src/i18n';
+import { useClickOutside } from '../src/state/useClickOutside';
 import { useTheme } from '../src/state/useTheme';
 import type { CityResult } from '../src/weather/citySearch';
 import {
@@ -529,15 +530,17 @@ export function SeasonApp() {
   const ensoHint = place ? ensoContextNote(ensoStatus, place.lat, place.lon, ensoCompGrid) : null;
   const vortexHint = place ? polarVortexContextNote(polarVortex, place.lat) : null;
 
+  useClickOutside(drawer !== 'none', () => setDrawer('none'));
+
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${drawer !== 'none' ? 'drawer-open' : ''}`}>
       <div ref={mapContainerRef} className="map-stage" />
 
       <TopBar
         searchRef={searchRef}
         favoriteCount={favorites.length}
         onPick={handlePickCity}
-        onOpenFavorites={() => setDrawer('saved')}
+        onOpenFavorites={() => setDrawer((d) => (d === 'saved' ? 'none' : 'saved'))}
         onLocate={handleLocate}
       />
 

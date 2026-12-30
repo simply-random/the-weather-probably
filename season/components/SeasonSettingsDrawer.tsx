@@ -15,8 +15,9 @@ export function SeasonSettingsDrawer({ open, settings, onUpdate, onClose }: Seas
   if (!open) return null;
 
   return (
-    <div className="season-drawer-backdrop" onClick={onClose}>
-      <aside className="season-drawer" onClick={(e) => e.stopPropagation()} aria-label={st('settings')}>
+    <div className="drawer-backdrop">
+      <aside className="drawer-sheet season-drawer" aria-label={st('settings')}>
+        <div className="drawer-handle" />
         <div className="season-drawer-head">
           <SeasonBrand />
           <button type="button" className="icon-btn" onClick={onClose} aria-label={st('close')}>

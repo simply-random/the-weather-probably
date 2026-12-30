@@ -63,8 +63,9 @@ export function SeasonSavedDrawer({
   };
 
   return (
-    <div className="season-drawer-backdrop" onClick={onClose}>
-      <aside className="season-drawer" onClick={(e) => e.stopPropagation()} aria-label={st('savedPlaces')}>
+    <div className="drawer-backdrop drawer-left">
+      <aside className="drawer-sheet season-drawer" aria-label={st('savedPlaces')}>
+        <div className="drawer-handle" />
         <div className="season-drawer-head">
           <h3>{st('savedPlaces')}</h3>
           <button type="button" className="icon-btn" onClick={onClose} aria-label={st('close')}>

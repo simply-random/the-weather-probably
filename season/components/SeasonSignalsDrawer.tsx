@@ -58,8 +58,9 @@ export function SeasonSignalsDrawer({
   const fmtAnom = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(2)} M km²`;
 
   return (
-    <div className="season-drawer-backdrop" onClick={onClose}>
-      <aside className="season-drawer" onClick={(e) => e.stopPropagation()} aria-label={st('signals')}>
+    <div className="drawer-backdrop">
+      <aside className="drawer-sheet drawer-tall season-drawer" aria-label={st('signals')}>
+        <div className="drawer-handle" />
         <div className="season-drawer-head">
           <h3>{st('signals')}</h3>
           <button type="button" className="icon-btn" onClick={onClose} aria-label={st('close')}>
