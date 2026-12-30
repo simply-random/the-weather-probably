@@ -1,5 +1,4 @@
 import { Fragment, useRef } from 'react';
-import { HUB_APPS, HUB_APP_URL } from '../hub/apps';
 import { Icon } from '../src/components/Icon';
 import { SegGroup } from '../src/components/SettingsDrawer';
 import { isLanguageSetting, LANGUAGES, t } from '../src/i18n';
@@ -115,22 +114,6 @@ export function SisterSettingsDrawer({
                 </option>
               ))}
             </select>
-          </div>
-
-          <div className="setting-block">
-            <label>Probably Suite</label>
-            <div className="sister-links">
-              <a className="sister-link" href={HUB_APP_URL} target="_blank" rel="noreferrer">
-                <span>All Apps (Probably Hub)</span>
-                <Icon name="chevron" size={16} />
-              </a>
-              {HUB_APPS.filter((a) => a.id !== appId).map((a) => (
-                <a key={a.id} className="sister-link" href={a.url} target="_blank" rel="noreferrer">
-                  <span>{a.name}</span>
-                  <Icon name="chevron" size={16} />
-                </a>
-              ))}
-            </div>
           </div>
 
           <div className="brand">
