@@ -32,7 +32,7 @@ export interface PlaceHistory {
 
 export type HistoryWindow = 1 | 3 | 5 | 10 | 20 | 30;
 export type HistorySpan = 'month' | 'season';
-export type HistoryMapMode = 'single' | 'avg' | 'diff';
+export type HistoryMapMode = 'single' | 'avg' | 'diff' | 'analog';
 
 export interface HistoryViewState {
   active: boolean;
@@ -341,9 +341,18 @@ export async function computeHistoryMapGrid(
   state: HistoryViewState,
   cache: Map<string, Float32Array>,
   signal?: AbortSignal,
+  analogYears?: number[],
 ): Promise<Float32Array | null> {
   const availYears = availableYearsForWindow(manifest, state.month, state.span);
   if (availYears.length === 0) return null;
+
+  if (state.mode === 'analog') {
+    const picked = (analogYears ?? []).filter((y) => availYears.includes(y));
+    const useYears = picked.length > 0 ? picked : availYears.slice(-5);
+    const allYms = useYears.flatMap((y) => monthsForYearWindow(y, state.month, state.span));
+    const grids = await fetchMonthsBounded(baseUrl, manifest, variable, allYms, cache, signal);
+    return averageGrids(grids);
+  }
 
   if (state.mode === 'single') {
     const y = availYears.includes(state.year) ? state.year : availYears[availYears.length - 1];

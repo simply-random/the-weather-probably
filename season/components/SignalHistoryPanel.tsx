@@ -15,8 +15,10 @@ interface SignalHistoryPanelProps {
   span: HistorySpan;
   windowYears: HistoryWindow;
   selectedYear: number | null;
+  analogYears: number[];
   onWindowYears: (w: HistoryWindow) => void;
   onPickYear: (year: number) => void;
+  onOpenAnalogs: () => void;
 }
 
 interface SignalSpec {
@@ -221,8 +223,10 @@ export function SignalHistoryPanel({
   span,
   windowYears,
   selectedYear,
+  analogYears,
   onWindowYears,
   onPickYear,
+  onOpenAnalogs,
 }: SignalHistoryPanelProps) {
   if (!data) {
     return <p className="season-note">{st('historyUnavailable')}</p>;
@@ -250,6 +254,17 @@ export function SignalHistoryPanel({
           ))}
         </div>
       </div>
+
+      {analogYears.length > 0 && (
+        <div className="season-analog-banner">
+          <span>
+            <strong>Years like this:</strong> {analogYears.slice(0, 5).join(', ')}
+          </span>
+          <button type="button" className="season-history-pill active" onClick={onOpenAnalogs}>
+            View map
+          </button>
+        </div>
+      )}
 
       {SIGNAL_SPECS.map((spec) => (
         <SignalBarRow

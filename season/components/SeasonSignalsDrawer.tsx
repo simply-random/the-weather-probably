@@ -35,8 +35,10 @@ interface SeasonSignalsDrawerProps {
   historySpan: HistorySpan;
   historyWindow: HistoryWindow;
   historySelectedYear: number | null;
+  analogYears: number[];
   onHistoryWindow: (w: HistoryWindow) => void;
   onPickHistoryYear: (year: number) => void;
+  onOpenAnalogs: () => void;
   onClose: () => void;
 }
 
@@ -56,8 +58,10 @@ export function SeasonSignalsDrawer({
   historySpan,
   historyWindow,
   historySelectedYear,
+  analogYears,
   onHistoryWindow,
   onPickHistoryYear,
+  onOpenAnalogs,
   onClose,
 }: SeasonSignalsDrawerProps) {
   const [tab, setTab] = useState<'now' | 'history'>(historyActive ? 'history' : 'now');
@@ -109,8 +113,10 @@ export function SeasonSignalsDrawer({
             span={historySpan}
             windowYears={historyWindow}
             selectedYear={historySelectedYear}
+            analogYears={analogYears}
             onWindowYears={onHistoryWindow}
             onPickYear={onPickHistoryYear}
+            onOpenAnalogs={onOpenAnalogs}
           />
         ) : (
           <>

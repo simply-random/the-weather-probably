@@ -12,6 +12,7 @@ import { st } from '../i18n';
 interface SeasonHistoryDockProps {
   manifest: HistoryManifest | null;
   state: HistoryViewState;
+  analogYears: number[];
   loading: boolean;
   onChange: (patch: Partial<HistoryViewState>) => void;
   onExit: () => void;
@@ -20,7 +21,7 @@ interface SeasonHistoryDockProps {
 const WINDOWS: readonly HistoryWindow[] = [1, 3, 5, 10, 20, 30];
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-export function SeasonHistoryDock({ manifest, state, loading, onChange, onExit }: SeasonHistoryDockProps) {
+export function SeasonHistoryDock({ manifest, state, analogYears, loading, onChange, onExit }: SeasonHistoryDockProps) {
   const availYears = manifest ? availableYearsForWindow(manifest, state.month, state.span) : [];
   const minYear = availYears[0] ?? 1997;
   const maxYear = availYears[availYears.length - 1] ?? new Date().getUTCFullYear() - 1;
@@ -61,6 +62,17 @@ export function SeasonHistoryDock({ manifest, state, loading, onChange, onExit }
           >
             {st('historyModeDiff')}
           </button>
+          {analogYears.length > 0 && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={state.mode === 'analog'}
+              className={`season-hdock-pill ${state.mode === 'analog' ? 'active' : ''}`}
+              onClick={() => setMode('analog')}
+            >
+              Analogs
+            </button>
+          )}
         </div>
 
         <div className="season-hdock-window">
@@ -138,6 +150,13 @@ export function SeasonHistoryDock({ manifest, state, loading, onChange, onExit }
                 </button>
               ))}
             </div>
+          </div>
+        ) : state.mode === 'analog' ? (
+          <div className="season-hdock-avg-row">
+            <span className="season-hdock-label">
+              Years like this ({analogYears.slice(0, 5).join(', ')}) · {formatHistoryWindowLabel(state.month, state.span)} · Copernicus {manifest.source}
+              {loading ? ' …' : ''}
+            </span>
           </div>
         ) : (
           <div className="season-hdock-diff-row">

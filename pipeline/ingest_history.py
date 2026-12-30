@@ -173,6 +173,111 @@ def write_history_archive(
     return manifest
 
 
+REGIONS = [
+    ('global', 'Global', -90.0, 90.0, 0.0, 360.0),
+    ('na', 'North America', 15.0, 72.0, 190.0, 305.0),
+    ('eu', 'Europe', 35.0, 72.0, 350.0, 45.0),
+    ('asia', 'Asia', 5.0, 70.0, 60.0, 150.0),
+    ('tropics', 'Tropics', -23.0, 23.0, 0.0, 360.0),
+    ('sh', 'Southern Hemisphere', -65.0, -15.0, 0.0, 360.0),
+]
+
+
+def score_forecast_vs_actual(fcst_signed_prob: np.ndarray, actual_anom: np.ndarray, threshold: float = 40.0) -> Dict[str, Any]:
+    """Compute hit rate (% where forecast favored >= threshold and matched observed sign) per region."""
+    lats = np.linspace(90.0, -90.0, 181, dtype=np.float32)[:, None]
+    lons = np.linspace(0.0, 359.0, 360, dtype=np.float32)[None, :]
+    weights = np.cos(np.deg2rad(lats)).astype(np.float32)
+
+    valid = np.isfinite(fcst_signed_prob) & np.isfinite(actual_anom) & (np.abs(fcst_signed_prob) >= threshold) & (actual_anom != 0)
+    hit = ((fcst_signed_prob > 0) & (actual_anom > 0)) | ((fcst_signed_prob < 0) & (actual_anom < 0))
+
+    out: Dict[str, Any] = {}
+    for rid, label, lat0, lat1, lon0, lon1 in REGIONS:
+        lat_m = (lats >= lat0) & (lats <= lat1)
+        lon_m = (lons >= lon0) | (lons <= lon1) if lon0 > lon1 else (lons >= lon0) & (lons <= lon1)
+        mask = valid & lat_m & lon_m
+        w_tot = float(np.sum(np.where(mask, weights, 0.0)))
+        if w_tot <= 0:
+            continue
+        w_hit = float(np.sum(np.where(mask & hit, weights, 0.0)))
+        out[rid] = {'label': label, 'hitPct': int(round((w_hit / w_tot) * 100.0)), 'coveragePct': int(round((np.sum(mask) / max(1, np.sum(lat_m & lon_m))) * 100.0))}
+    return out
+
+
+def update_verification(
+    out_dir: Path,
+    months: List[Tuple[int, int]],
+    temp_anoms: List[np.ndarray],
+    precip_anoms: List[np.ndarray],
+    seasonal_url: str = 'https://theseasonprobably-seasonal.pages.dev',
+    prev_history_url: str = 'https://theseasonprobably-history.pages.dev',
+) -> Optional[Dict[str, Any]]:
+    """Archive current M1 forecast snapshot and score any completed month against ERA5 actuals."""
+    root = out_dir / 'history' / 'era5'
+    snap_dir = root / 'snapshots'
+    snap_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. Load previous verification.json if available
+    existing_periods: List[Dict[str, Any]] = []
+    try:
+        raw_prev = ig.http_get_bytes(f'{prev_history_url.rstrip("/")}/history/era5/verification.json', timeout=15, retries=2)
+        if not raw_prev.lstrip()[:10].lower().startswith((b'<!doctype', b'<html')):
+            existing_periods = json.loads(raw_prev.decode('utf-8')).get('periods', [])
+    except Exception:
+        pass
+
+    # 2. Archive current live M1 forecast snapshot for future scoring
+    try:
+        latest = json.loads(ig.http_get_bytes(f'{seasonal_url.rstrip("/")}/longrange/cfs/latest.json', timeout=15, retries=2).decode('utf-8'))
+        man = json.loads(ig.http_get_bytes(f'{seasonal_url.rstrip("/")}/{latest["manifest"]}', timeout=15, retries=2).decode('utf-8'))
+        m1 = next((p for p in man.get('periods', []) if p.get('id') == 'm1'), None)
+        if m1 and m1.get('start'):
+            target_ym = m1['start'][:7]
+            for var in ('temp', 'precip'):
+                grid_url = f'{seasonal_url.rstrip("/")}/longrange/{man["model"]}/{man["run"]}/{var}/m1.i16.gz'
+                raw_g = ig.http_get_bytes(grid_url, timeout=20, retries=2)
+                (snap_dir / f'{target_ym}_{var}.i16.gz').write_bytes(raw_g)
+    except Exception as exc:
+        print(f'::warning::Could not archive M1 snapshot for verification: {exc}')
+
+    # 3. Score the latest completed ERA5 months that have archived snapshots
+    by_ym = {f'{y:04d}-{m:02d}': (t, p) for (y, m), t, p in zip(months, temp_anoms, precip_anoms)}
+    seen = {p.get('ym') for p in existing_periods}
+    for ym in sorted(by_ym.keys())[-6:]:
+        if ym in seen:
+            continue
+        t_snap = snap_dir / f'{ym}_temp.i16.gz'
+        p_snap = snap_dir / f'{ym}_precip.i16.gz'
+        for var, dest in (('temp', t_snap), ('precip', p_snap)):
+            if not dest.is_file():
+                try:
+                    raw = ig.http_get_bytes(f'{prev_history_url.rstrip("/")}/history/era5/snapshots/{ym}_{var}.i16.gz', timeout=15, retries=1)
+                    if not raw.lstrip()[:10].lower().startswith((b'<!doctype', b'<html')):
+                        dest.write_bytes(raw)
+                except Exception:
+                    pass
+        if t_snap.is_file() and p_snap.is_file():
+            fc_t = ilr.decode_i16_gz(t_snap.read_bytes(), 360, 181, lm.PROB_SCALE)
+            fc_p = ilr.decode_i16_gz(p_snap.read_bytes(), 360, 181, lm.PROB_SCALE)
+            act_t, act_p = by_ym[ym]
+            existing_periods.append({
+                'ym': ym,
+                'model': 'CFSv2 M1',
+                'temp': score_forecast_vs_actual(fc_t, act_t),
+                'precip': score_forecast_vs_actual(fc_p, act_p),
+            })
+
+    existing_periods = sorted(existing_periods, key=lambda x: x.get('ym', ''))[-12:]
+    payload = {
+        'updated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'source': 'CFSv2 M1 vs Copernicus ERA5',
+        'periods': existing_periods,
+    }
+    (root / 'verification.json').write_text(json.dumps(payload, separators=(',', ':')) + '\n', encoding='utf-8')
+    return payload
+
+
 def write_synthetic_history(out_dir: Path, years: int = 30) -> Dict[str, Any]:
     """Generate a realistic synthetic 30-year monthly archive for local dev & smoke tests."""
     now = dt.datetime.now(dt.timezone.utc)
@@ -210,7 +315,23 @@ def write_synthetic_history(out_dir: Path, years: int = 30) -> Dict[str, Any]:
             temp_anoms.append(t_arr)
             precip_anoms.append(p_arr)
 
-    return write_history_archive(out_dir, months, temp_anoms, precip_anoms, oni, source='ERA5-synthetic')
+    manifest = write_history_archive(out_dir, months, temp_anoms, precip_anoms, oni, source='ERA5-synthetic')
+    # Write synthetic verification entry for the most recent month
+    last_ym = manifest['months'][-1]
+    ver = {
+        'updated': manifest['updated'],
+        'source': 'CFSv2 M1 vs ERA5 (synthetic)',
+        'periods': [
+            {
+                'ym': last_ym,
+                'model': 'CFSv2 M1',
+                'temp': score_forecast_vs_actual(np.clip(temp_anoms[-1] * 25.0, -90, 90), temp_anoms[-1]),
+                'precip': score_forecast_vs_actual(np.clip(precip_anoms[-1] * 1.4, -90, 90), precip_anoms[-1]),
+            },
+        ],
+    }
+    (out_dir / 'history' / 'era5' / 'verification.json').write_text(json.dumps(ver, separators=(',', ':')) + '\n', encoding='utf-8')
+    return manifest
 
 
 def fetch_era5_monthly(api_key: str, start_year: int, end_year: int) -> Dict[Tuple[str, int, int], np.ndarray]:
@@ -300,6 +421,7 @@ def run_self_test() -> None:
         assert decoded_t.shape == (181, 360)
         assert np.nanmax(np.abs(decoded_t)) > 0.5
         assert (root / 'history' / 'era5' / 'points' / '0_0.i16.gz').is_file()
+        assert (root / 'history' / 'era5' / 'verification.json').is_file()
     print('ingest_history self-test passed.')
 
 
@@ -339,6 +461,7 @@ def main() -> None:
     temp_anoms, precip_anoms = compute_monthly_anomalies(grids, months_avail)
     oni = fetch_oni_series()
     manifest = write_history_archive(args.out_dir, months_avail, temp_anoms, precip_anoms, oni, source='ERA5')
+    update_verification(args.out_dir, months_avail, temp_anoms, precip_anoms)
     print(f'Published ERA5 history {manifest["startYear"]}-{manifest["endYear"]} ({len(months_avail)} months) -> {args.out_dir}')
 
 

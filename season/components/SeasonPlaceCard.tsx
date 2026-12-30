@@ -11,9 +11,12 @@ import {
   type TercileOutlook,
 } from '../data/client';
 import { DROUGHT_NAMES } from '../data/context';
+import type { RiskTrajectory } from '../data/briefing';
 import type { HistoryManifest, HistorySpan, HistoryWindow, PlaceHistory } from '../data/history';
 import { chipTint } from '../data/ramps';
 import { skillSentence } from '../data/skill';
+import type { VerificationPeriod } from '../data/verification';
+import { regionIdForCoords } from '../data/verification';
 import { st } from '../i18n';
 import { PERIODS, WEATHER_APP_URL, type SeasonVar } from '../types';
 import { PastYearsChart } from './PastYearsChart';
@@ -32,6 +35,10 @@ interface SeasonPlaceCardProps {
   droughtLevel: number | null;
   ensoHint: string | null;
   vortexHint: string | null;
+  briefing: string | null;
+  riskTrajectory: RiskTrajectory | null;
+  analogYears: number[];
+  verification: VerificationPeriod | null;
   history: PlaceHistory | null;
   historyManifest: HistoryManifest | null;
   historyActive: boolean;
@@ -117,6 +124,10 @@ export function SeasonPlaceCard({
   droughtLevel,
   ensoHint,
   vortexHint,
+  briefing,
+  riskTrajectory,
+  analogYears,
+  verification,
   history,
   historyManifest,
   historyActive,
@@ -217,6 +228,15 @@ export function SeasonPlaceCard({
         </p>
       )}
 
+      {briefing && <p className="season-briefing">{briefing}</p>}
+
+      {riskTrajectory && (
+        <div className={`season-risk-pill ${riskTrajectory.kind}`}>
+          <strong>{riskTrajectory.title}</strong>
+          <span>{riskTrajectory.detail}</span>
+        </div>
+      )}
+
       {droughtLevel !== null && (
         <div className="season-drought-pill">
           {st('droughtNow', { level: DROUGHT_NAMES[droughtLevel] ?? `D${droughtLevel}` })}
@@ -255,6 +275,7 @@ export function SeasonPlaceCard({
           span={historySpan}
           windowYears={historyWindow}
           selectedYear={historySelectedYear}
+          analogYears={analogYears}
           onWindowYears={onHistoryWindow}
           onPickYear={onPickHistoryYear}
         />
@@ -284,6 +305,21 @@ export function SeasonPlaceCard({
       <p className="season-note">
         <strong>{st('howSure')}:</strong>{' '}
         {skillRpss !== null && Number.isFinite(skillRpss) ? skillSentence(skillRpss) : st('howSureFallback')}
+        {verification && (() => {
+          const rid = regionIdForCoords(place.lat, place.lon);
+          const ts = verification.temp[rid] ?? verification.temp.global;
+          const ps = verification.precip[rid] ?? verification.precip.global;
+          if (!ts && !ps) return null;
+          return (
+            <>
+              {' '}
+              Last check ({verification.ym}, {(ts ?? ps).label}):{' '}
+              {ts ? `Temp ${ts.hitPct}% right` : ''}
+              {ts && ps ? ' · ' : ''}
+              {ps ? `Rain & snow ${ps.hitPct}% right` : ''}.
+            </>
+          );
+        })()}
       </p>
 
       <a className="season-link" href={weatherHref} target="_blank" rel="noreferrer">

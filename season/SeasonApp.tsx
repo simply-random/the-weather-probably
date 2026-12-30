@@ -1,5 +1,5 @@
 import type { FeatureCollection } from 'geojson';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HoverReadout } from '../src/components/HoverReadout';
 import { TopBar } from '../src/components/TopBar';
 import { formatCoords } from '../src/i18n';
@@ -26,9 +26,11 @@ import { SeasonHistoryDock } from './components/SeasonHistoryDock';
 import { SeasonLayersDrawer, SEASON_LAYER_META, type SeasonMapLayer } from './components/SeasonLayersDrawer';
 import { SeasonLegend } from './components/SeasonLegend';
 import { SeasonPlaceCard } from './components/SeasonPlaceCard';
-import { SeasonSavedDrawer, type SavedPlaceChip } from './components/SeasonSavedDrawer';
+import { SeasonSavedDrawer, type SavedCompareEntry, type SavedPlaceChip } from './components/SeasonSavedDrawer';
 import { SeasonSettingsDrawer } from './components/SeasonSettingsDrawer';
 import { SeasonSignalsDrawer } from './components/SeasonSignalsDrawer';
+import { findAnalogYears } from './data/analogs';
+import { buildRiskTrajectory, buildSeasonalBriefing } from './data/briefing';
 import {
   fetchEnsoPlume,
   fetchLongrangeField,
@@ -51,6 +53,7 @@ import {
 } from './data/context';
 import {
   availableYearsForWindow,
+  buildPlaceYearSeries,
   computeHistoryMapGrid,
   fetchHistoryManifest,
   fetchPlaceHistory,
@@ -59,6 +62,7 @@ import {
   type PlaceHistory,
 } from './data/history';
 import { chipTint, type SeasonRampKind } from './data/ramps';
+import { fetchVerification, type VerificationData } from './data/verification';
 import {
   fetchAoNao,
   fetchCpcOutlooks,
@@ -151,7 +155,11 @@ export function SeasonApp() {
   const [activeSkillGrid, setActiveSkillGrid] = useState<Float32Array | null>(null);
   const [normalTempGrid, setNormalTempGrid] = useState<Float32Array | null>(null);
   const [ensoCompGrid, setEnsoCompGrid] = useState<Float32Array | null>(null);
+  const [soilGrid, setSoilGrid] = useState<Float32Array | null>(null);
+  const [past30Grid, setPast30Grid] = useState<Float32Array | null>(null);
+  const [verification, setVerification] = useState<VerificationData | null>(null);
   const [savedSummaries, setSavedSummaries] = useState<Record<string, SavedPlaceChip>>({});
+  const [savedCompare, setSavedCompare] = useState<Record<string, SavedCompareEntry>>({});
 
   // Signals state
   const [ensoStatus, setEnsoStatus] = useState<EnsoStatusData | null>(null);
@@ -235,6 +243,9 @@ export function SeasonApp() {
     fetchUsdm(ac.signal).then((d) => !ac.signal.aborted && d && setUsdm(d));
     fetchCpcOutlooks(ac.signal).then((d) => !ac.signal.aborted && d && setCpcOutlooks(d));
     fetchSignalHistory(ac.signal).then((d) => !ac.signal.aborted && d && setSignalHistory(d));
+    fetchVerification(ac.signal).then((d) => !ac.signal.aborted && d && setVerification(d));
+    fetchSignalGrid('soil', ac.signal).then((g) => !ac.signal.aborted && g && setSoilGrid(g));
+    fetchSignalGrid('past30', ac.signal).then((g) => !ac.signal.aborted && g && setPast30Grid(g));
     return () => ac.abort();
   }, []);
 
@@ -411,32 +422,81 @@ export function SeasonApp() {
     return () => ac.abort();
   }, [ensoStatus?.nino34Ssta, currentSeason]);
 
-  // Populate Saved Places outlook chips when Saved drawer is open
+  // Populate Saved Places outlook chips & side-by-side comparison data when Saved drawer is open
   useEffect(() => {
-    if (drawer !== 'saved' || !activeRun || !favorites.length) return;
+    if (drawer !== 'saved' || !favorites.length) return;
     const ac = new AbortController();
     Promise.all(
       favorites.map(async (loc) => {
-        const out = await fetchPlaceOutlook(activeRun.baseUrl, activeRun.manifest, loc.lon, loc.lat, ac.signal);
-        const o = out?.[activePeriod.id]?.[variable];
-        if (!o) return null;
-        const pNear = 100 - o.pBelow - o.pAbove;
-        let text = st('equalChances');
-        if (o.pAbove >= 40 && o.pAbove >= o.pBelow && o.pAbove >= pNear) {
-          text = `${variable === 'temp' ? st('warmer') : st('wetter')} ${Math.round(o.pAbove / 5) * 5}%`;
-        } else if (o.pBelow >= 40 && o.pBelow > o.pAbove && o.pBelow >= pNear) {
-          text = `${variable === 'temp' ? st('colder') : st('drier')} ${Math.round(o.pBelow / 5) * 5}%`;
+        const [cfsP, c3sP, s2sP, histP] = await Promise.all([
+          cfsRun ? fetchPlaceOutlook(cfsRun.baseUrl, cfsRun.manifest, loc.lon, loc.lat, ac.signal) : Promise.resolve(null),
+          c3sRun ? fetchPlaceOutlook(c3sRun.baseUrl, c3sRun.manifest, loc.lon, loc.lat, ac.signal) : Promise.resolve(null),
+          s2sRun ? fetchPlaceOutlook(s2sRun.baseUrl, s2sRun.manifest, loc.lon, loc.lat, ac.signal) : Promise.resolve(null),
+          historyRun ? fetchPlaceHistory(historyRun.baseUrl, historyRun.manifest, loc.lon, loc.lat, ac.signal) : Promise.resolve(null),
+        ]);
+        const merged: PlacePeriodOutlooks = {};
+        if (cfsP) Object.assign(merged, cfsP);
+        if (c3sP) Object.assign(merged, c3sP);
+        if (s2sP) Object.assign(merged, s2sP);
+        const outlooks = Object.keys(merged).length > 0 ? merged : null;
+
+        let chip: SavedPlaceChip | null = null;
+        const o = outlooks?.[activePeriod.id]?.[variable];
+        if (o) {
+          const pNear = 100 - o.pBelow - o.pAbove;
+          let text = st('equalChances');
+          if (o.pAbove >= 40 && o.pAbove >= o.pBelow && o.pAbove >= pNear) {
+            text = `${variable === 'temp' ? st('warmer') : st('wetter')} ${Math.round(o.pAbove / 5) * 5}%`;
+          } else if (o.pBelow >= 40 && o.pBelow > o.pAbove && o.pBelow >= pNear) {
+            text = `${variable === 'temp' ? st('colder') : st('drier')} ${Math.round(o.pBelow / 5) * 5}%`;
+          }
+          chip = { text, color: chipTint(variable, o.pBelow, o.pAbove) };
         }
-        return [loc.id, { text, color: chipTint(variable, o.pBelow, o.pAbove) }] as const;
+
+        const span = activePeriod.group === 'seasonal' ? 'season' : 'month';
+        const histSummary =
+          histP && historyRun
+            ? buildPlaceYearSeries(histP, historyRun.manifest, 'temp', targetMonth, span, 10)
+            : null;
+        const cmp: SavedCompareEntry = {
+          outlooks,
+          histMeanC: histSummary?.mean ?? null,
+          histTrendDecadeC: histSummary?.trendPerDecade ?? null,
+        };
+        return [loc.id, chip, cmp] as const;
       }),
     ).then((entries) => {
       if (ac.signal.aborted) return;
-      const next: Record<string, SavedPlaceChip> = {};
-      for (const e of entries) if (e) next[e[0]] = e[1];
-      setSavedSummaries(next);
+      const nextChips: Record<string, SavedPlaceChip> = {};
+      const nextCmp: Record<string, SavedCompareEntry> = {};
+      for (const [id, chip, cmp] of entries) {
+        if (chip) nextChips[id] = chip;
+        nextCmp[id] = cmp;
+      }
+      setSavedSummaries(nextChips);
+      setSavedCompare(nextCmp);
     });
     return () => ac.abort();
-  }, [drawer, activeRun, favorites, activePeriod.id, variable]);
+  }, [drawer, s2sRun, c3sRun, cfsRun, historyRun, favorites, activePeriod.id, activePeriod.group, targetMonth, variable]);
+
+  const historyMonthActive = historyView.active ? historyView.month : targetMonth;
+  const historySpanActive = historyView.active
+    ? historyView.span
+    : activePeriod.group === 'seasonal'
+      ? 'season'
+      : 'month';
+
+  const analogYears = useMemo(
+    () =>
+      findAnalogYears(
+        signalHistory,
+        { ensoStatus, aoNao, teleconnections },
+        historyMonthActive,
+        historySpanActive,
+        { maxYears: 5 },
+      ).map((a) => a.year),
+    [signalHistory, ensoStatus, aoNao, teleconnections, historyMonthActive, historySpanActive],
+  );
 
   // Render active map layer + GeoJSON overlays
   useEffect(() => {
@@ -476,6 +536,7 @@ export function SeasonApp() {
         historyView,
         fieldCacheRef.current,
         ac.signal,
+        analogYears,
       )
         .then((values) => {
           if (ac.signal.aborted) return;
@@ -530,7 +591,7 @@ export function SeasonApp() {
         }
       });
     return () => ac.abort();
-  }, [activeRun, variable, mapLayer, activePeriod.id, activeSkillGrid, showUsdm, showCpc, usdm, cpcOutlooks, historyView, historyRun]);
+  }, [activeRun, variable, mapLayer, activePeriod.id, activeSkillGrid, showUsdm, showCpc, usdm, cpcOutlooks, historyView, historyRun, analogYears]);
 
   // Fetch 30-year point history for the selected place
   useEffect(() => {
@@ -651,6 +712,42 @@ export function SeasonApp() {
   const droughtLevel = place ? droughtAtPoint(usdm, place.lon, place.lat) : null;
   const ensoHint = place ? ensoContextNote(ensoStatus, place.lat, place.lon, ensoCompGrid) : null;
   const vortexHint = place ? polarVortexContextNote(polarVortex, place.lat) : null;
+  const placeTempHistory10 = useMemo(
+    () =>
+      placeHistory && historyRun
+        ? buildPlaceYearSeries(placeHistory, historyRun.manifest, 'temp', historyMonthActive, historySpanActive, 10)
+        : null,
+    [placeHistory, historyRun, historyMonthActive, historySpanActive],
+  );
+  const placeBriefing = useMemo(() => {
+    const po = placeOutlooks?.[activePeriod.id];
+    if (!po) return null;
+    return buildSeasonalBriefing({
+      periodLabel: activePeriod.label(),
+      temp: po.temp,
+      precip: po.precip,
+      tempUnit: settings.temp,
+      modelAgreement,
+      tempHistory: placeTempHistory10,
+      analogYears,
+    });
+  }, [placeOutlooks, activePeriod, settings.temp, modelAgreement, placeTempHistory10, analogYears]);
+  const placeRiskTrajectory = useMemo(() => {
+    const po = placeOutlooks?.[activePeriod.id];
+    if (!place || !po) return null;
+    const soilVal = soilGrid ? sampleField(soilGrid, SIGNAL_GRID, place.lon, place.lat) : NaN;
+    const p30Val = past30Grid ? sampleField(past30Grid, SIGNAL_GRID, place.lon, place.lat) : NaN;
+    return buildRiskTrajectory({
+      droughtLevel,
+      soilAnomMm: Number.isFinite(soilVal) ? soilVal : null,
+      past30TempC: Number.isFinite(p30Val) ? p30Val : null,
+      temp: po.temp,
+      precip: po.precip,
+    });
+  }, [place, placeOutlooks, activePeriod.id, soilGrid, past30Grid, droughtLevel]);
+  const latestVerification = verification?.periods?.length
+    ? verification.periods[verification.periods.length - 1]
+    : null;
 
   useClickOutside(drawer !== 'none', () => setDrawer('none'));
 
@@ -710,11 +807,15 @@ export function SeasonApp() {
           droughtLevel={droughtLevel}
           ensoHint={ensoHint}
           vortexHint={vortexHint}
+          briefing={placeBriefing}
+          riskTrajectory={placeRiskTrajectory}
+          analogYears={analogYears}
+          verification={latestVerification}
           history={placeHistory}
           historyManifest={historyRun?.manifest ?? null}
           historyActive={historyView.active}
-          historyMonth={historyView.active ? historyView.month : targetMonth}
-          historySpan={historyView.active ? historyView.span : activePeriod.group === 'seasonal' ? 'season' : 'month'}
+          historyMonth={historyMonthActive}
+          historySpan={historySpanActive}
           historyWindow={historyView.windowYears}
           historySelectedYear={historyView.active && historyView.mode === 'single' ? historyView.year : null}
           onHistoryWindow={(w) => setHistoryView((prev) => ({ ...prev, windowYears: w }))}
@@ -744,6 +845,7 @@ export function SeasonApp() {
         <SeasonHistoryDock
           manifest={historyRun?.manifest ?? null}
           state={historyView}
+          analogYears={analogYears}
           loading={historyLoading}
           onChange={(patch) => setHistoryView((prev) => ({ ...prev, ...patch }))}
           onExit={() => setHistoryView((prev) => ({ ...prev, active: false }))}
@@ -780,6 +882,10 @@ export function SeasonApp() {
         open={drawer === 'saved'}
         favorites={favorites}
         summaries={savedSummaries}
+        compareData={savedCompare}
+        activePeriodId={activePeriod.id}
+        variable={variable}
+        tempUnit={settings.temp}
         onPick={(loc) => {
           selectPlace({ lon: loc.lon, lat: loc.lat, label: loc.name, subtitle: loc.subtitle }, true);
           setDrawer('none');
@@ -808,10 +914,11 @@ export function SeasonApp() {
         snow={snow}
         signalHistory={signalHistory}
         historyActive={historyView.active}
-        historyMonth={historyView.active ? historyView.month : targetMonth}
-        historySpan={historyView.active ? historyView.span : activePeriod.group === 'seasonal' ? 'season' : 'month'}
+        historyMonth={historyMonthActive}
+        historySpan={historySpanActive}
         historyWindow={historyView.windowYears}
         historySelectedYear={historyView.active && historyView.mode === 'single' ? historyView.year : null}
+        analogYears={analogYears}
         onHistoryWindow={(w) => setHistoryView((prev) => ({ ...prev, windowYears: w }))}
         onPickHistoryYear={(year) => {
           if (mapLayer !== 'temp' && mapLayer !== 'precip') setMapLayer(variable);
@@ -823,6 +930,17 @@ export function SeasonApp() {
             month: prev.active ? prev.month : targetMonth,
             span: prev.active ? prev.span : activePeriod.group === 'seasonal' ? 'season' : 'month',
           }));
+        }}
+        onOpenAnalogs={() => {
+          if (mapLayer !== 'temp' && mapLayer !== 'precip') setMapLayer(variable);
+          setHistoryView((prev) => ({
+            ...prev,
+            active: true,
+            mode: 'analog',
+            month: prev.active ? prev.month : targetMonth,
+            span: prev.active ? prev.span : activePeriod.group === 'seasonal' ? 'season' : 'month',
+          }));
+          setDrawer('none');
         }}
         onClose={() => setDrawer('none')}
       />

@@ -22,6 +22,7 @@ interface PastYearsChartProps {
   span: HistorySpan;
   windowYears: HistoryWindow;
   selectedYear?: number | null;
+  analogYears?: number[];
   onWindowYears: (w: HistoryWindow) => void;
   onPickYear?: (year: number) => void;
 }
@@ -47,10 +48,12 @@ export function PastYearsChart({
   span,
   windowYears,
   selectedYear,
+  analogYears,
   onWindowYears,
   onPickYear,
 }: PastYearsChartProps) {
   const [hovered, setHovered] = useState<YearBarPoint | null>(null);
+  const analogSet = useMemo(() => new Set(analogYears ?? []), [analogYears]);
 
   const summary = useMemo(() => {
     if (!history || !manifest) return null;
@@ -159,6 +162,9 @@ export function PastYearsChart({
                   fill={p.ensoPhase === 'el_nino' ? '#ef4444' : '#3b82f6'}
                 />
               )}
+              {analogSet.has(p.year) && (
+                <circle cx={cx} cy={padTop - 2} r={2.2} fill="#f59e0b" />
+              )}
               {(i === 0 || i === points.length - 1 || i === Math.floor(points.length / 2)) && (
                 <text
                   x={cx}
@@ -181,6 +187,7 @@ export function PastYearsChart({
           <strong>{hovered.year}:</strong> {formatHistVal(variable, hovered.value, tempUnit)}
           {hovered.ensoPhase === 'el_nino' && ' · El Niño'}
           {hovered.ensoPhase === 'la_nina' && ' · La Niña'}
+          {analogSet.has(hovered.year) && ' · Analog year'}
         </div>
       ) : (
         <div className="season-history-stats">
