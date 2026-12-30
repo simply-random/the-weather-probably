@@ -1,6 +1,9 @@
 import type { FeatureCollection } from 'geojson';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { cityName, currentLanguage, t } from '../i18n';
+
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
 import { isDesktop, isSideways, PANEL_WIDTH, sidewaysCard } from '../state/useDesktop';
 import { MAP_CITIES } from '../weather/cities';
 import { FieldLayer } from '../weather/fieldGl';

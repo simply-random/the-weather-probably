@@ -1,4 +1,7 @@
-<img src="public/icon.svg" alt="" width="96" height="96">
+<p>
+  <img src="public/icon.svg" alt="The Weather, Probably" width="96" height="96">
+  <img src="season/public/icon.svg" alt="The Season, Probably" width="96" height="96">
+</p>
 
 # The Weather, Probably — Free Public Worldwide Weather PWA
 
@@ -153,6 +156,8 @@ Copyright (c) 2026 simply-random. [All rights reserved](LICENSE): the code is pu
 - **Icons:** mostly [Lucide](https://lucide.dev) (ISC License), in `src/components/Icon.tsx`.
 
 ## 4. The Season, Probably — Weeks & Months Ahead (Sister PWA)
+
+<img src="season/public/icon.svg" alt="The Season, Probably" width="64" height="64">
 
 A second PWA in this repository (`season/`, deployed to `https://the-season-probably.pages.dev`) for **weeks 2–5 and months 1–9** in the same spirit: $0/month on Cloudflare Pages, 1° global quantized `.i16.gz` grids, 9 languages, CPC-style tercile probability maps (below / near / above usual, with a 40% Equal Chances threshold), rounded anomalies + usual temperatures on the place card, expandable 9-month timeline, C3S/CFSv2 model agreement, local reforecast skill ("How sure"), desktop hover readout, keyboard shortcuts (`←`/`→`, `T`/`P`, `Esc`), shareable URL hashes, and Saved Places summaries with import/export compatible with *The Weather, Probably*.
 

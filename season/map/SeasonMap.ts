@@ -1,6 +1,9 @@
 import type { FeatureCollection } from 'geojson';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { FieldLayer } from '../../src/weather/fieldGl';
+
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
 import type { WeatherGrid } from '../../src/weather/types';
 import { MAP_STYLES, type Theme } from '../../src/weather/units';
 import { seasonRampTexels } from '../data/ramps';
