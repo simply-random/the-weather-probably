@@ -68,6 +68,27 @@ export function TopBar({ searchRef, favoriteCount, onPick, onOpenFavorites, onLo
 
   return (
     <header className="top-bar">
+      {import.meta.env.BASE_URL !== '/' && (
+        <a href="/" className="fab-circle" title="All Apps" aria-label="All Apps">
+          <svg
+            className="icon"
+            width={18}
+            height={18}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+        </a>
+      )}
       <div className="search-box">
         <Icon name="search" size={17} className="search-icon" />
         <input
