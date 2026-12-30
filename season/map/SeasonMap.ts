@@ -31,6 +31,7 @@ export class SeasonMap {
   readonly map: maplibregl.Map;
   private readonly field = new FieldLayer(FIELD_LAYER_ID);
   private theme: Theme;
+  private styleReady = false;
   private pin: maplibregl.Marker | null = null;
   private pending: { grid: WeatherGrid; values: Float32Array; kind: MapFieldKind } | null = null;
   private usdmData: FeatureCollection | null = null;
@@ -52,6 +53,12 @@ export class SeasonMap {
     this.field.setOpacity(0.78);
 
     this.map.on('style.load', () => {
+      this.styleReady = true;
+      this.attachLayers();
+    });
+
+    this.map.on('load', () => {
+      this.styleReady = true;
       this.attachLayers();
     });
 
@@ -81,8 +88,10 @@ export class SeasonMap {
   }
 
   private attachLayers(): void {
-    if (!this.map.isStyleLoaded()) return;
-    const firstSymbol = this.map.getStyle().layers?.find((l) => l.type === 'symbol')?.id;
+    if (!this.styleReady) return;
+    const style = this.map.getStyle();
+    if (!style) return;
+    const firstSymbol = style.layers?.find((l) => l.type === 'symbol')?.id;
 
     if (!this.map.getLayer(FIELD_LAYER_ID)) {
       this.map.addLayer(this.field, firstSymbol);
@@ -146,9 +155,10 @@ export class SeasonMap {
     this.pending = { grid, values, kind };
     this.field.setRamp(seasonRampTexels(kind));
     this.field.setField(grid, [values]);
-    if (this.map.isStyleLoaded() && !this.map.getLayer(FIELD_LAYER_ID)) {
+    if (this.styleReady && !this.map.getLayer(FIELD_LAYER_ID)) {
       this.attachLayers();
     }
+    this.map.triggerRepaint();
   }
 
   clearField(): void {
@@ -171,6 +181,7 @@ export class SeasonMap {
   setTheme(theme: Theme): void {
     if (this.theme === theme) return;
     this.theme = theme;
+    this.styleReady = false;
     this.map.setStyle(MAP_STYLES[theme].url);
   }
 
