@@ -17,6 +17,7 @@ import type { DecodedField } from '../weather/types';
 import { MAP_STYLES, type Theme } from '../weather/units';
 import { WindParticles } from '../weather/windParticles';
 import { FRONT_COLOURS, FRONT_SHAPES, frontIcon, ICON_SCALE } from './frontIcons';
+import { createPlacePinElement, createUserLocationElement } from './mapMarkers';
 
 const EMPTY_FC: FeatureCollection = { type: 'FeatureCollection', features: [] };
 const FIELD_LAYER_ID = 'twp-weather-field';
@@ -105,6 +106,7 @@ export class WeatherMap {
   private satelliteBusy = false;
   private storms: Storms | null = null;
   private pin: maplibregl.Marker | null = null;
+  private userLocation: maplibregl.Marker | null = null;
   private panelWidth = PANEL_WIDTH;
   private badges: Array<{ marker: maplibregl.Marker; el: HTMLButtonElement; city: (typeof MAP_CITIES)[number] }> = [];
   /** The basemap's own label text by layer, to return to it for English. */
@@ -165,6 +167,8 @@ export class WeatherMap {
     this.badges = [];
     this.pin?.remove();
     this.pin = null;
+    this.userLocation?.remove();
+    this.userLocation = null;
     this.particles?.destroy();
     this.particles = null;
     this.map.remove();
@@ -251,9 +255,24 @@ export class WeatherMap {
     this.pin?.remove();
     this.pin = null;
     if (!place) return;
-    const element = document.createElement('div');
-    element.className = 'pin-dot';
-    this.pin = new maplibregl.Marker({ element }).setLngLat([place.lon, place.lat]).addTo(this.map);
+    const element = createPlacePinElement();
+    this.pin = new maplibregl.Marker({ element, anchor: 'bottom' }).setLngLat([place.lon, place.lat]).addTo(this.map);
+  }
+
+  setUserLocation(loc: { lon: number; lat: number } | null): void {
+    if (!loc) {
+      this.userLocation?.remove();
+      this.userLocation = null;
+      return;
+    }
+    if (!this.userLocation) {
+      const element = createUserLocationElement();
+      this.userLocation = new maplibregl.Marker({ element, anchor: 'center' })
+        .setLngLat([loc.lon, loc.lat])
+        .addTo(this.map);
+    } else {
+      this.userLocation.setLngLat([loc.lon, loc.lat]);
+    }
   }
 
   setFieldOpacity(opacity: number): void {

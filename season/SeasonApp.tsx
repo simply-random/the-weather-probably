@@ -13,7 +13,8 @@ import {
   type SavedLocation,
 } from '../src/weather/favorites';
 import { sampleField } from '../src/weather/fieldData';
-import { loadHome, saveHome, type Place } from '../src/weather/home';
+import { isSameCoord } from '../src/map/mapMarkers';
+import { loadHere, loadHome, saveHere, saveHome, type Place } from '../src/weather/home';
 import type { WeatherGrid } from '../src/weather/types';
 import { loadSettings, saveSettings, type UserSettings } from '../src/weather/units';
 import { SeasonBottomDock } from './components/SeasonBottomDock';
@@ -85,6 +86,7 @@ export function SeasonApp() {
   const theme = useTheme(settings.theme);
 
   const [favorites, setFavorites] = useState<SavedLocation[]>(() => loadFavorites());
+  const [here, setHere] = useState<Place | null>(() => loadHere());
   const [place, setPlace] = useState<Place | null>(() => {
     const h = initialHash.current;
     if (h.lat !== undefined && h.lon !== undefined) {
@@ -132,8 +134,35 @@ export function SeasonApp() {
   const selectPlace = useCallback((next: Place, fly = true) => {
     setPlace(next);
     saveHome(next);
-    mapRef.current?.setPin(next.lon, next.lat);
     if (fly) mapRef.current?.flyTo(next.lon, next.lat);
+  }, []);
+
+  useEffect(() => saveHere(here), [here]);
+
+  // Refresh user location silently if permission was already granted
+  useEffect(() => {
+    navigator.permissions
+      ?.query({ name: 'geolocation' })
+      .then((p) => {
+        if (p.state === 'granted') {
+          navigator.geolocation.getCurrentPosition(
+            ({ coords }) => {
+              const next: Place = {
+                lon: coords.longitude,
+                lat: coords.latitude,
+                label: formatCoords(coords.latitude, coords.longitude),
+                located: true,
+              };
+              setHere((prev) => (isSameCoord(prev, next) ? prev : next));
+            },
+            () => {},
+            { enableHighAccuracy: false, timeout: 8000 },
+          );
+        } else if (p.state === 'denied') {
+          setHere(null);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   // Load manifests & signal summaries on mount
@@ -201,8 +230,12 @@ export function SeasonApp() {
     });
     mapRef.current = map;
     const initial = place;
+    const initialUser = here ?? (initial?.located ? initial : null);
+    map.setUserLocation(initialUser);
     if (initial) {
-      map.setPin(initial.lon, initial.lat);
+      if (!initial.located && !isSameCoord(initial, initialUser)) {
+        map.setPin(initial.lon, initial.lat);
+      }
       map.flyTo(initial.lon, initial.lat, 3.8);
     }
     return () => {
@@ -211,6 +244,19 @@ export function SeasonApp() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const userLoc = here ?? (place?.located ? place : null);
+  useEffect(() => {
+    mapRef.current?.setUserLocation(userLoc);
+  }, [userLoc]);
+
+  useEffect(() => {
+    if (place && !place.located && !isSameCoord(place, userLoc)) {
+      mapRef.current?.setPin(place.lon, place.lat);
+    } else {
+      mapRef.current?.clearPin();
+    }
+  }, [place, userLoc]);
 
   useEffect(() => {
     mapRef.current?.setTheme(theme);
@@ -439,7 +485,9 @@ export function SeasonApp() {
       (pos) => {
         const lat = pos.coords.latitude;
         const lon = pos.coords.longitude;
-        selectPlace({ lon, lat, label: formatCoords(lat, lon), located: true }, true);
+        const next: Place = { lon, lat, label: formatCoords(lat, lon), located: true };
+        setHere(next);
+        selectPlace(next, true);
       },
       () => setToast(st('locationDenied')),
       { enableHighAccuracy: false, timeout: 8000 },

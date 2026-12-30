@@ -17,6 +17,7 @@ import { SettingsDrawer } from './components/SettingsDrawer';
 import { TopBar } from './components/TopBar';
 import { formatCoords, setLanguage, t, useLanguage } from './i18n';
 import { WeatherMap } from './map/WeatherMap';
+import { isSameCoord } from './map/mapMarkers';
 import { PANEL_WIDTH, SAVED_WIDTH, useDesktop, useMouse, useScaleBesideMap, useWide } from './state/useDesktop';
 import { useFields, usePlayback } from './state/useFields';
 import { useForecastRun } from './state/useForecastRun';
@@ -367,7 +368,12 @@ export function App() {
   useEffect(() => map?.updateLanguage(), [map, language]);
   useEffect(() => map?.setTilted(settings.pitch3d), [map, settings.pitch3d]);
   useEffect(() => map?.setFieldOpacity(radarOn ? 0 : settings.opacity), [map, radarOn, settings.opacity]);
-  useEffect(() => map?.setPin(place), [map, place]);
+  const userLoc = here ?? (place?.located ? place : null);
+  useEffect(() => map?.setUserLocation(userLoc), [map, userLoc]);
+  useEffect(
+    () => map?.setPin(place && !place.located && !isSameCoord(place, userLoc) ? place : null),
+    [map, place, userLoc],
+  );
   useEffect(
     () => map?.setPanelWidth(PANEL_WIDTH + (wide && savedOpen ? SAVED_WIDTH : 0)),
     [map, wide, savedOpen],

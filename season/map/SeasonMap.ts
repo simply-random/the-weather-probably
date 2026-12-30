@@ -1,6 +1,7 @@
 import type { FeatureCollection } from 'geojson';
 import * as maplibregl from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import { createPlacePinElement, createUserLocationElement } from '../../src/map/mapMarkers';
 import { FieldLayer } from '../../src/weather/fieldGl';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
@@ -36,6 +37,7 @@ export class SeasonMap {
   private theme: Theme;
   private styleReady = false;
   private pin: maplibregl.Marker | null = null;
+  private userLocation: maplibregl.Marker | null = null;
   private pending: { grid: WeatherGrid; values: Float32Array; kind: MapFieldKind } | null = null;
   private usdmData: FeatureCollection | null = null;
   private cpcData: FeatureCollection | null = null;
@@ -190,9 +192,8 @@ export class SeasonMap {
 
   setPin(lon: number, lat: number): void {
     if (!this.pin) {
-      const el = document.createElement('div');
-      el.className = 'season-pin';
-      this.pin = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([lon, lat]).addTo(this.map);
+      const el = createPlacePinElement();
+      this.pin = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([lon, lat]).addTo(this.map);
     } else {
       this.pin.setLngLat([lon, lat]);
     }
@@ -203,12 +204,29 @@ export class SeasonMap {
     this.pin = null;
   }
 
+  setUserLocation(loc: { lon: number; lat: number } | null): void {
+    if (!loc) {
+      this.userLocation?.remove();
+      this.userLocation = null;
+      return;
+    }
+    if (!this.userLocation) {
+      const el = createUserLocationElement();
+      this.userLocation = new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat([loc.lon, loc.lat])
+        .addTo(this.map);
+    } else {
+      this.userLocation.setLngLat([loc.lon, loc.lat]);
+    }
+  }
+
   flyTo(lon: number, lat: number, zoom = 4.2): void {
     this.map.flyTo({ center: [lon, lat], zoom: Math.max(this.map.getZoom(), zoom), duration: 700 });
   }
 
   destroy(): void {
     this.pin?.remove();
+    this.userLocation?.remove();
     this.map.remove();
   }
 }
