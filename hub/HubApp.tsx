@@ -89,7 +89,7 @@ export function HubApp() {
         })}
 
         <footer className="hub-footer">
-          © 2026 simply-random. All rights reserved. · Open public scientific data (NOAA, NASA, ECMWF, USGS, OSM)
+          © 2026 simply-random. All rights reserved.
         </footer>
       </div>
     </main>
