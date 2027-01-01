@@ -102,7 +102,7 @@ export function SeasonSettingsDrawer({
             </select>
           </div>
 
-          <SeasonBrand note={`© 2026 simply-random. ${t('allRights')}`} />
+          <SeasonBrand note={`© 2026 The Season, Probably. ${t('allRights')}`} />
 
           <div className="setting-block" style={{ marginTop: 12, fontSize: 11, opacity: 0.88, lineHeight: 1.45 }}>
             <label>{t('sources')}</label>

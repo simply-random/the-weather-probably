@@ -119,7 +119,7 @@ export function HubApp() {
         })}
 
         <footer className="hub-footer">
-          © 2026 simply-random. {ht('hub.allRights')}
+          © 2026 Probably. {ht('hub.allRights')}
         </footer>
       </div>
     </main>
