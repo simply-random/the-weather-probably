@@ -108,10 +108,7 @@ export const messages = {
 
   sourceGfsName: 'NOAA GFS 0.25°',
   sourceGfsAgency: 'U.S. Government Public Domain',
-  sourceGfsScope: 'Global 7-day snow depth, snowfall, wind gusts, and temperature grids',
-  sourceOpenMeteoName: 'Open-Meteo Forecast',
-  sourceOpenMeteoAgency: 'CC BY 4.0',
-  sourceOpenMeteoScope: 'Hourly mountain elevation, freezing level, snowfall, wind, CAPE, UV, and daylight',
+  sourceGfsScope: 'Global 7-day snow depth, snowfall, wind gusts, temperature, and point-block forecasts',
 } as const;
 
 export type MountainMessageKey = keyof typeof messages;

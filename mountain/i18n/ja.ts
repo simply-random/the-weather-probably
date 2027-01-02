@@ -110,8 +110,5 @@ export const messages: MountainMessages = {
 
   sourceGfsName: 'NOAA GFS 0.25°',
   sourceGfsAgency: '米国政府パブリックドメイン',
-  sourceGfsScope: '世界7日間の積雪深・降雪・突風・気温グリッド',
-  sourceOpenMeteoName: 'Open-Meteo Forecast',
-  sourceOpenMeteoAgency: 'CC BY 4.0',
-  sourceOpenMeteoScope: '1時間ごとの標高・凍結高度・降雪・風・CAPE・UV・日照',
+  sourceGfsScope: '世界7日間の積雪深・降雪・突風・気温および地点予報グリッド',
 };

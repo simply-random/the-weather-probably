@@ -110,8 +110,5 @@ export const messages: MountainMessages = {
 
   sourceGfsName: 'NOAA GFS 0.25°',
   sourceGfsAgency: 'Dominio público EE. UU.',
-  sourceGfsScope: 'Mallas globales de 7 días de espesor de nieve, nevada, rachas y temperatura',
-  sourceOpenMeteoName: 'Open-Meteo Forecast',
-  sourceOpenMeteoAgency: 'CC BY 4.0',
-  sourceOpenMeteoScope: 'Altitud horaria, cota de nieve, nevada, viento, CAPE, UV y luz diurna',
+  sourceGfsScope: 'Mallas globales de 7 días de espesor de nieve, nevada, rachas, temperatura y previsión puntual',
 };

@@ -110,8 +110,5 @@ export const messages: MountainMessages = {
 
   sourceGfsName: 'NOAA GFS 0.25°',
   sourceGfsAgency: '美国政府公有领域',
-  sourceGfsScope: '全球7天积雪深度、降雪、阵风与气温网格',
-  sourceOpenMeteoName: 'Open-Meteo 预报',
-  sourceOpenMeteoAgency: 'CC BY 4.0',
-  sourceOpenMeteoScope: '逐小时海拔、零度层高度、降雪、风速、CAPE、紫外线与日照',
+  sourceGfsScope: '全球7天积雪深度、降雪、阵风、气温与单点预报网格',
 };

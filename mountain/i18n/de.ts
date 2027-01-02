@@ -110,8 +110,5 @@ export const messages: MountainMessages = {
 
   sourceGfsName: 'NOAA GFS 0.25°',
   sourceGfsAgency: 'US-Regierung, gemeinfrei',
-  sourceGfsScope: 'Globale 7-Tage-Gitter für Schneehöhe, Neuschnee, Windböen und Temperatur',
-  sourceOpenMeteoName: 'Open-Meteo Vorhersage',
-  sourceOpenMeteoAgency: 'CC BY 4.0',
-  sourceOpenMeteoScope: 'Stündliche Höhe, Nullgradgrenze, Neuschnee, Wind, CAPE, UV und Tageslicht',
+  sourceGfsScope: 'Globale 7-Tage-Gitter für Schneehöhe, Neuschnee, Windböen, Temperatur und Ortsprognosen',
 };

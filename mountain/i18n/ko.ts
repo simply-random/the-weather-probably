@@ -110,8 +110,5 @@ export const messages: MountainMessages = {
 
   sourceGfsName: 'NOAA GFS 0.25°',
   sourceGfsAgency: '미국 정부 퍼블릭 도메인',
-  sourceGfsScope: '전 세계 7일 적설 깊이, 강설, 돌풍 및 기온 격자',
-  sourceOpenMeteoName: 'Open-Meteo Forecast',
-  sourceOpenMeteoAgency: 'CC BY 4.0',
-  sourceOpenMeteoScope: '시간별 고도, 결빙 고도, 강설, 바람, CAPE, UV 및 일조',
+  sourceGfsScope: '전 세계 7일 적설 깊이, 강설, 돌풍, 기온 및 지점 예보 격자',
 };

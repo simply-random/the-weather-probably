@@ -1,62 +1,55 @@
 import { describe, expect, it } from 'vitest';
+import type { PointForecastHourly } from '../../src/weather/pointForecast';
 import {
   assessHikeConditions,
   assessSkiConditions,
   computeElevationBands,
+  computeTodayDaylight,
   findBestHikeWindowToday,
+  freezingOffsetM,
   gfsHours,
   normalizeMountainActivity,
   normalizeMountainLayer,
-  precipPhaseAt,
-  summarizeSnowfall,
+  precipPhaseAtOffset,
+  summarizeFromHourly,
   windChillC,
   type GfsManifest,
-  type MountainPointData,
 } from './client';
 
-function makePoint(overrides?: Partial<MountainPointData>): MountainPointData {
-  const times = Array.from({ length: 48 }, (_, i) => {
-    const day = i < 24 ? '2027-01-02' : '2027-01-03';
-    return `${day}T${String(i % 24).padStart(2, '0')}:00`;
-  });
-  return {
-    elevationM: 2100,
-    utcOffsetSeconds: -25200,
-    times,
-    tempC: times.map(() => -5),
-    apparentC: times.map(() => -9),
-    precipMm: times.map(() => 0),
-    snowfallCm: times.map((_, i) => (i < 12 ? 1.5 : 0)),
-    snowDepthM: times.map(() => 1.2),
-    freezingLevelM: times.map(() => 1600),
-    windKmh: times.map(() => 18),
-    gustKmh: times.map(() => 28),
-    cloudPct: times.map(() => 35),
-    visibilityM: times.map(() => 18000),
-    uvIndex: times.map(() => 4),
-    capeJkg: times.map(() => 20),
-    weatherCode: times.map(() => 1),
-    dailySunrise: ['2027-01-02T07:20', '2027-01-03T07:20'],
-    dailySunset: ['2027-01-02T16:50', '2027-01-03T16:50'],
-    dailySnowfallCm: [18, 4, 0, 12, 2, 0, 0],
-    dailyPrecipMm: [14, 3, 0, 10, 2, 0, 0],
-    ...overrides,
-  };
+function makeHourly(overrides?: (i: number) => Partial<PointForecastHourly>): PointForecastHourly[] {
+  const baseMs = Date.UTC(2027, 0, 2, 0, 0, 0);
+  return Array.from({ length: 48 }, (_, i) => ({
+    t: baseMs + i * 3 * 3600e3,
+    temp: -5,
+    feels: -9,
+    dew: -8,
+    precip: i < 8 ? 0.5 : 0,
+    windSpeed: 5,
+    windDir: 270,
+    gust: 8,
+    pressure: 1012,
+    cloud: 35,
+    solar: 240,
+    wx: i < 8 ? 42 : 1,
+    radar: NaN,
+    ...(overrides ? overrides(i) : {}),
+  }));
 }
 
-describe('The Mountain, Probably alpine helpers', () => {
-  it('computes elevation lapse rate, wind exposure, and snow line phase', () => {
-    const bands = computeElevationBands(1500, 2, 20, 30, 2000);
+describe('The Mountain, Probably alpine helpers (GFS-only)', () => {
+  it('computes elevation lapse rate, wind exposure, and snow line offset', () => {
+    const bands = computeElevationBands(3.25, 20, 30);
     expect(bands).toHaveLength(3);
-    expect(bands[0].elevationM).toBe(1500);
-    expect(bands[1].elevationM).toBe(1950);
-    expect(bands[2].elevationM).toBe(2400);
+    expect(bands[0].offsetM).toBe(0);
+    expect(bands[1].offsetM).toBe(450);
+    expect(bands[2].offsetM).toBe(900);
     expect(bands[2].tempC).toBeLessThan(bands[0].tempC);
     expect(bands[2].gustKmh).toBeGreaterThan(bands[0].gustKmh);
+    expect(freezingOffsetM(3.25)).toBe(500);
     expect(bands[0].phase).toBe('rain');
     expect(bands[1].phase).toBe('snow');
     expect(bands[2].phase).toBe('snow');
-    expect(precipPhaseAt(1700, 2000)).toBe('mix');
+    expect(precipPhaseAtOffset(200, 500)).toBe('mix');
   });
 
   it('calculates wind chill only when cold and breezy', () => {
@@ -73,9 +66,7 @@ describe('The Mountain, Probably alpine helpers', () => {
       tempC: -6,
       gustKmh: 22,
       cloudPct: 40,
-      visibilityM: 15000,
-      freezingLevelM: 1500,
-      elevationM: 2200,
+      wx: 42,
     });
     const windHold = assessSkiConditions({
       snow24hCm: 24,
@@ -84,9 +75,7 @@ describe('The Mountain, Probably alpine helpers', () => {
       tempC: -6,
       gustKmh: 78,
       cloudPct: 95,
-      visibilityM: 800,
-      freezingLevelM: 1500,
-      elevationM: 2200,
+      wx: 43,
     });
     expect(powder.statusKey).toBe('skiDeepPowder');
     expect(powder.snowQualityKey).toBe('snowQualityDryPowder');
@@ -95,15 +84,14 @@ describe('The Mountain, Probably alpine helpers', () => {
     expect(powder.score).toBeGreaterThan(windHold.score);
   });
 
-  it('penalizes high CAPE lightning risk in hiking assessment and finds best daytime window', () => {
+  it('penalizes thunderstorm wx code in hiking assessment and finds best daytime window', () => {
     const clear = assessHikeConditions({
       tempC: 16,
       precipMm: 0,
       gustKmh: 14,
       cloudPct: 20,
       uvIndex: 4,
-      capeJkg: 50,
-      visibilityM: 20000,
+      wx: 1,
       snowDepthCm: 0,
       recentPrecip24hMm: 0,
       minTemp24hC: 6,
@@ -114,8 +102,7 @@ describe('The Mountain, Probably alpine helpers', () => {
       gustKmh: 48,
       cloudPct: 95,
       uvIndex: 2,
-      capeJkg: 1100,
-      visibilityM: 2000,
+      wx: 70,
       snowDepthCm: 0,
       recentPrecip24hMm: 14,
       minTemp24hC: 8,
@@ -125,34 +112,42 @@ describe('The Mountain, Probably alpine helpers', () => {
     expect(storm.statusKey).toBe('hikeStormRisk');
     expect(clear.score).toBeGreaterThan(storm.score);
 
-    const point = makePoint({
-      tempC: Array(48).fill(14),
-      snowDepthM: Array(48).fill(0),
-      precipMm: Array.from({ length: 48 }, (_, i) => (i >= 13 && i <= 18 ? 5 : 0)),
-      capeJkg: Array.from({ length: 48 }, (_, i) => (i >= 13 && i <= 18 ? 900 : 20)),
-    });
-    const win = findBestHikeWindowToday(point);
+    const hourly = makeHourly((i) => ({
+      temp: 14,
+      precip: i >= 6 && i <= 8 ? 5 : 0,
+      wx: i >= 6 && i <= 8 ? 70 : 1,
+      gust: 4,
+    }));
+    const win = findBestHikeWindowToday(hourly, 39.6, -106.5, Date.UTC(2027, 0, 2, 12, 0, 0), 0);
     expect(win).not.toBeNull();
     expect(win!.score).toBeGreaterThanOrEqual(80);
-    expect(win!.label.startsWith('0')).toBe(true);
   });
 
-  it('summarizes snowfall and normalizes layer/activity params', () => {
-    const summary = summarizeSnowfall(makePoint(), 0);
-    expect(summary.snow24hCm).toBeCloseTo(18);
-    expect(summary.snow7dCm).toBeCloseTo(36);
+  it('computes local daylight, snowfall summary, and normalizes layer/activity params', () => {
+    const daylight = computeTodayDaylight(39.6, -106.5, Date.UTC(2027, 0, 2, 18, 0, 0));
+    expect(daylight.sunriseMs).not.toBeNull();
+    expect(daylight.sunsetMs).not.toBeNull();
+    expect(daylight.sunsetMs!).toBeGreaterThan(daylight.sunriseMs!);
+
+    const hourly = makeHourly();
+    const summary = summarizeFromHourly(hourly, hourly[0].t);
+    expect(summary.snow24hCm).toBeGreaterThan(10);
+
     expect(normalizeMountainLayer('powder')).toBe('snowtotal');
     expect(normalizeMountainLayer('snow')).toBe('snowdepth');
     expect(normalizeMountainActivity('ski')).toBe('ski');
     expect(normalizeMountainActivity('hike')).toBe('hike');
 
     const manifest: GfsManifest = {
+      model: 'gfs',
+      title: 'GFS',
+      resolution: '0.25°',
       run: '2027-01-02T06:00:00Z',
       dir: '2027010206',
       steps: [0, 3, 6],
       hours: { snowdepth: [0, 3, 6, 9], gust: [3, 6] },
       grid: { type: 'll', nx: 1440, ny: 721, lon0: 0, lat0: 90, step: 0.25 },
-      layers: { snowdepth: { scale: 0.2 } },
+      layers: { snowdepth: { title: 'Snow depth', unit: 'cm', scale: 0.2 } },
     };
     expect(gfsHours(manifest, 'snowdepth')).toEqual([0, 3, 6, 9]);
     expect(gfsHours(manifest, 'gust')).toEqual([3, 6]);

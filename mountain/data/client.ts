@@ -1,7 +1,10 @@
 import type { SourceCredit } from '../../shared/SisterDrawerParts';
-import { decodeField } from '../../src/weather/fieldData';
+import { decodeField, sampleField, validTime } from '../../src/weather/fieldData';
+import { decodePlace, placeCell } from '../../src/weather/place';
+import type { PointForecastHourly } from '../../src/weather/pointForecast';
 import type { RampTexels } from '../../src/weather/ramps';
-import type { WeatherGrid } from '../../src/weather/types';
+import { sunAltitude, sunCrossings } from '../../src/weather/sky';
+import type { WeatherGrid, WeatherManifest } from '../../src/weather/types';
 import { mnt, type MountainMessageKey } from '../i18n';
 
 export type MountainLayer = 'snowdepth' | 'snowtotal' | 'gust' | 'temp2m';
@@ -23,49 +26,29 @@ export function normalizeMountainActivity(raw?: string): MountainActivity | unde
   return undefined;
 }
 
-export interface GfsManifest {
-  run: string;
-  dir: string;
-  steps?: number[];
-  hours?: Record<string, number[]> | number[];
-  grid: WeatherGrid;
-  half?: { grid: WeatherGrid };
+export type GfsManifest = WeatherManifest & {
   halfGrid?: WeatherGrid;
-  layers: Record<string, { scale: number; offset?: number; vector?: boolean }>;
-}
+};
 
 export function gfsHours(manifest: GfsManifest | null, layer: MountainLayer): number[] {
   if (!manifest) return [];
-  if (Array.isArray(manifest.hours)) return manifest.hours;
+  if (Array.isArray(manifest.hours)) return manifest.hours as unknown as number[];
   return manifest.hours?.[layer] ?? manifest.steps ?? [];
 }
 
 export interface MountainPointData {
-  elevationM: number;
-  utcOffsetSeconds: number;
-  times: string[];
-  tempC: number[];
-  apparentC: number[];
-  precipMm: number[];
-  snowfallCm: number[];
-  snowDepthM: number[];
-  freezingLevelM: number[];
-  windKmh: number[];
-  gustKmh: number[];
-  cloudPct: number[];
-  visibilityM: number[];
-  uvIndex: number[];
-  capeJkg: number[];
-  weatherCode: number[];
-  dailySunrise: string[];
-  dailySunset: string[];
-  dailySnowfallCm: number[];
-  dailyPrecipMm: number[];
+  hourly: PointForecastHourly[];
+  snowDepthCm: number;
+  snow24hCm: number;
+  snow72hCm: number;
+  snow7dCm: number;
+  sunriseMs: number | null;
+  sunsetMs: number | null;
 }
 
 export interface ElevationBand {
   id: 'base' | 'mid' | 'summit';
-  elevationM: number;
+  offsetM: number;
   tempC: number;
   windChillC: number;
   gustKmh: number;
@@ -96,6 +79,7 @@ export interface SnowfallSummary {
 }
 
 export const GFS_BASE_URL = 'https://theweatherprobably-gfs.pages.dev';
+const LAPSE_C_PER_KM = 6.5;
 
 export function getMountainSources(): SourceCredit[] {
   return [
@@ -105,13 +89,6 @@ export function getMountainSources(): SourceCredit[] {
       agency: mnt('sourceGfsAgency'),
       scope: mnt('sourceGfsScope'),
       url: 'https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast',
-    },
-    {
-      id: 'open-meteo',
-      name: mnt('sourceOpenMeteoName'),
-      agency: mnt('sourceOpenMeteoAgency'),
-      scope: mnt('sourceOpenMeteoScope'),
-      url: 'https://open-meteo.com/en/docs',
     },
   ];
 }
@@ -123,72 +100,101 @@ export function windChillC(tempC: number, windKmh: number): number {
   return 13.12 + 0.6215 * tempC - 11.37 * v + 0.3965 * tempC * v;
 }
 
-export function precipPhaseAt(elevationM: number, freezingLevelM: number): PrecipPhase {
-  if (!Number.isFinite(freezingLevelM)) return 'rain';
-  if (elevationM >= freezingLevelM - 150) return 'snow';
-  if (elevationM >= freezingLevelM - 400) return 'mix';
+/** Estimated height (m) of the 0 °C freezing level relative to the tapped base elevation. */
+export function freezingOffsetM(baseTempC: number): number {
+  if (!Number.isFinite(baseTempC)) return 0;
+  return Math.round((baseTempC / LAPSE_C_PER_KM) * 1000);
+}
+
+export function precipPhaseAtOffset(offsetM: number, freezeAboveBaseM: number): PrecipPhase {
+  if (!Number.isFinite(freezeAboveBaseM)) return 'rain';
+  if (offsetM >= freezeAboveBaseM - 150) return 'snow';
+  if (offsetM >= freezeAboveBaseM - 400) return 'mix';
   return 'rain';
 }
 
 export function computeElevationBands(
-  baseElevM: number,
   baseTempC: number,
   baseWindKmh: number,
   baseGustKmh: number,
-  freezingLevelM: number,
 ): ElevationBand[] {
-  const safeBase = Number.isFinite(baseElevM) ? Math.max(0, baseElevM) : 0;
-  const offsets: Array<{ id: ElevationBand['id']; deltaM: number; windFactor: number }> = [
-    { id: 'base', deltaM: 0, windFactor: 1.0 },
-    { id: 'mid', deltaM: 450, windFactor: 1.22 },
-    { id: 'summit', deltaM: 900, windFactor: 1.45 },
+  const freezeM = freezingOffsetM(baseTempC);
+  const offsets: Array<{ id: ElevationBand['id']; offsetM: number; windFactor: number }> = [
+    { id: 'base', offsetM: 0, windFactor: 1.0 },
+    { id: 'mid', offsetM: 450, windFactor: 1.22 },
+    { id: 'summit', offsetM: 900, windFactor: 1.45 },
   ];
-  return offsets.map(({ id, deltaM, windFactor }) => {
-    const elevationM = Math.round(safeBase + deltaM);
-    const tempC = baseTempC - (deltaM / 1000) * 6.5;
+  return offsets.map(({ id, offsetM, windFactor }) => {
+    const tempC = baseTempC - (offsetM / 1000) * LAPSE_C_PER_KM;
     const wind = Math.max(0, baseWindKmh) * windFactor;
     const gustKmh = Math.max(wind, Math.max(0, baseGustKmh) * windFactor);
     return {
       id,
-      elevationM,
+      offsetM,
       tempC,
       windChillC: windChillC(tempC, wind),
       gustKmh,
-      phase: precipPhaseAt(elevationM, freezingLevelM),
+      phase: precipPhaseAtOffset(offsetM, freezeM),
     };
   });
 }
 
-export function summarizeSnowfall(point: MountainPointData, startIdx: number): SnowfallSummary {
-  const safeStart = Math.max(0, Math.min(startIdx, Math.max(0, point.times.length - 1)));
+/** Estimate snow-to-liquid ratio (cm snow per mm liquid equivalent) from surface temperature. */
+export function snowLiquidRatio(tempC: number): number {
+  if (!Number.isFinite(tempC) || tempC > 1.5) return 0;
+  if (tempC > 0) return 0.6;
+  if (tempC > -4) return 1.0;
+  if (tempC > -10) return 1.4;
+  return 1.7;
+}
+
+/** Estimate UV index (0–12) from GFS downward shortwave solar radiation (W/m²) and sun altitude. */
+export function estimateUvIndex(solarWm2: number, lat: number, lon: number, ms: number): number {
+  const alt = sunAltitude(lat, lon, ms);
+  if (alt <= 0) return 0;
+  if (Number.isFinite(solarWm2) && solarWm2 > 0) {
+    return Math.max(0, Math.min(12, solarWm2 * 0.011));
+  }
+  return Math.max(0, Math.min(11, Math.sin((alt * Math.PI) / 180) * 10));
+}
+
+export function summarizeFromHourly(hourly: readonly PointForecastHourly[], targetMs: number): SnowfallSummary {
+  if (!hourly.length) {
+    return { snow24hCm: 0, snow72hCm: 0, snow7dCm: 0, recentPrecip24hMm: 0, minTemp24hC: 0 };
+  }
   let snow24hCm = 0;
   let snow72hCm = 0;
+  let snow7dCm = 0;
   let recentPrecip24hMm = 0;
   let minTemp24hC = Infinity;
 
-  for (let i = safeStart; i < Math.min(point.times.length, safeStart + 72); i += 1) {
-    const s = point.snowfallCm[i];
-    if (Number.isFinite(s)) {
-      snow72hCm += s;
-      if (i < safeStart + 24) snow24hCm += s;
+  for (let i = 0; i < hourly.length; i += 1) {
+    const pt = hourly[i];
+    const dtH = i > 0 ? Math.max(1, Math.min(6, (pt.t - hourly[i - 1].t) / 3600e3)) : 3;
+    const rate = Number.isFinite(pt.precip) ? Math.max(0, pt.precip) : 0;
+    const mm = rate * dtH;
+    const isSnowWx = pt.wx >= 41 && pt.wx <= 53;
+    const slr = isSnowWx ? Math.max(0.8, snowLiquidRatio(pt.temp)) : snowLiquidRatio(pt.temp);
+    const snowCm = mm * slr;
+
+    const deltaH = (pt.t - targetMs) / 3600e3;
+    if (deltaH >= 0 && deltaH <= 168) {
+      snow7dCm += snowCm;
+      if (deltaH <= 72) snow72hCm += snowCm;
+      if (deltaH <= 24) snow24hCm += snowCm;
+    }
+    if (deltaH >= -24 && deltaH <= 0) {
+      recentPrecip24hMm += mm;
+      if (Number.isFinite(pt.temp) && pt.temp < minTemp24hC) minTemp24hC = pt.temp;
     }
   }
-
-  for (let i = Math.max(0, safeStart - 24); i <= safeStart && i < point.times.length; i += 1) {
-    const p = point.precipMm[i];
-    if (Number.isFinite(p)) recentPrecip24hMm += p;
-    const t = point.tempC[i];
-    if (Number.isFinite(t) && t < minTemp24hC) minTemp24hC = t;
-  }
-
-  const snow7dCm = point.dailySnowfallCm.reduce((acc, v) => acc + (Number.isFinite(v) ? v : 0), 0);
 
   return {
     snow24hCm,
     snow72hCm,
     snow7dCm,
     recentPrecip24hMm,
-    minTemp24hC: Number.isFinite(minTemp24hC) ? minTemp24hC : 0,
+    minTemp24hC: Number.isFinite(minTemp24hC) ? minTemp24hC : (hourly[0]?.temp ?? 0),
   };
 }
 
@@ -199,20 +205,22 @@ export function assessSkiConditions(input: {
   tempC: number;
   gustKmh: number;
   cloudPct: number;
-  visibilityM: number;
-  freezingLevelM: number;
-  elevationM: number;
+  wx: number;
 }): SkiAssessment {
   const liftRisk: RiskLevel = input.gustKmh >= 65 ? 'high' : input.gustKmh >= 45 ? 'moderate' : 'low';
-  const visibilityKey: MountainMessageKey =
-    input.visibilityM < 1200 ? 'visWhiteout' : input.cloudPct >= 80 && input.visibilityM < 6000 ? 'visFlatLight' : 'visClear';
+  const isFogOrHeavySnow = input.wx === 11 || input.wx === 12 || input.wx === 43 || input.wx === 70;
+  const visibilityKey: MountainMessageKey = isFogOrHeavySnow
+    ? 'visWhiteout'
+    : input.cloudPct >= 80
+      ? 'visFlatLight'
+      : 'visClear';
 
   let snowQualityKey: MountainMessageKey = 'snowQualityBare';
   if (input.snowDepthCm < 5 && input.snow24hCm < 2) {
     snowQualityKey = 'snowQualityBare';
   } else if (input.snow24hCm >= 5 && input.tempC <= -2) {
     snowQualityKey = 'snowQualityDryPowder';
-  } else if (input.tempC > 1.5 || input.freezingLevelM > input.elevationM + 400) {
+  } else if (input.tempC > 1.5) {
     snowQualityKey = 'snowQualityWetHeavy';
   } else if (input.snow24hCm < 1 && input.tempC <= -1 && input.snowDepthCm >= 10) {
     snowQualityKey = 'snowQualityPacked';
@@ -258,18 +266,13 @@ export function assessHikeConditions(input: {
   gustKmh: number;
   cloudPct: number;
   uvIndex: number;
-  capeJkg: number;
-  visibilityM: number;
+  wx: number;
   snowDepthCm: number;
   recentPrecip24hMm: number;
   minTemp24hC: number;
 }): HikeAssessment {
   const lightningRisk: RiskLevel =
-    input.capeJkg >= 800 || (input.capeJkg >= 350 && input.precipMm >= 1)
-      ? 'high'
-      : input.capeJkg >= 300
-        ? 'moderate'
-        : 'low';
+    input.wx === 70 ? 'high' : input.precipMm >= 4 && input.tempC >= 12 ? 'moderate' : 'low';
 
   let trailConditionKey: MountainMessageKey = 'trailDryClear';
   if (input.snowDepthCm >= 15) trailConditionKey = 'trailSnowy';
@@ -292,7 +295,7 @@ export function assessHikeConditions(input: {
   if (input.tempC < -5 || input.tempC > 33) score -= 26;
   else if (input.tempC < 2 || input.tempC > 27) score -= 12;
 
-  if (input.visibilityM < 1500) score -= 18;
+  if (input.wx === 11 || input.wx === 12) score -= 16;
   if (input.uvIndex >= 9) score -= 6;
 
   score = Math.round(Math.max(0, Math.min(100, score)));
@@ -307,57 +310,61 @@ export function assessHikeConditions(input: {
   return { score, statusKey, trailConditionKey, lightningRisk };
 }
 
-export function findBestHikeWindowToday(point: MountainPointData): { label: string; score: number } | null {
-  if (!point.times.length) return null;
-  const todayPrefix = point.times[0].slice(0, 10);
-  const candidates: Array<{ startIdx: number; score: number }> = [];
+export function findBestHikeWindowToday(
+  hourly: readonly PointForecastHourly[],
+  lat: number,
+  lon: number,
+  nowMs: number,
+  snowDepthCm: number,
+): { startMs: number; endMs: number; score: number } | null {
+  if (!hourly.length) return null;
+  const endLimit = nowMs + 24 * 3600e3;
+  const candidates: Array<{ startMs: number; endMs: number; score: number }> = [];
 
-  for (let i = 0; i + 2 < point.times.length; i += 1) {
-    if (!point.times[i].startsWith(todayPrefix)) break;
-    const hr = Number(point.times[i].slice(11, 13));
-    if (hr < 6 || hr > 17) continue;
-    let sum = 0;
-    for (let k = 0; k < 3; k += 1) {
-      const idx = i + k;
-      sum += assessHikeConditions({
-        tempC: point.tempC[idx] ?? 12,
-        precipMm: point.precipMm[idx] ?? 0,
-        gustKmh: point.gustKmh[idx] ?? 10,
-        cloudPct: point.cloudPct[idx] ?? 30,
-        uvIndex: point.uvIndex[idx] ?? 3,
-        capeJkg: point.capeJkg[idx] ?? 0,
-        visibilityM: point.visibilityM[idx] ?? 15000,
-        snowDepthCm: (point.snowDepthM[idx] ?? 0) * 100,
-        recentPrecip24hMm: 0,
-        minTemp24hC: point.tempC[idx] ?? 5,
-      }).score;
-    }
-    candidates.push({ startIdx: i, score: Math.round(sum / 3) });
+  for (let i = 0; i < hourly.length; i += 1) {
+    const pt = hourly[i];
+    if (pt.t < nowMs - 3600e3 || pt.t > endLimit) continue;
+    if (sunAltitude(lat, lon, pt.t + 1.5 * 3600e3) <= 0) continue;
+    const gustKmh = (Number.isFinite(pt.gust) ? pt.gust : pt.windSpeed) * 3.6;
+    const res = assessHikeConditions({
+      tempC: Number.isFinite(pt.temp) ? pt.temp : 10,
+      precipMm: Number.isFinite(pt.precip) ? pt.precip : 0,
+      gustKmh: Number.isFinite(gustKmh) ? gustKmh : 10,
+      cloudPct: Number.isFinite(pt.cloud) ? pt.cloud : 30,
+      uvIndex: estimateUvIndex(pt.solar, lat, lon, pt.t),
+      wx: Number.isFinite(pt.wx) ? pt.wx : 0,
+      snowDepthCm,
+      recentPrecip24hMm: 0,
+      minTemp24hC: Number.isFinite(pt.temp) ? pt.temp : 5,
+    });
+    candidates.push({ startMs: pt.t, endMs: pt.t + 3 * 3600e3, score: res.score });
   }
 
   if (!candidates.length) return null;
-  const best = candidates.reduce((a, b) => (b.score > a.score ? b : a), candidates[0]);
-  const startHr = point.times[best.startIdx].slice(11, 16);
-  const endHr = point.times[Math.min(point.times.length - 1, best.startIdx + 3)].slice(11, 16);
-  return { label: `${startHr}–${endHr}`, score: best.score };
+  return candidates.reduce((a, b) => (b.score > a.score ? b : a), candidates[0]);
 }
 
-export function nearestLocalIsoIndex(times: readonly string[], targetMs: number, utcOffsetSeconds: number): number {
-  if (!times.length) return 0;
+export function nearestPointIndex(hourly: readonly PointForecastHourly[], targetMs: number): number {
+  if (!hourly.length) return 0;
   let best = 0;
   let bestDiff = Infinity;
-  for (let i = 0; i < times.length; i += 1) {
-    const raw = times[i];
-    const parsed = Date.parse(raw.endsWith('Z') ? raw : `${raw}Z`);
-    if (!Number.isFinite(parsed)) continue;
-    const actualMs = raw.endsWith('Z') ? parsed : parsed - utcOffsetSeconds * 1000;
-    const diff = Math.abs(actualMs - targetMs);
+  for (let i = 0; i < hourly.length; i += 1) {
+    const diff = Math.abs(hourly[i].t - targetMs);
     if (diff < bestDiff) {
       bestDiff = diff;
       best = i;
     }
   }
   return best;
+}
+
+export function computeTodayDaylight(lat: number, lon: number, nowMs: number): { sunriseMs: number | null; sunsetMs: number | null } {
+  const start = nowMs - 12 * 3600e3;
+  const end = nowMs + 24 * 3600e3;
+  const xs = sunCrossings(lat, lon, start, end);
+  const up = xs.find((c) => c.up);
+  const down = xs.find((c) => !c.up && (!up || c.ms > up.ms));
+  return { sunriseMs: up?.ms ?? null, sunsetMs: down?.ms ?? null };
 }
 
 async function gunzipIfNeeded(buf: ArrayBuffer): Promise<ArrayBuffer> {
@@ -408,45 +415,61 @@ export async function fetchGfsField(
   }
 }
 
-export async function fetchMountainPoint(lat: number, lon: number): Promise<MountainPointData | null> {
+function closestStep(steps: readonly number[], target: number): number | null {
+  if (!steps.length) return null;
+  return steps.reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a), steps[0]);
+}
+
+export async function fetchMountainPoint(
+  manifest: GfsManifest,
+  lat: number,
+  lon: number,
+  forecastHour: number,
+): Promise<MountainPointData | null> {
+  if (!manifest.points) return null;
+  const cell = placeCell(manifest.grid, manifest.points.block, lon, lat);
+  if (!cell) return null;
+
+  const dir = manifest.dir || manifest.run;
   try {
-    const params = new URLSearchParams({
-      latitude: lat.toFixed(3),
-      longitude: lon.toFixed(3),
-      hourly:
-        'temperature_2m,apparent_temperature,precipitation,snowfall,snow_depth,freezing_level_height,wind_speed_10m,wind_gusts_10m,cloud_cover,visibility,uv_index,cape,weather_code',
-      daily: 'sunrise,sunset,snowfall_sum,precipitation_sum',
-      forecast_days: '7',
-      timezone: 'auto',
-    });
-    const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+    const res = await fetch(`${GFS_BASE_URL}/forecast/gfs/${dir}/${cell.path}`);
     if (!res.ok) return null;
-    const j = await res.json();
-    const h = j?.hourly;
-    const d = j?.daily;
-    if (!h?.time?.length) return null;
-    return {
-      elevationM: typeof j.elevation === 'number' && Number.isFinite(j.elevation) ? j.elevation : 0,
-      utcOffsetSeconds: typeof j.utc_offset_seconds === 'number' ? j.utc_offset_seconds : 0,
-      times: h.time,
-      tempC: h.temperature_2m ?? [],
-      apparentC: h.apparent_temperature ?? [],
-      precipMm: h.precipitation ?? [],
-      snowfallCm: h.snowfall ?? [],
-      snowDepthM: h.snow_depth ?? [],
-      freezingLevelM: h.freezing_level_height ?? [],
-      windKmh: h.wind_speed_10m ?? [],
-      gustKmh: h.wind_gusts_10m ?? [],
-      cloudPct: h.cloud_cover ?? [],
-      visibilityM: h.visibility ?? [],
-      uvIndex: h.uv_index ?? [],
-      capeJkg: h.cape ?? [],
-      weatherCode: h.weather_code ?? [],
-      dailySunrise: d?.sunrise ?? [],
-      dailySunset: d?.sunset ?? [],
-      dailySnowfallCm: d?.snowfall_sum ?? [],
-      dailyPrecipMm: d?.precipitation_sum ?? [],
-    };
+    const raw = await gunzipIfNeeded(await res.arrayBuffer());
+    const hourly = decodePlace(raw, manifest, cell);
+    const targetMs = validTime(manifest.dir, forecastHour);
+    const derived = summarizeFromHourly(hourly, targetMs);
+
+    const depthStep = closestStep(gfsHours(manifest, 'snowdepth'), forecastHour);
+    const totalHours = gfsHours(manifest, 'snowtotal');
+    const stepNow = closestStep(totalHours, forecastHour);
+    const step24 = closestStep(totalHours, forecastHour + 24);
+    const step72 = closestStep(totalHours, forecastHour + 72);
+    const step168 = closestStep(totalHours, forecastHour + 168);
+
+    const [depthField, totalNowField, total24Field, total72Field, total168Field] = await Promise.all([
+      depthStep !== null ? fetchGfsField(manifest, 'snowdepth', depthStep) : Promise.resolve(null),
+      stepNow !== null ? fetchGfsField(manifest, 'snowtotal', stepNow) : Promise.resolve(null),
+      step24 !== null ? fetchGfsField(manifest, 'snowtotal', step24) : Promise.resolve(null),
+      step72 !== null ? fetchGfsField(manifest, 'snowtotal', step72) : Promise.resolve(null),
+      step168 !== null ? fetchGfsField(manifest, 'snowtotal', step168) : Promise.resolve(null),
+    ]);
+
+    const sampleOrNaN = (f: { grid: WeatherGrid; values: Float32Array } | null) =>
+      f ? sampleField(f.values, f.grid, lon, lat) : NaN;
+
+    const depthSample = sampleOrNaN(depthField);
+    const tNow = sampleOrNaN(totalNowField);
+    const t24 = sampleOrNaN(total24Field);
+    const t72 = sampleOrNaN(total72Field);
+    const t168 = sampleOrNaN(total168Field);
+
+    const snowDepthCm = Number.isFinite(depthSample) ? Math.max(0, depthSample) : 0;
+    const snow24hCm = Number.isFinite(t24) && Number.isFinite(tNow) ? Math.max(0, t24 - tNow) : derived.snow24hCm;
+    const snow72hCm = Number.isFinite(t72) && Number.isFinite(tNow) ? Math.max(0, t72 - tNow) : derived.snow72hCm;
+    const snow7dCm = Number.isFinite(t168) && Number.isFinite(tNow) ? Math.max(0, t168 - tNow) : derived.snow7dCm;
+
+    const { sunriseMs, sunsetMs } = computeTodayDaylight(lat, lon, Date.now());
+    return { hourly, snowDepthCm, snow24hCm, snow72hCm, snow7dCm, sunriseMs, sunsetMs };
   } catch {
     return null;
   }

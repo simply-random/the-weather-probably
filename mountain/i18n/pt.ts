@@ -110,8 +110,5 @@ export const messages: MountainMessages = {
 
   sourceGfsName: 'NOAA GFS 0.25°',
   sourceGfsAgency: 'Domínio público dos EUA',
-  sourceGfsScope: 'Grades globais de 7 dias de neve, rajadas e temperatura',
-  sourceOpenMeteoName: 'Open-Meteo Forecast',
-  sourceOpenMeteoAgency: 'CC BY 4.0',
-  sourceOpenMeteoScope: 'Altitude horária, nível de congelamento, neve, vento, CAPE, UV e luz',
+  sourceGfsScope: 'Grades globais de 7 dias de neve, rajadas, temperatura e previsões pontuais',
 };

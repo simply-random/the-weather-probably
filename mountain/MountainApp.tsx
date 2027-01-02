@@ -15,23 +15,26 @@ import { isFavorite, loadFavorites, mergeFavorites, saveFavorites, toggleFavorit
 import { nearestHourIndex, sampleField, validTime } from '../src/weather/fieldData';
 import { FieldLayer } from '../src/weather/fieldGl';
 import { loadHere, loadHome, saveHere, saveHome, type Place } from '../src/weather/home';
+import { sunAltitude } from '../src/weather/sky';
 import type { WeatherGrid } from '../src/weather/types';
 import { loadSettings, MAP_STYLES, saveSettings, type UserSettings } from '../src/weather/units';
 import {
   assessHikeConditions,
   assessSkiConditions,
   computeElevationBands,
+  estimateUvIndex,
   fetchGfsField,
   fetchGfsManifest,
   fetchMountainPoint,
   findBestHikeWindowToday,
+  freezingOffsetM,
   getMountainSources,
   gfsHours,
   MOUNTAIN_RAMPS,
-  nearestLocalIsoIndex,
+  nearestPointIndex,
   normalizeMountainActivity,
   normalizeMountainLayer,
-  summarizeSnowfall,
+  summarizeFromHourly,
   type GfsManifest,
   type MountainActivity,
   type MountainLayer,
@@ -91,15 +94,20 @@ function parseMountainHash(): { lat?: number; lon?: number; layer?: MountainLaye
   };
 }
 
-function formatSlotTime(iso: string): string {
-  const ms = Date.parse(iso.endsWith('Z') ? iso : `${iso}Z`);
-  if (!Number.isFinite(ms)) return iso.slice(5, 16);
+function formatSlotMs(ms: number): string {
   return new Date(ms).toLocaleString(locale(), {
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'UTC',
+  });
+}
+
+function formatClockMs(ms: number | null): string {
+  if (ms === null || !Number.isFinite(ms)) return '—';
+  return new Date(ms).toLocaleTimeString(locale(), {
+    hour: '2-digit',
+    minute: '2-digit',
   });
 }
 
@@ -117,40 +125,47 @@ function sisterHref(appId: 'trip' | 'air', place: Place): string {
   return `https://the-${appId}-probably.pages.dev/${hash}`;
 }
 
-function ActivityWindowChart({ point, mode }: { point: MountainPointData; mode: MountainActivity }) {
-  const step = 3;
+function ActivityWindowChart({
+  point,
+  place,
+  mode,
+}: {
+  point: MountainPointData;
+  place: Place;
+  mode: MountainActivity;
+}) {
   const pts: Array<{ label: string; score: number }> = [];
-  for (let i = 0; i < Math.min(120, point.times.length); i += step) {
+  const limitMs = (point.hourly[0]?.t ?? Date.now()) + 120 * 3600e3;
+  for (let i = 0; i < point.hourly.length; i += 1) {
+    const h = point.hourly[i];
+    if (h.t > limitMs) break;
+    const gustKmh = (Number.isFinite(h.gust) ? h.gust : h.windSpeed) * 3.6;
     if (mode === 'hike') {
-      const hr = Number(point.times[i].slice(11, 13));
-      if (hr < 6 || hr > 19) continue;
+      if (sunAltitude(place.lat, place.lon, h.t) <= 0) continue;
       const res = assessHikeConditions({
-        tempC: point.tempC[i] ?? 10,
-        precipMm: point.precipMm[i] ?? 0,
-        gustKmh: point.gustKmh[i] ?? 10,
-        cloudPct: point.cloudPct[i] ?? 30,
-        uvIndex: point.uvIndex[i] ?? 3,
-        capeJkg: point.capeJkg[i] ?? 0,
-        visibilityM: point.visibilityM[i] ?? 15000,
-        snowDepthCm: (point.snowDepthM[i] ?? 0) * 100,
+        tempC: Number.isFinite(h.temp) ? h.temp : 10,
+        precipMm: Number.isFinite(h.precip) ? h.precip : 0,
+        gustKmh: Number.isFinite(gustKmh) ? gustKmh : 10,
+        cloudPct: Number.isFinite(h.cloud) ? h.cloud : 30,
+        uvIndex: estimateUvIndex(h.solar, place.lat, place.lon, h.t),
+        wx: Number.isFinite(h.wx) ? h.wx : 0,
+        snowDepthCm: point.snowDepthCm,
         recentPrecip24hMm: 0,
-        minTemp24hC: point.tempC[i] ?? 5,
+        minTemp24hC: Number.isFinite(h.temp) ? h.temp : 5,
       });
-      pts.push({ label: formatSlotTime(point.times[i]), score: res.score });
+      pts.push({ label: formatSlotMs(h.t), score: res.score });
     } else {
-      const sum = summarizeSnowfall(point, i);
+      const sum = summarizeFromHourly(point.hourly, h.t);
       const res = assessSkiConditions({
         snow24hCm: sum.snow24hCm,
         snow72hCm: sum.snow72hCm,
-        snowDepthCm: (point.snowDepthM[i] ?? 0) * 100,
-        tempC: point.tempC[i] ?? -2,
-        gustKmh: point.gustKmh[i] ?? 15,
-        cloudPct: point.cloudPct[i] ?? 40,
-        visibilityM: point.visibilityM[i] ?? 15000,
-        freezingLevelM: point.freezingLevelM[i] ?? 1800,
-        elevationM: point.elevationM,
+        snowDepthCm: point.snowDepthCm,
+        tempC: Number.isFinite(h.temp) ? h.temp : -2,
+        gustKmh: Number.isFinite(gustKmh) ? gustKmh : 15,
+        cloudPct: Number.isFinite(h.cloud) ? h.cloud : 40,
+        wx: Number.isFinite(h.wx) ? h.wx : 0,
       });
-      pts.push({ label: formatSlotTime(point.times[i]), score: res.score });
+      pts.push({ label: formatSlotMs(h.t), score: res.score });
     }
   }
   if (!pts.length) return null;
@@ -287,12 +302,12 @@ export function MountainApp() {
 
   const hours = gfsHours(manifest, layer);
   const clampedHourIdx = Math.min(Math.max(0, hourIdx), Math.max(0, hours.length - 1));
+  const forecastHour = hours[clampedHourIdx] ?? 0;
 
   useEffect(() => {
     if (!manifest || !mapInstance || !hours.length) return;
-    const hour = hours[clampedHourIdx] ?? hours[0] ?? 0;
     let live = true;
-    fetchGfsField(manifest, layer, hour).then((res) => {
+    fetchGfsField(manifest, layer, forecastHour).then((res) => {
       if (!live || !res) return;
       activeFieldRef.current = res;
       fieldRef.current.setRamp(MOUNTAIN_RAMPS[layer]);
@@ -302,7 +317,7 @@ export function MountainApp() {
     return () => {
       live = false;
     };
-  }, [manifest, layer, clampedHourIdx, hours, mapInstance]);
+  }, [manifest, layer, forecastHour, hours.length, mapInstance]);
 
   useEffect(() => {
     if (!mapInstance) return;
@@ -332,18 +347,18 @@ export function MountainApp() {
   }, [mapInstance, here]);
 
   useEffect(() => {
-    if (!place) {
+    if (!place || !manifest) {
       setPoint(null);
       return;
     }
     let live = true;
-    fetchMountainPoint(place.lat, place.lon).then((d) => {
+    fetchMountainPoint(manifest, place.lat, place.lon, forecastHour).then((d) => {
       if (live) setPoint(d);
     });
     return () => {
       live = false;
     };
-  }, [place]);
+  }, [place, manifest, forecastHour]);
 
   const updateSettings = useCallback((patch: Partial<UserSettings>) => {
     setSettings((prev) => {
@@ -387,9 +402,11 @@ export function MountainApp() {
     if (cm === undefined || !Number.isFinite(cm)) return '—';
     return isImperial ? `${(cm / 2.54).toFixed(1)} ${mnt('unitIn')}` : `${Math.round(cm)} ${mnt('unitCm')}`;
   };
-  const fmtElev = (m: number | undefined) => {
-    if (m === undefined || !Number.isFinite(m)) return '—';
-    return isImperial ? `${Math.round(m * 3.28084).toLocaleString()} ${mnt('unitFt')}` : `${Math.round(m).toLocaleString()} ${mnt('unitM')}`;
+  const fmtOffsetElev = (m: number) => {
+    const sign = m > 0 ? '+' : '';
+    return isImperial
+      ? `${sign}${Math.round(m * 3.28084).toLocaleString()} ${mnt('unitFt')}`
+      : `${sign}${Math.round(m).toLocaleString()} ${mnt('unitM')}`;
   };
   const fmtWind = (kmh: number | undefined) => {
     if (kmh === undefined || !Number.isFinite(kmh)) return '—';
@@ -409,69 +426,67 @@ export function MountainApp() {
     [isImperial],
   );
 
-  const forecastHour = hours[clampedHourIdx] ?? 0;
   const targetMs = manifest ? validTime(manifest.dir, forecastHour) : Date.now();
-  const ptIdx = point ? nearestLocalIsoIndex(point.times, targetMs, point.utcOffsetSeconds) : 0;
+  const ptIdx = point ? nearestPointIndex(point.hourly, targetMs) : 0;
+  const snap = point?.hourly[ptIdx] ?? null;
 
-  const curTempC = point?.tempC[ptIdx] ?? 0;
-  const curWindKmh = point?.windKmh[ptIdx] ?? 0;
-  const curGustKmh = point?.gustKmh[ptIdx] ?? 0;
-  const curFreezeM = point?.freezingLevelM[ptIdx] ?? 2000;
-  const curCloudPct = point?.cloudPct[ptIdx] ?? 0;
-  const curVisM = point?.visibilityM[ptIdx] ?? 15000;
-  const curSnowDepthCm = (point?.snowDepthM[ptIdx] ?? 0) * 100;
-  const curPrecipMm = point?.precipMm[ptIdx] ?? 0;
-  const curUv = point?.uvIndex[ptIdx] ?? 0;
-  const curCape = point?.capeJkg[ptIdx] ?? 0;
+  const curTempC = snap && Number.isFinite(snap.temp) ? snap.temp : 0;
+  const curWindKmh = snap && Number.isFinite(snap.windSpeed) ? snap.windSpeed * 3.6 : 0;
+  const curGustKmh = snap && Number.isFinite(snap.gust) ? snap.gust * 3.6 : curWindKmh;
+  const curCloudPct = snap && Number.isFinite(snap.cloud) ? snap.cloud : 0;
+  const curPrecipMm = snap && Number.isFinite(snap.precip) ? snap.precip : 0;
+  const curWx = snap && Number.isFinite(snap.wx) ? snap.wx : 0;
+  const curUv = snap && place ? estimateUvIndex(snap.solar, place.lat, place.lon, snap.t) : 0;
+  const curFreezeOffset = freezingOffsetM(curTempC);
 
-  const snowSummary = useMemo(() => (point ? summarizeSnowfall(point, ptIdx) : null), [point, ptIdx]);
+  const hourlySummary = useMemo(() => (point ? summarizeFromHourly(point.hourly, targetMs) : null), [point, targetMs]);
   const bands = useMemo(
-    () => (point ? computeElevationBands(point.elevationM, curTempC, curWindKmh, curGustKmh, curFreezeM) : []),
-    [point, curTempC, curWindKmh, curGustKmh, curFreezeM],
+    () => (point ? computeElevationBands(curTempC, curWindKmh, curGustKmh) : []),
+    [point, curTempC, curWindKmh, curGustKmh],
   );
 
   const ski = useMemo(
     () =>
-      point && snowSummary
+      point
         ? assessSkiConditions({
-            snow24hCm: snowSummary.snow24hCm,
-            snow72hCm: snowSummary.snow72hCm,
-            snowDepthCm: curSnowDepthCm,
+            snow24hCm: point.snow24hCm,
+            snow72hCm: point.snow72hCm,
+            snowDepthCm: point.snowDepthCm,
             tempC: curTempC,
             gustKmh: curGustKmh,
             cloudPct: curCloudPct,
-            visibilityM: curVisM,
-            freezingLevelM: curFreezeM,
-            elevationM: point.elevationM,
+            wx: curWx,
           })
         : null,
-    [point, snowSummary, curSnowDepthCm, curTempC, curGustKmh, curCloudPct, curVisM, curFreezeM],
+    [point, curTempC, curGustKmh, curCloudPct, curWx],
   );
 
   const hike = useMemo(
     () =>
-      point && snowSummary
+      point && hourlySummary
         ? assessHikeConditions({
             tempC: curTempC,
             precipMm: curPrecipMm,
             gustKmh: curGustKmh,
             cloudPct: curCloudPct,
             uvIndex: curUv,
-            capeJkg: curCape,
-            visibilityM: curVisM,
-            snowDepthCm: curSnowDepthCm,
-            recentPrecip24hMm: snowSummary.recentPrecip24hMm,
-            minTemp24hC: snowSummary.minTemp24hC,
+            wx: curWx,
+            snowDepthCm: point.snowDepthCm,
+            recentPrecip24hMm: hourlySummary.recentPrecip24hMm,
+            minTemp24hC: hourlySummary.minTemp24hC,
           })
         : null,
-    [point, snowSummary, curTempC, curPrecipMm, curGustKmh, curCloudPct, curUv, curCape, curVisM, curSnowDepthCm],
+    [point, hourlySummary, curTempC, curPrecipMm, curGustKmh, curCloudPct, curUv, curWx],
   );
 
-  const bestHikeToday = useMemo(() => (point ? findBestHikeWindowToday(point) : null), [point]);
+  const bestHikeToday = useMemo(
+    () => (point && place ? findBestHikeWindowToday(point.hourly, place.lat, place.lon, Date.now(), point.snowDepthCm) : null),
+    [point, place],
+  );
   const sources = useMemo(() => getMountainSources(), [lang]);
   const summitBand = bands[2];
-  const sunriseStr = point?.dailySunrise[0]?.slice(11, 16) ?? '—';
-  const sunsetStr = point?.dailySunset[0]?.slice(11, 16) ?? '—';
+  const sunriseStr = formatClockMs(point?.sunriseMs ?? null);
+  const sunsetStr = formatClockMs(point?.sunsetMs ?? null);
 
   return (
     <div className={`app-shell ${drawer !== 'none' ? 'drawer-open' : ''}`}>
@@ -532,7 +547,6 @@ export function MountainApp() {
               <h2>{place.label}</h2>
               <div className="season-card-sub">
                 {place.subtitle ? `${place.subtitle} · ` : ''}
-                {point ? `${fmtElev(point.elevationM)} · ` : ''}
                 {formatCoords(place.lat, place.lon)}
               </div>
             </div>
@@ -576,7 +590,7 @@ export function MountainApp() {
             </button>
           </div>
 
-          {point && snowSummary && mode === 'ski' && ski && (
+          {point && mode === 'ski' && ski && (
             <div className="season-outlook-box">
               <div className="season-period-meta">
                 <strong>{mnt(ski.statusKey)}</strong>
@@ -586,13 +600,13 @@ export function MountainApp() {
                 <div className="sister-tile">
                   <span>{mnt('tileSnow24h')}</span>
                   <strong>
-                    {fmtSnow(snowSummary.snow24hCm)} / {fmtSnow(snowSummary.snow72hCm)}
+                    {fmtSnow(point.snow24hCm)} / {fmtSnow(point.snow72hCm)}
                   </strong>
-                  <small>{mnt('tileSnow7d', { val: fmtSnow(snowSummary.snow7dCm) })}</small>
+                  <small>{mnt('tileSnow7d', { val: fmtSnow(point.snow7dCm) })}</small>
                 </div>
                 <div className="sister-tile">
                   <span>{mnt('tileBaseDepth')}</span>
-                  <strong>{fmtSnow(curSnowDepthCm)}</strong>
+                  <strong>{fmtSnow(point.snowDepthCm)}</strong>
                   <small>{mnt(ski.snowQualityKey)}</small>
                 </div>
                 <div className="sister-tile">
@@ -609,7 +623,7 @@ export function MountainApp() {
             </div>
           )}
 
-          {point && snowSummary && mode === 'hike' && hike && (
+          {point && mode === 'hike' && hike && (
             <div className="season-outlook-box">
               <div className="season-period-meta">
                 <strong>{mnt(hike.statusKey)}</strong>
@@ -618,7 +632,11 @@ export function MountainApp() {
               <div className="sister-grid-2">
                 <div className="sister-tile">
                   <span>{mnt('tileBestWindow')}</span>
-                  <strong>{bestHikeToday ? bestHikeToday.label : '—'}</strong>
+                  <strong>
+                    {bestHikeToday
+                      ? `${formatClockMs(bestHikeToday.startMs)}–${formatClockMs(bestHikeToday.endMs)}`
+                      : '—'}
+                  </strong>
                   <small>{bestHikeToday ? mnt('tileBestWindowSub', { score: bestHikeToday.score }) : '—'}</small>
                 </div>
                 <div className="sister-tile">
@@ -646,14 +664,18 @@ export function MountainApp() {
             <div className="season-outlook-box">
               <div className="season-period-meta">
                 <strong>{mnt('elevTitle')}</strong>
-                <span>{mnt('elevFreezeLine', { elev: fmtElev(curFreezeM) })}</span>
+                <span>
+                  {mnt('elevFreezeLine', {
+                    elev: curFreezeOffset <= 0 ? mnt('elevBase') : fmtOffsetElev(curFreezeOffset),
+                  })}
+                </span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                 {bands.map((b) => (
                   <div key={b.id} className="sister-pill-bar">
                     <span>
                       <strong>{mnt(b.id === 'base' ? 'elevBase' : b.id === 'mid' ? 'elevMid' : 'elevSummit')}</strong>{' '}
-                      <small style={{ opacity: 0.72 }}>{fmtElev(b.elevationM)}</small>
+                      <small style={{ opacity: 0.72 }}>{fmtOffsetElev(b.offsetM)}</small>
                     </span>
                     <span>
                       {fmtTemp(b.tempC)} · {fmtWind(b.gustKmh)} · {phaseLabel(b.phase)}
@@ -681,7 +703,7 @@ export function MountainApp() {
                       : mnt('showHikeWindow')}
                 </button>
               </div>
-              {showWindowChart && <ActivityWindowChart point={point} mode={mode} />}
+              {showWindowChart && <ActivityWindowChart point={point} place={place} mode={mode} />}
             </>
           )}
 

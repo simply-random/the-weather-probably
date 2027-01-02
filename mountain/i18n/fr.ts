@@ -110,8 +110,5 @@ export const messages: MountainMessages = {
 
   sourceGfsName: 'NOAA GFS 0.25°',
   sourceGfsAgency: 'Domaine public américain',
-  sourceGfsScope: 'Grilles mondiales 7 jours de neige, rafales et température',
-  sourceOpenMeteoName: 'Open-Meteo Forecast',
-  sourceOpenMeteoAgency: 'CC BY 4.0',
-  sourceOpenMeteoScope: 'Altitude horaire, isotherme 0 °C, neige, vent, CAPE, UV et lumière',
+  sourceGfsScope: 'Grilles mondiales 7 jours de neige, rafales, température et prévisions ponctuelles',
 };
