@@ -13,6 +13,7 @@ on:
       - 'air/**'
       - 'ground/**'
       - 'trip/**'
+      - 'mountain/**'
       - 'shared/**'
       - 'scripts/build_hub_all.mjs'
       - 'vite*.config.ts'

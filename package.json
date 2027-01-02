@@ -14,6 +14,7 @@
     "dev:air": "vite --config vite.air.config.ts --host",
     "dev:ground": "vite --config vite.ground.config.ts --host",
     "dev:trip": "vite --config vite.trip.config.ts --host",
+    "dev:mountain": "vite --config vite.mountain.config.ts --host",
     "test": "vitest run",
     "build": "tsc && vite build",
     "build:season": "tsc && vite build --config vite.season.config.ts",
@@ -25,6 +26,7 @@
     "build:air": "tsc && vite build --config vite.air.config.ts",
     "build:ground": "tsc && vite build --config vite.ground.config.ts",
     "build:trip": "tsc && vite build --config vite.trip.config.ts",
+    "build:mountain": "tsc && vite build --config vite.mountain.config.ts",
     "preview": "vite preview --host",
     "preview:season": "vite preview --config vite.season.config.ts --host",
     "preview:climate": "vite preview --config vite.climate.config.ts --host",
@@ -33,7 +35,8 @@
     "preview:ocean": "vite preview --config vite.ocean.config.ts --host",
     "preview:air": "vite preview --config vite.air.config.ts --host",
     "preview:ground": "vite preview --config vite.ground.config.ts --host",
-    "preview:trip": "vite preview --config vite.trip.config.ts --host"
+    "preview:trip": "vite preview --config vite.trip.config.ts --host",
+    "preview:mountain": "vite preview --config vite.mountain.config.ts --host"
   },
   "dependencies": {
     "@photostructure/tz-lookup": "^11.8.0",

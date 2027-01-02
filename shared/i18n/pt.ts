@@ -76,4 +76,11 @@ export const messages: HubMessages = {
   'app.trip.h1': 'Rotas OSRM + clima no horário de chegada',
   'app.trip.h2': 'Alertas de vento lateral, chuva, neve e visibilidade',
   'app.trip.h3': 'Classifica lugares salvos para o fim de semana',
+
+  'app.mountain.name': 'The Mountain, Probably',
+  'app.mountain.horizon': 'Esqui e trilhas alpinas',
+  'app.mountain.tagline': 'Previsão por altitude para esqui e trilhas, profundidade de neve, qualidade de powder e rajadas no cume.',
+  'app.mountain.h1': 'Temperatura na base, meio e cume + linha de neve',
+  'app.mountain.h2': 'Neve 24h–7d, powder e risco de vento em teleféricos',
+  'app.mountain.h3': 'Melhor janela de 3h para trilha, UV e raios',
 };

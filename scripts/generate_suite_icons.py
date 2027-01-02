@@ -193,6 +193,27 @@ def draw_trip(size: int, maskable: bool) -> np.ndarray:
     return np.clip(np.rint(canvas), 0, 255).astype(np.uint8)
 
 
+def draw_mountain(size: int, maskable: bool) -> np.ndarray:
+    canvas, x, y, _ = make_canvas(size, '#0f172a', '#1e293b', maskable)
+    # Main peak triangle (72,384) -> (216,144) -> (360,384)
+    p1_left = 216.0 - (y - 144.0) * (144.0 / 240.0)
+    p1_right = 216.0 + (y - 144.0) * (144.0 / 240.0)
+    m1 = ((y >= 144.0) & (y <= 384.0) & (x >= p1_left) & (x <= p1_right)).astype(np.float32)
+    # Secondary peak (264,384) -> (360,220) -> (444,384)
+    p2_left = 360.0 - (y - 220.0) * (96.0 / 164.0)
+    p2_right = 360.0 + (y - 220.0) * (84.0 / 164.0)
+    m2 = ((y >= 220.0) & (y <= 384.0) & (x >= p2_left) & (x <= p2_right)).astype(np.float32)
+    peak_mask = np.maximum(m1, m2)
+    vt = np.clip((y - 144.0) / 240.0, 0.0, 1.0)[..., None]
+    peak_col = hex_rgb('#93c5fd') * (1.0 - vt) + hex_rgb('#1d4ed8') * vt
+    blend(canvas, peak_col, peak_mask)
+    cap1 = ((y >= 144.0) & (y <= 224.0) & (x >= p1_left) & (x <= p1_right)).astype(np.float32)
+    blend(canvas, hex_rgb('#f8fafc'), cap1)
+    cap2 = ((y >= 220.0) & (y <= 268.0) & (x >= p2_left) & (x <= p2_right)).astype(np.float32)
+    blend(canvas, hex_rgb('#e0f2fe'), cap2)
+    return np.clip(np.rint(canvas), 0, 255).astype(np.uint8)
+
+
 APPS: List[Tuple[str, Callable[[int, bool], np.ndarray]]] = [
     ('hub', draw_hub),
     ('climate', draw_climate),
@@ -201,6 +222,7 @@ APPS: List[Tuple[str, Callable[[int, bool], np.ndarray]]] = [
     ('air', draw_air),
     ('ground', draw_ground),
     ('trip', draw_trip),
+    ('mountain', draw_mountain),
 ]
 
 

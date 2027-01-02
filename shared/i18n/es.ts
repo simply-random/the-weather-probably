@@ -76,4 +76,11 @@ export const messages: HubMessages = {
   'app.trip.h1': 'Rutas OSRM + clima a la hora de llegada',
   'app.trip.h2': 'Alertas de viento lateral, lluvia, nieve y visibilidad',
   'app.trip.h3': 'Ordena tus lugares guardados para el fin de semana',
+
+  'app.mountain.name': 'The Mountain, Probably',
+  'app.mountain.horizon': 'Esquí y senderismo alpino',
+  'app.mountain.tagline': 'Previsión por altitud para esquí y montaña, espesor de nieve, calidad de polvo y rachas en cumbre.',
+  'app.mountain.h1': 'Temperatura en base, media y cumbre + cota de nieve',
+  'app.mountain.h2': 'Nevada 24h–7d, calidad y riesgo de viento en remontes',
+  'app.mountain.h3': 'Mejor ventana de 3h, UV y riesgo de tormenta',
 };

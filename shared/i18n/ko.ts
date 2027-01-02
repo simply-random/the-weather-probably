@@ -76,4 +76,11 @@ export const messages: HubMessages = {
   'app.trip.h1': 'OSRM 경로 탐색 + 도착 시각 날씨',
   'app.trip.h2': '측풍, 비, 눈 및 시정 경보',
   'app.trip.h3': '저장된 장소 중 최적의 주말 여행지 순위',
+
+  'app.mountain.name': 'The Mountain, Probably',
+  'app.mountain.horizon': '스키 및 산악 하이킹',
+  'app.mountain.tagline': '고도별 스키·산악 하이킹 예보, 적설 깊이, 파우더 점수 및 능선 돌풍 경보.',
+  'app.mountain.h1': '기저 / 중턱 / 정상 기온 및 적설 한계',
+  'app.mountain.h2': '24h–7일 강설, 설질 및 리프트 중단 위험',
+  'app.mountain.h3': '최적 3시간 산행 창, 자외선 및 낙뢰',
 };

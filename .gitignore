@@ -8,6 +8,7 @@ dist-ocean/
 dist-air/
 dist-ground/
 dist-trip/
+dist-mountain/
 /data/
 /out/
 .wrangler/

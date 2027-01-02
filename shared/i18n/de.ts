@@ -76,4 +76,11 @@ export const messages: HubMessages = {
   'app.trip.h1': 'OSRM-Routing + Wetter zur Ankunftszeit',
   'app.trip.h2': 'Seitenwind-, Regen-, Schnee- & Sichtwarnungen',
   'app.trip.h3': 'Bewertet gespeicherte Orte fürs Wochenende',
+
+  'app.mountain.name': 'The Mountain, Probably',
+  'app.mountain.horizon': 'Ski & Bergwandern',
+  'app.mountain.tagline': 'Höhenabhängige Ski- & Bergwetterprognosen, Schneehöhe, Powder-Bewertung und Gratwind-Warnungen.',
+  'app.mountain.h1': 'Tal-, Mittel- & Gipfeltemperatur + Schneegrenze',
+  'app.mountain.h2': '24h–7T Neuschnee, Powder & Liftstopp-Risiko',
+  'app.mountain.h3': 'Bestes 3h-Wanderfenster, UV & Blitzrisiko',
 };

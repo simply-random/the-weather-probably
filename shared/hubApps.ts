@@ -99,6 +99,17 @@ export const HUB_APP_META: readonly HubAppMeta[] = [
     accent: '#14b8a6',
     highlights: ['OSRM routing + weather at arrival time', 'Crosswind, rain, snow & visibility alerts', 'Ranks Saved Places for best weekend'],
   },
+  {
+    id: 'mountain',
+    name: 'The Mountain, Probably',
+    tagline: 'Elevation-split ski & alpine hiking forecasts, snow depth, powder scores, and ridge wind alerts.',
+    horizon: 'Ski & alpine hiking',
+    group: 'plan',
+    url: 'https://the-mountain-probably.pages.dev',
+    devPort: 5181,
+    accent: '#60a5fa',
+    highlights: ['Base / mid / summit temp & snow line', '24h–7d snowfall, powder & lift-hold risk', 'Best 3h hiking window, UV & lightning'],
+  },
 ];
 
 export const HUB_APP_URL = 'https://probably-apps.pages.dev';

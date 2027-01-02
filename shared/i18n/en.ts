@@ -74,6 +74,13 @@ export const messages = {
   'app.trip.h1': 'OSRM routing + weather at arrival time',
   'app.trip.h2': 'Crosswind, rain, snow & visibility alerts',
   'app.trip.h3': 'Ranks Saved Places for best weekend',
+
+  'app.mountain.name': 'The Mountain, Probably',
+  'app.mountain.horizon': 'Ski & alpine hiking',
+  'app.mountain.tagline': 'Elevation-split ski & alpine hiking forecasts, snow depth, powder scores, and ridge wind alerts.',
+  'app.mountain.h1': 'Base / mid / summit temp & snow line',
+  'app.mountain.h2': '24h–7d snowfall, powder & lift-hold risk',
+  'app.mountain.h3': 'Best 3h hiking window, UV & lightning',
 } as const;
 
 export type HubMessageKey = keyof typeof messages;

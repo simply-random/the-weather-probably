@@ -9,6 +9,7 @@ const APPS = [
   { id: 'air', config: 'vite.air.config.ts' },
   { id: 'ground', config: 'vite.ground.config.ts' },
   { id: 'trip', config: 'vite.trip.config.ts' },
+  { id: 'mountain', config: 'vite.mountain.config.ts' },
 ];
 
 const viteBin = process.platform === 'win32' ? 'npx.cmd' : 'npx';

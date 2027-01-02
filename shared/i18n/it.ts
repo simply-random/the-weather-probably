@@ -76,4 +76,11 @@ export const messages: HubMessages = {
   'app.trip.h1': 'Percorsi OSRM + meteo all’orario di arrivo',
   'app.trip.h2': 'Avvisi vento laterale, pioggia, neve e visibilità',
   'app.trip.h3': 'Classifica i luoghi salvati per il weekend',
+
+  'app.mountain.name': 'The Mountain, Probably',
+  'app.mountain.horizon': 'Sci e trekking alpino',
+  'app.mountain.tagline': 'Previsioni per fascia altimetrica per sci e trekking, altezza neve, powder e raffiche in cresta.',
+  'app.mountain.h1': 'Temperatura base / media / vetta e quota neve',
+  'app.mountain.h2': 'Neve 24h–7g, qualità powder e rischio impianti',
+  'app.mountain.h3': 'Miglior finestra 3h per trekking, UV e fulmini',
 };

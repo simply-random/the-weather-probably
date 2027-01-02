@@ -76,4 +76,11 @@ export const messages: HubMessages = {
   'app.trip.h1': 'OSRM 路线规划 + 抵达时刻天气',
   'app.trip.h2': '横风、雨雪与低能见度预警',
   'app.trip.h3': '为收藏地点评选最佳周末去处',
+
+  'app.mountain.name': 'The Mountain, Probably',
+  'app.mountain.horizon': '滑雪与高山徒步',
+  'app.mountain.tagline': '分海拔滑雪与高山徒步预报、积雪深度、粉雪评分与山脊大风预警。',
+  'app.mountain.h1': '山脚 / 山腰 / 山顶气温与雪线高度',
+  'app.mountain.h2': '24h–7天降雪、雪质与缆车停运风险',
+  'app.mountain.h3': '今日最佳3小时徒步窗口、紫外线与雷电',
 };

@@ -76,4 +76,11 @@ export const messages: HubMessages = {
   'app.trip.h1': 'OSRMルート検索 + 到着時刻の天気',
   'app.trip.h2': '横風・雨・雪・視界不良アラート',
   'app.trip.h3': '保存済み地点から最適な週末先をランキング',
+
+  'app.mountain.name': 'The Mountain, Probably',
+  'app.mountain.horizon': 'スキー＆山岳ハイキング',
+  'app.mountain.tagline': '標高別のスキー・登山予報、積雪深、パウダースコア、稜線の強風アラート。',
+  'app.mountain.h1': '山麓・中腹・山頂の気温と雪線高度',
+  'app.mountain.h2': '24h〜7日降雪、雪質・リフト運休リスク',
+  'app.mountain.h3': '最適な3時間登山ウィンドウ、UV＆落雷',
 };

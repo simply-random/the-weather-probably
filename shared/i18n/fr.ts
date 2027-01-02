@@ -76,4 +76,11 @@ export const messages: HubMessages = {
   'app.trip.h1': 'Itinéraire OSRM + météo à l’heure d’arrivée',
   'app.trip.h2': 'Alertes vent latéral, pluie, neige et visibilité',
   'app.trip.h3': 'Classe vos lieux enregistrés pour le week-end',
+
+  'app.mountain.name': 'The Mountain, Probably',
+  'app.mountain.horizon': 'Ski et randonnée alpine',
+  'app.mountain.tagline': 'Prévisions par altitude pour le ski et la randonnée, hauteur de neige, poudreuse et rafales sur les crêtes.',
+  'app.mountain.h1': 'Température bas / milieu / sommet et limite pluie-neige',
+  'app.mountain.h2': 'Neige 24h–7j, poudreuse et risque d’arrêt remontées',
+  'app.mountain.h3': 'Meilleur créneau rando 3h, UV et risque orageux',
 };
