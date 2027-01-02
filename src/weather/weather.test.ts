@@ -649,16 +649,12 @@ describe('place search', () => {
     expect(findCities(cities, ' , ')).toEqual([]);
   });
 
-  it('keeps places from the wider search, drops buildings and duplicates, and reports an outage', async () => {
-    const hit = (name: string, type: string) => ({
-      geometry: { coordinates: [1, 2] },
-      properties: { name, state: 'IDF', country: 'France', type },
-    });
-    const features = [hit('Paris', 'city'), hit('Paris', 'district'), hit('Paris Arena', 'house')];
-    vi.stubGlobal('fetch', async () => Response.json({ features }));
-    expect(await searchMorePlaces('Paris')).toEqual([{ name: 'Paris', subtitle: 'IDF, France', lon: 1, lat: 2 }]);
-    vi.stubGlobal('fetch', async () => new Response('', { status: 503 }));
-    await expect(searchMorePlaces('Paris')).rejects.toThrow('503');
+  it('falls back to local GeoNames search when no self-hosted Photon endpoint is configured', async () => {
+    const fetchMock = vi.fn(async (_url: string) => new Response('', { status: 404 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const hits = await searchMorePlaces('Paris');
+    expect(hits.some((h) => h.name === 'Paris')).toBe(true);
+    expect(fetchMock.mock.calls.every(([u]) => !String(u).startsWith('http'))).toBe(true);
   });
 });
 

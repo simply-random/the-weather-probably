@@ -3,7 +3,10 @@ import type { SourceCredit } from '../../shared/SisterDrawerParts';
 import { locale } from '../../src/i18n';
 import type { SavedLocation } from '../../src/weather/favorites';
 import { decodeField, nearestHourIndex } from '../../src/weather/fieldData';
-import type { WeatherGrid } from '../../src/weather/types';
+import { decodePlace, placeCell } from '../../src/weather/place';
+import type { PointForecastHourly } from '../../src/weather/pointForecast';
+import { sunAltitude } from '../../src/weather/sky';
+import type { WeatherGrid, WeatherManifest } from '../../src/weather/types';
 import { trt } from '../i18n';
 
 export type HazardLevel = 'clear' | 'caution' | 'severe';
@@ -144,20 +147,6 @@ export interface TripGfsManifest {
 
 export function getTripSources(): SourceCredit[] {
   return [
-    {
-      id: 'osrm',
-      name: 'OSRM Public Router',
-      agency: 'OpenStreetMap (ODbL)',
-      scope: trt('source.osrm'),
-      url: 'https://project-osrm.org/',
-    },
-    {
-      id: 'open-meteo',
-      name: 'Open-Meteo Forecast',
-      agency: 'CC BY 4.0 (NOAA / ECMWF / DWD)',
-      scope: trt('source.openMeteo'),
-      url: 'https://open-meteo.com/',
-    },
     {
       id: 'gfs',
       name: 'NOAA GFS 0.25° Grids',
@@ -481,36 +470,39 @@ export async function fetchTripCorridors(
 ): Promise<TripCorridor[]> {
   const rawRoutes: RawRoute[] = [];
 
-  try {
-    const url =
-      `https://router.project-osrm.org/route/v1/driving/` +
-      `${from.lon.toFixed(4)},${from.lat.toFixed(4)};${to.lon.toFixed(4)},${to.lat.toFixed(4)}` +
-      `?overview=full&geometries=geojson&alternatives=true&annotations=duration`;
-    const res = await fetch(url);
-    if (res.ok) {
-      const j = await res.json();
-      const routes = Array.isArray(j?.routes) ? j.routes.slice(0, 3) : [];
-      for (let i = 0; i < routes.length; i += 1) {
-        const route = routes[i];
-        const coords: Array<[number, number]> | undefined = route?.geometry?.coordinates;
-        if (!Array.isArray(coords) || coords.length < 2) continue;
-        const distanceKm = (route.distance ?? 0) / 1000;
-        const durationHours = Math.max(0.25, (route.duration ?? 3600) / 3600);
-        const segDurations: number[] | undefined = route?.legs?.[0]?.annotation?.duration;
-        const stopCount = recommendedStopCount(durationHours);
-        const waypoints = sampleRouteByDistance(coords, stopCount, segDurations);
-        rawRoutes.push({
-          label: i === 0 ? trt('routeFastest') : trt('routeAlt', { n: i }),
-          distanceKm,
-          durationHours,
-          isFallback: false,
-          geometry: coords,
-          waypoints,
-        });
+  const osrmBase = (import.meta.env.VITE_OSRM_BASE_URL || '').replace(/\/+$/, '');
+  if (osrmBase) {
+    try {
+      const url =
+        `${osrmBase}/route/v1/driving/` +
+        `${from.lon.toFixed(4)},${from.lat.toFixed(4)};${to.lon.toFixed(4)},${to.lat.toFixed(4)}` +
+        `?overview=full&geometries=geojson&alternatives=true&annotations=duration`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const j = await res.json();
+        const routes = Array.isArray(j?.routes) ? j.routes.slice(0, 3) : [];
+        for (let i = 0; i < routes.length; i += 1) {
+          const route = routes[i];
+          const coords: Array<[number, number]> | undefined = route?.geometry?.coordinates;
+          if (!Array.isArray(coords) || coords.length < 2) continue;
+          const distanceKm = (route.distance ?? 0) / 1000;
+          const durationHours = Math.max(0.25, (route.duration ?? 3600) / 3600);
+          const segDurations: number[] | undefined = route?.legs?.[0]?.annotation?.duration;
+          const stopCount = recommendedStopCount(durationHours);
+          const waypoints = sampleRouteByDistance(coords, stopCount, segDurations);
+          rawRoutes.push({
+            label: i === 0 ? trt('routeFastest') : trt('routeAlt', { n: i }),
+            distanceKm,
+            durationHours,
+            isFallback: false,
+            geometry: coords,
+            waypoints,
+          });
+        }
       }
+    } catch {
+      // fallback below
     }
-  } catch {
-    // fallback below
   }
 
   if (rawRoutes.length === 0) {
@@ -518,10 +510,10 @@ export async function fetchTripCorridors(
       [from.lon, from.lat],
       [to.lon, to.lat],
     ];
-    const distanceKm = haversineKm(coords[0], coords[1]);
+    const distanceKm = haversineKm(coords[0], coords[1]) * 1.22;
     const durationHours = Math.max(0.5, distanceKm / 85);
     const stopCount = recommendedStopCount(durationHours);
-    // Interpolate straight line into `stopCount` points so map & stops stay smooth
+    // Interpolate corridor into `stopCount` points so map & stops stay smooth
     const dense: Array<[number, number]> = [];
     for (let i = 0; i < stopCount; i += 1) {
       const f = i / (stopCount - 1);
@@ -537,7 +529,6 @@ export async function fetchTripCorridors(
     });
   }
 
-  // Batch all waypoints across all routes into one Open-Meteo request
   const flatWaypoints: SampledWaypoint[] = [];
   const slices: Array<{ start: number; len: number }> = [];
   for (const r of rawRoutes) {
@@ -545,37 +536,14 @@ export async function fetchTripCorridors(
     flatWaypoints.push(...r.waypoints);
   }
 
-  const hourlyByStop: Array<Record<string, unknown> | null> = new Array(flatWaypoints.length).fill(null);
-  if (flatWaypoints.length > 0) {
-    try {
-      const lats = flatWaypoints.map((w) => w.lat.toFixed(3)).join(',');
-      const lons = flatWaypoints.map((w) => w.lon.toFixed(3)).join(',');
-      const wUrl =
-        `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}` +
-        `&hourly=temperature_2m,precipitation_probability,precipitation,snowfall,weather_code,wind_gusts_10m,wind_direction_10m,visibility,is_day` +
-        `&forecast_days=7`;
-      const wRes = await fetch(wUrl);
-      if (wRes.ok) {
-        const wj = await wRes.json();
-        const items = Array.isArray(wj) ? wj : [wj];
-        for (let i = 0; i < Math.min(items.length, flatWaypoints.length); i += 1) {
-          hourlyByStop[i] = items[i]?.hourly ?? null;
-        }
-      }
-    } catch {
-      // keep nulls on network error
-    }
-  }
-
-  const arr = (obj: Record<string, unknown> | null, key: string): Array<number | null> =>
-    Array.isArray(obj?.[key]) ? (obj[key] as Array<number | null>) : [];
+  const gfsPoints = await fetchGfsBatchPoints(flatWaypoints);
 
   return rawRoutes.map((r, routeIdx) => {
     const { start, len } = slices[routeIdx];
     const stops: StopForecast[] = [];
     for (let i = 0; i < len; i += 1) {
       const wp = flatWaypoints[start + i];
-      const h = hourlyByStop[start + i];
+      const pts = gfsPoints[start + i] ?? [];
       stops.push({
         lat: wp.lat,
         lon: wp.lon,
@@ -583,16 +551,20 @@ export async function fetchTripCorridors(
         timeFrac: wp.timeFrac,
         distFrac: wp.distFrac,
         bearingDeg: wp.bearingDeg,
-        time: Array.isArray(h?.time) ? (h.time as string[]) : [],
-        tempC: arr(h, 'temperature_2m'),
-        precipProb: arr(h, 'precipitation_probability'),
-        precipMm: arr(h, 'precipitation'),
-        snowfallCm: arr(h, 'snowfall'),
-        gustKmh: arr(h, 'wind_gusts_10m'),
-        windDirDeg: arr(h, 'wind_direction_10m'),
-        visibilityM: arr(h, 'visibility'),
-        weatherCode: arr(h, 'weather_code'),
-        isDay: arr(h, 'is_day'),
+        time: pts.map((p) => new Date(p.t).toISOString()),
+        tempC: pts.map((p) => (Number.isFinite(p.temp) ? p.temp : null)),
+        precipProb: pts.map((p) => (Number.isFinite(p.precip) ? (p.precip >= 0.5 ? 80 : p.precip > 0.05 ? 40 : 5) : null)),
+        precipMm: pts.map((p) => (Number.isFinite(p.precip) ? p.precip : null)),
+        snowfallCm: pts.map((p) =>
+          Number.isFinite(p.precip) && Number.isFinite(p.temp) && p.temp <= 1 ? p.precip * 1.0 : 0,
+        ),
+        gustKmh: pts.map((p) =>
+          Number.isFinite(p.gust) ? p.gust * 3.6 : Number.isFinite(p.windSpeed) ? p.windSpeed * 3.6 : null,
+        ),
+        windDirDeg: pts.map((p) => (Number.isFinite(p.windDir) ? p.windDir : null)),
+        visibilityM: pts.map((p) => (p.wx === 11 || p.wx === 12 ? 600 : 16000)),
+        weatherCode: pts.map((p) => gfsWxToWmo(p.wx)),
+        isDay: pts.map((p) => (sunAltitude(wp.lat, wp.lon, p.t) > 0 ? 1 : 0)),
       });
     }
     return {
@@ -844,7 +816,7 @@ export function tripToGeoJson(
   return { type: 'FeatureCollection', features };
 }
 
-/** Rank saved places for the upcoming weekend using one batched Open-Meteo daily call. */
+/** Rank saved places for the upcoming weekend using self-hosted GFS point blocks. */
 export async function fetchWeekendRankings(
   origin: { lat: number; lon: number },
   places: readonly SavedLocation[],
@@ -853,53 +825,36 @@ export async function fetchWeekendRankings(
   const candidates = places.slice(0, 8);
   if (candidates.length === 0) return [];
 
-  const lats = candidates.map((p) => p.lat.toFixed(3)).join(',');
-  const lons = candidates.map((p) => p.lon.toFixed(3)).join(',');
-  const url =
-    `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}` +
-    `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max,weather_code` +
-    `&forecast_days=7`;
-
-  const res = await fetch(url);
-  if (!res.ok) return [];
-  const raw = await res.json();
-  const items = Array.isArray(raw) ? raw : [raw];
+  const gfsPoints = await fetchGfsBatchPoints(candidates);
 
   const out: WeekendCandidate[] = [];
-  for (let i = 0; i < Math.min(candidates.length, items.length); i += 1) {
+  for (let i = 0; i < candidates.length; i += 1) {
     const place = candidates[i];
-    const d = items[i]?.daily;
-    const times: string[] = Array.isArray(d?.time) ? d.time : [];
-    // Find upcoming Saturday & Sunday indices
-    const weekendIdxs: number[] = [];
-    for (let k = 0; k < times.length; k += 1) {
-      const dow = new Date(`${times[k]}T12:00:00Z`).getUTCDay();
-      if (dow === 6 || dow === 0) {
-        weekendIdxs.push(k);
-        if (weekendIdxs.length === 2) break;
-      }
+    const pts = gfsPoints[i] ?? [];
+    if (!pts.length) continue;
+
+    let weekendPts = pts.filter((p) => {
+      if (p.t < nowMs - 6 * 3600e3 || p.t > nowMs + 8 * 86400e3) return false;
+      const dow = new Date(p.t).getUTCDay();
+      return dow === 6 || dow === 0;
+    });
+    if (weekendPts.length === 0) weekendPts = pts.slice(0, 16);
+
+    const temps = weekendPts.map((p) => p.temp).filter(Number.isFinite);
+    const gusts = weekendPts
+      .map((p) => (Number.isFinite(p.gust) ? p.gust * 3.6 : p.windSpeed * 3.6))
+      .filter(Number.isFinite);
+    let totalPrecipMm = 0;
+    let wetSteps = 0;
+    for (let k = 0; k < weekendPts.length; k += 1) {
+      const rate = Number.isFinite(weekendPts[k].precip) ? Math.max(0, weekendPts[k].precip) : 0;
+      totalPrecipMm += rate * 3;
+      if (rate >= 0.2) wetSteps += 1;
     }
-    if (weekendIdxs.length === 0 && times.length >= 2) {
-      weekendIdxs.push(0, 1);
-    }
 
-    const pick = (key: string, idx: number): number | null => {
-      const v = d?.[key]?.[idx];
-      return typeof v === 'number' && Number.isFinite(v) ? v : null;
-    };
-
-    const maxTemps = weekendIdxs.map((k) => pick('temperature_2m_max', k)).filter((v): v is number => v !== null);
-    const minTemps = weekendIdxs.map((k) => pick('temperature_2m_min', k)).filter((v): v is number => v !== null);
-    const precipProbs = weekendIdxs
-      .map((k) => pick('precipitation_probability_max', k))
-      .filter((v): v is number => v !== null);
-    const precipSums = weekendIdxs.map((k) => pick('precipitation_sum', k)).filter((v): v is number => v !== null);
-    const gusts = weekendIdxs.map((k) => pick('wind_gusts_10m_max', k)).filter((v): v is number => v !== null);
-
-    const maxTempC = maxTemps.length ? Math.max(...maxTemps) : null;
-    const minTempC = minTemps.length ? Math.min(...minTemps) : null;
-    const maxPrecipProb = precipProbs.length ? Math.max(...precipProbs) : null;
-    const totalPrecipMm = precipSums.reduce((a, b) => a + b, 0);
+    const maxTempC = temps.length ? Math.max(...temps) : null;
+    const minTempC = temps.length ? Math.min(...temps) : null;
+    const maxPrecipProb = weekendPts.length ? Math.round((wetSteps / weekendPts.length) * 100) : null;
     const maxGustKmh = gusts.length ? Math.max(...gusts) : null;
 
     // Score 0–100: dry, mild (18–26°C ideal), calm wind
@@ -935,7 +890,7 @@ export async function fetchWeekendRankings(
             ? trt('weekendDryClear')
             : trt('weekendMostlyFair');
 
-    const weekendDates = weekendIdxs.map((k) => times[k]);
+    const weekendDates = Array.from(new Set(weekendPts.map((p) => new Date(p.t).toISOString().slice(0, 10)))).slice(0, 2);
     const datesLabel =
       weekendDates.length > 0
         ? weekendDates
@@ -965,6 +920,67 @@ export async function fetchWeekendRankings(
 }
 
 const GFS_BASE = 'https://theweatherprobably-gfs.pages.dev/forecast/gfs';
+
+function gfsWxToWmo(wx: number): number {
+  if (wx === 70) return 95;
+  if (wx >= 61 && wx <= 63) return 66;
+  if (wx >= 41 && wx <= 53) return 73;
+  if (wx >= 31 && wx <= 33) return 63;
+  if (wx === 11 || wx === 12) return 45;
+  return 0;
+}
+
+let cachedFullGfsManifest: Promise<WeatherManifest | null> | null = null;
+
+async function fetchFullGfsManifest(): Promise<WeatherManifest | null> {
+  cachedFullGfsManifest ??= (async () => {
+    try {
+      const latest = await fetch(`${GFS_BASE}/latest.json`).then((r) => (r.ok ? r.json() : null));
+      const dir: string | undefined = latest?.dir ?? latest?.run;
+      if (!dir) return null;
+      const manifest = (await fetch(`${GFS_BASE}/${dir}/manifest.json`).then((r) =>
+        r.ok ? r.json() : null,
+      )) as WeatherManifest | null;
+      if (manifest && !manifest.dir) manifest.dir = dir;
+      return manifest;
+    } catch {
+      return null;
+    }
+  })();
+  return cachedFullGfsManifest;
+}
+
+async function fetchGfsBatchPoints(
+  coords: ReadonlyArray<{ lat: number; lon: number }>,
+): Promise<Array<PointForecastHourly[] | null>> {
+  const manifest = await fetchFullGfsManifest();
+  if (!manifest?.points) return coords.map(() => null);
+  const dir = manifest.dir || manifest.run;
+  const cells = coords.map((c) => placeCell(manifest.grid, manifest.points!.block, c.lon, c.lat));
+  const uniquePaths = Array.from(new Set(cells.map((c) => c?.path).filter((p): p is string => Boolean(p))));
+  const rawByPath = new Map<string, ArrayBuffer>();
+  await Promise.all(
+    uniquePaths.map(async (p) => {
+      try {
+        const res = await fetch(`${GFS_BASE}/${dir}/${p}`);
+        if (!res.ok) return;
+        rawByPath.set(p, await gunzipIfNeeded(await res.arrayBuffer()));
+      } catch {
+        // ignore missing block
+      }
+    }),
+  );
+  return cells.map((cell) => {
+    if (!cell) return null;
+    const raw = rawByPath.get(cell.path);
+    if (!raw) return null;
+    try {
+      return decodePlace(raw, manifest, cell);
+    } catch {
+      return null;
+    }
+  });
+}
 
 async function gunzipIfNeeded(buf: ArrayBuffer): Promise<ArrayBuffer> {
   const bytes = new Uint8Array(buf);

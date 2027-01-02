@@ -159,14 +159,16 @@ const PLACE_TYPES = new Set(['city', 'district', 'locality', 'county', 'state', 
 const PHOTON_LANGUAGES = new Set<Language>(['en', 'de', 'fr']);
 
 /**
- * Villages, mountains, parks and so on, from Photon (OpenStreetMap). It is a shared free service that blocks heavy
- * users, so it is only asked when the user requests it, never while typing. Throws when it can't be reached.
+ * Optional self-hosted Photon geocoder (set via `VITE_PHOTON_BASE_URL`).
+ * When unset, stays 100% local using the bundled GeoNames list (CC BY 4.0) with no third-party API calls.
  */
 export async function searchMorePlaces(query: string, signal?: AbortSignal): Promise<CityResult[]> {
+  const photonBase = (import.meta.env.VITE_PHOTON_BASE_URL || '').replace(/\/+$/, '');
+  if (!photonBase) return searchCities(query);
   const language = currentLanguage();
   const lang = PHOTON_LANGUAGES.has(language) ? language : 'en';
   const params = new URLSearchParams({ q: query.trim(), lang, limit: '15' });
-  const res = await fetch(`https://photon.komoot.io/api/?${params.toString()}`, { signal });
+  const res = await fetch(`${photonBase}/api/?${params.toString()}`, { signal });
   if (!res.ok) throw new Error(`Place search unavailable (${res.status})`);
   const data = await res.json();
   const byLabel = new Map<string, CityResult>();

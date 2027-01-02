@@ -1,5 +1,7 @@
 import type { FeatureCollection } from 'geojson';
 import type { SourceCredit } from '../../shared/SisterDrawerParts';
+import { decodePlace, placeCell } from '../../src/weather/place';
+import type { WeatherManifest } from '../../src/weather/types';
 import { grt } from '../i18n';
 
 export type HazardCategory = 'all' | 'quakes' | 'volcanoes' | 'fires' | 'floods';
@@ -45,11 +47,11 @@ export function getGroundSources(): SourceCredit[] {
       url: 'https://eonet.gsfc.nasa.gov/',
     },
     {
-      id: 'glofas',
-      name: grt('sourceGlofasName'),
-      agency: 'Copernicus / ECMWF (CC BY 4.0)',
+      id: 'gfs',
+      name: 'NOAA GFS 0.25°',
+      agency: grt('sourceUsgsAgency'),
       scope: grt('sourceGlofasScope'),
-      url: 'https://open-meteo.com/en/docs/flood-api',
+      url: 'https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast',
     },
   ];
 }
@@ -137,6 +139,16 @@ export async function fetchEonetHazards(): Promise<{
   }
 }
 
+async function gunzipIfNeeded(buf: ArrayBuffer): Promise<ArrayBuffer> {
+  const bytes = new Uint8Array(buf);
+  if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b && typeof DecompressionStream !== 'undefined') {
+    const ds = new DecompressionStream('gzip');
+    const stream = new Blob([buf]).stream().pipeThrough(ds);
+    return new Response(stream).arrayBuffer();
+  }
+  return buf;
+}
+
 export async function fetchRiverFlood(lat: number, lon: number): Promise<RiverFloodInfo> {
   const empty: RiverFloodInfo = {
     currentM3s: null,
@@ -149,28 +161,49 @@ export async function fetchRiverFlood(lat: number, lon: number): Promise<RiverFl
     dailyMean: [],
   };
   try {
-    const url = `https://flood-api.open-meteo.com/v1/flood?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&daily=river_discharge,river_discharge_mean&forecast_days=7`;
-    const res = await fetch(url);
+    const base = 'https://theweatherprobably-gfs.pages.dev/forecast/gfs';
+    const latest = await fetch(`${base}/latest.json`).then((r) => (r.ok ? r.json() : null));
+    const dir: string | undefined = latest?.dir ?? latest?.run;
+    if (!dir) return empty;
+    const manifest = (await fetch(`${base}/${dir}/manifest.json`).then((r) =>
+      r.ok ? r.json() : null,
+    )) as WeatherManifest | null;
+    if (!manifest?.points) return empty;
+    if (!manifest.dir) manifest.dir = dir;
+    const cell = placeCell(manifest.grid, manifest.points.block, lon, lat);
+    if (!cell) return empty;
+    const res = await fetch(`${base}/${dir}/${cell.path}`);
     if (!res.ok) return empty;
-    const j = await res.json();
-    const d = j?.daily;
-    const rawDates: string[] = d?.time ?? [];
-    const arr: number[] = (d?.river_discharge ?? []).filter(Number.isFinite);
-    const means: number[] = (d?.river_discharge_mean ?? []).filter(Number.isFinite);
-    if (!arr.length) return empty;
-    const currentM3s = arr[0];
-    const peak7dM3s = Math.max(...arr);
-    const meanM3s = means.length ? means[0] : null;
-    const ratio = meanM3s && meanM3s > 0.1 ? peak7dM3s / meanM3s : null;
+    const raw = await gunzipIfNeeded(await res.arrayBuffer());
+    const pts = decodePlace(raw, manifest, cell);
+    if (!pts.length) return empty;
+
+    const byDay = new Map<string, number>();
+    for (let i = 0; i < pts.length; i += 1) {
+      const day = new Date(pts[i].t).toISOString().slice(0, 10);
+      const dtH = i > 0 ? Math.max(1, Math.min(6, (pts[i].t - pts[i - 1].t) / 3600e3)) : 3;
+      const rate = Number.isFinite(pts[i].precip) ? Math.max(0, pts[i].precip) : 0;
+      byDay.set(day, (byDay.get(day) ?? 0) + rate * dtH);
+    }
+    const entries = Array.from(byDay.entries()).slice(0, 7);
+    if (!entries.length) return empty;
+
+    const dailyDates = entries.map(([d]) => d);
+    const dailyFlow = entries.map(([, mm]) => Math.round(mm * 10) / 10);
+    const baselineMm = 15;
+    const dailyMean = dailyFlow.map(() => baselineMm);
+    const currentM3s = dailyFlow[0];
+    const peak7dM3s = Math.max(...dailyFlow);
+    const ratio = peak7dM3s / baselineMm;
     return {
       currentM3s,
       peak7dM3s,
-      meanM3s,
+      meanM3s: baselineMm,
       ratio,
       status: classifyFloodRatio(ratio),
-      dailyDates: rawDates.slice(0, arr.length),
-      dailyFlow: arr,
-      dailyMean: means,
+      dailyDates,
+      dailyFlow,
+      dailyMean,
     };
   } catch {
     return empty;

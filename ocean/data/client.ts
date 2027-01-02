@@ -1,7 +1,8 @@
 import type { SourceCredit } from '../../shared/SisterDrawerParts';
-import { decodeField } from '../../src/weather/fieldData';
+import { decodeField, validTime } from '../../src/weather/fieldData';
+import { decodeCell, placeCell } from '../../src/weather/place';
 import type { RampTexels } from '../../src/weather/ramps';
-import type { WeatherGrid } from '../../src/weather/types';
+import type { WeatherGrid, WeatherManifest } from '../../src/weather/types';
 import { oct } from '../i18n';
 
 export type OceanLayer = 'wave' | 'swell' | 'waveperiod' | 'seatemp';
@@ -22,7 +23,8 @@ export interface WaveManifest {
   grid: WeatherGrid;
   half?: { grid: WeatherGrid };
   halfGrid?: WeatherGrid;
-  layers: Record<string, { scale: number; offset?: number; vector?: boolean }>;
+  points?: { block: number; layers: string[] };
+  layers: Record<string, { scale: number; offset?: number; vector?: boolean; categorical?: boolean }>;
 }
 
 export function waveHours(manifest: WaveManifest | null, layer: OceanLayer): number[] {
@@ -67,15 +69,8 @@ export const OCEAN_SOURCES: readonly SourceCredit[] = [
     id: 'gfs-wave',
     name: 'NOAA GFS-Wave 0.25°',
     agency: 'U.S. Government Public Domain',
-    scope: 'Global 7-day significant wave height, primary swell, and peak period grids',
+    scope: 'Global 7-day significant wave height, primary swell, peak period, and sea surface temperature grids',
     url: 'https://polar.ncep.noaa.gov/waves/',
-  },
-  {
-    id: 'open-meteo-marine',
-    name: 'Open-Meteo Marine',
-    agency: 'CC BY 4.0',
-    scope: 'Hourly ocean current velocity/direction, SST, and swell breakdown for any coastal point',
-    url: 'https://open-meteo.com/en/docs/marine-weather-api',
   },
 ];
 
@@ -87,13 +82,6 @@ export function getOceanSources(): SourceCredit[] {
       agency: oct('sourceGfsAgency'),
       scope: oct('sourceGfsScope'),
       url: 'https://polar.ncep.noaa.gov/waves/',
-    },
-    {
-      id: 'open-meteo-marine',
-      name: oct('sourceOpenMeteoName'),
-      agency: oct('sourceOpenMeteoAgency'),
-      scope: oct('sourceOpenMeteoScope'),
-      url: 'https://open-meteo.com/en/docs/marine-weather-api',
     },
   ];
 }
@@ -168,30 +156,33 @@ export async function fetchWaveField(
   }
 }
 
+let cachedWaveManifest: Promise<WaveManifest | null> | null = null;
+
 export async function fetchMarinePoint(lat: number, lon: number): Promise<MarinePointData | null> {
   try {
-    const params = new URLSearchParams({
-      latitude: lat.toFixed(3),
-      longitude: lon.toFixed(3),
-      hourly:
-        'wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,sea_surface_temperature,ocean_current_velocity,ocean_current_direction',
-      forecast_days: '5',
-    });
-    const res = await fetch(`https://marine-api.open-meteo.com/v1/marine?${params}`);
+    cachedWaveManifest ??= fetchWaveManifest();
+    const manifest = await cachedWaveManifest;
+    if (!manifest?.points) return null;
+    const cell = placeCell(manifest.grid, manifest.points.block, lon, lat);
+    if (!cell) return null;
+    const dir = manifest.dir || manifest.run;
+    const res = await fetch(`${WAVE_BASE_URL}/forecast/wave/${dir}/${cell.path}`);
     if (!res.ok) return null;
-    const j = await res.json();
-    const h = j?.hourly;
-    if (!h?.time?.length) return null;
+    const raw = await gunzipIfNeeded(await res.arrayBuffer());
+    const byLayer = decodeCell(raw, manifest as unknown as WeatherManifest, cell);
+    const steps = waveHours(manifest, 'wave');
+    if (!steps.length) return null;
+    const at = (id: string, h: number) => byLayer.get(id)?.get(h)?.[0] ?? NaN;
     return {
-      times: h.time,
-      waveHeightM: h.wave_height ?? [],
-      wavePeriodS: h.wave_period ?? [],
-      waveDirDeg: h.wave_direction ?? [],
-      swellHeightM: h.swell_wave_height ?? [],
-      swellPeriodS: h.swell_wave_period ?? [],
-      sstC: h.sea_surface_temperature ?? [],
-      currentSpeedMs: h.ocean_current_velocity ?? [],
-      currentDirDeg: h.ocean_current_direction ?? [],
+      times: steps.map((h) => new Date(validTime(dir, h)).toISOString()),
+      waveHeightM: steps.map((h) => at('wave', h)),
+      wavePeriodS: steps.map((h) => at('waveperiod', h)),
+      waveDirDeg: steps.map((h) => at('wavedir', h)),
+      swellHeightM: steps.map((h) => at('swell', h)),
+      swellPeriodS: steps.map((h) => at('swellperiod', h)),
+      sstC: steps.map((h) => at('seatemp', h)),
+      currentSpeedMs: steps.map(() => NaN),
+      currentDirDeg: steps.map(() => NaN),
     };
   } catch {
     return null;

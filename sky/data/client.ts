@@ -1,8 +1,9 @@
 import type { SourceCredit } from '../../shared/SisterDrawerParts';
 import { locale } from '../../src/i18n';
 import { decodeField, nearestHourIndex, sampleField } from '../../src/weather/fieldData';
+import { decodePlace, placeCell } from '../../src/weather/place';
 import type { RampTexels } from '../../src/weather/ramps';
-import type { WeatherGrid } from '../../src/weather/types';
+import type { WeatherGrid, WeatherManifest } from '../../src/weather/types';
 import { skt } from '../i18n';
 
 export type SkyLayer = 'aurora' | 'aurora_clear' | 'night';
@@ -104,13 +105,6 @@ export function getSkySources(): readonly SourceCredit[] {
       agency: skt('sourceAgencyUsGov'),
       scope: skt('sourceScopeGfs'),
       url: 'https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast',
-    },
-    {
-      id: 'open-meteo',
-      name: 'Open-Meteo',
-      agency: 'CC BY 4.0',
-      scope: skt('sourceScopeOpenMeteo'),
-      url: 'https://open-meteo.com/',
     },
   ];
 }
@@ -391,31 +385,43 @@ export async function fetchPlaceSkyConditions(
   const moonFactor = 1 - (moon.illumPct / 100) * 0.35;
 
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=cloud_cover,visibility&hourly=cloud_cover&forecast_days=2`;
-    const res = await fetch(url);
-    if (res.ok) {
-      const j = await res.json();
-      if (Number.isFinite(j?.current?.cloud_cover)) cloudCoverPct = Math.round(j.current.cloud_cover);
-      if (Number.isFinite(j?.current?.visibility)) visibilityKm = Math.round(j.current.visibility / 1000);
-      const times: string[] = j?.hourly?.time ?? [];
-      const clouds: number[] = j?.hourly?.cloud_cover ?? [];
-      const nowMs = Date.now();
-      let startIdx = 0;
-      let bestDiff = Infinity;
-      for (let i = 0; i < times.length; i += 1) {
-        const ms = Date.parse(times[i].endsWith('Z') ? times[i] : `${times[i]}Z`);
-        if (Number.isFinite(ms)) {
-          const diff = Math.abs(ms - nowMs);
-          if (diff < bestDiff) {
-            bestDiff = diff;
-            startIdx = i;
+    const base = 'https://theweatherprobably-gfs.pages.dev/forecast/gfs';
+    const latest = await fetch(`${base}/latest.json`).then((r) => (r.ok ? r.json() : null));
+    const dir: string | undefined = latest?.dir ?? latest?.run;
+    if (dir) {
+      const manifest = (await fetch(`${base}/${dir}/manifest.json`).then((r) =>
+        r.ok ? r.json() : null,
+      )) as WeatherManifest | null;
+      if (manifest?.points) {
+        if (!manifest.dir) manifest.dir = dir;
+        const cell = placeCell(manifest.grid, manifest.points.block, lon, lat);
+        if (cell) {
+          const res = await fetch(`${base}/${dir}/${cell.path}`);
+          if (res.ok) {
+            const raw = await gunzipIfNeeded(await res.arrayBuffer());
+            const pts = decodePlace(raw, manifest, cell);
+            const nowMs = Date.now();
+            let startIdx = 0;
+            let bestDiff = Infinity;
+            for (let i = 0; i < pts.length; i += 1) {
+              const diff = Math.abs(pts[i].t - nowMs);
+              if (diff < bestDiff) {
+                bestDiff = diff;
+                startIdx = i;
+              }
+            }
+            if (Number.isFinite(pts[startIdx]?.cloud)) cloudCoverPct = Math.round(pts[startIdx].cloud);
+            const wx = pts[startIdx]?.wx;
+            if (wx === 11 || wx === 12) visibilityKm = 2;
+            else if (Number.isFinite(cloudCoverPct)) visibilityKm = cloudCoverPct! > 85 ? 10 : 20;
+            for (let i = startIdx; i < Math.min(startIdx + 12, pts.length); i += 1) {
+              const c = Number.isFinite(pts[i].cloud) ? Math.round(pts[i].cloud) : 50;
+              const score = Math.round(((100 - c) / 100) * moonFactor * 100);
+              const hourLabel = new Date(pts[i].t).toISOString().slice(11, 16);
+              hourly.push({ hourLabel, cloudPct: c, score });
+            }
           }
         }
-      }
-      for (let i = startIdx; i < Math.min(startIdx + 18, times.length); i += 1) {
-        const c = Number.isFinite(clouds[i]) ? Math.round(clouds[i]) : 50;
-        const score = Math.round(((100 - c) / 100) * moonFactor * 100);
-        hourly.push({ hourLabel: times[i].slice(11, 16), cloudPct: c, score });
       }
     }
   } catch {

@@ -1,8 +1,9 @@
 import type { FeatureCollection } from 'geojson';
 import type { SourceCredit } from '../../shared/SisterDrawerParts';
-import { decodeField } from '../../src/weather/fieldData';
+import { decodeField, validTime } from '../../src/weather/fieldData';
+import { decodeCell, placeCell } from '../../src/weather/place';
 import type { RampTexels } from '../../src/weather/ramps';
-import type { WeatherGrid } from '../../src/weather/types';
+import type { WeatherGrid, WeatherManifest } from '../../src/weather/types';
 import { art } from '../i18n';
 
 export type AirLayer = 'pm25' | 'pm10' | 'dust';
@@ -15,7 +16,8 @@ export interface AeroManifest {
   grid: WeatherGrid;
   half?: { grid: WeatherGrid };
   halfGrid?: WeatherGrid;
-  layers: Record<string, { scale: number; offset?: number; vector?: boolean }>;
+  points?: { block: number; layers: string[] };
+  layers: Record<string, { scale: number; offset?: number; vector?: boolean; categorical?: boolean }>;
 }
 
 export function aeroHours(manifest: AeroManifest | null, layer: AirLayer): number[] {
@@ -64,13 +66,6 @@ export function getAirSources(): SourceCredit[] {
       agency: art('sourceGefsAgency'),
       scope: art('sourceGefsScope'),
       url: 'https://www.emc.ncep.noaa.gov/',
-    },
-    {
-      id: 'open-meteo-aq',
-      name: 'Open-Meteo Air Quality',
-      agency: 'CC BY 4.0 (CAMS / NOAA)',
-      scope: art('sourceOpenMeteoScope'),
-      url: 'https://open-meteo.com/en/docs/air-quality-api',
     },
     {
       id: 'eonet',
@@ -171,40 +166,71 @@ export async function fetchAeroField(
   }
 }
 
+function epaSubIndex(c: number, bps: ReadonlyArray<[number, number, number, number]>): number {
+  if (!Number.isFinite(c) || c < 0) return NaN;
+  for (const [cLo, cHi, iLo, iHi] of bps) {
+    if (c <= cHi) return Math.round(((iHi - iLo) / (cHi - cLo)) * (c - cLo) + iLo);
+  }
+  return 500;
+}
+
+const PM25_BPS: ReadonlyArray<[number, number, number, number]> = [
+  [0, 9.0, 0, 50],
+  [9.1, 35.4, 51, 100],
+  [35.5, 55.4, 101, 150],
+  [55.5, 125.4, 151, 200],
+  [125.5, 225.4, 201, 300],
+  [225.5, 325.4, 301, 500],
+];
+
+const PM10_BPS: ReadonlyArray<[number, number, number, number]> = [
+  [0, 54, 0, 50],
+  [55, 154, 51, 100],
+  [155, 254, 101, 150],
+  [255, 354, 151, 200],
+  [355, 424, 201, 300],
+  [425, 604, 301, 500],
+];
+
+export function usAqiFromPm(pm25: number, pm10: number): number {
+  const a = epaSubIndex(pm25, PM25_BPS);
+  const b = epaSubIndex(pm10, PM10_BPS);
+  if (Number.isFinite(a) && Number.isFinite(b)) return Math.max(a, b);
+  return Number.isFinite(a) ? a : b;
+}
+
+let cachedAeroManifest: Promise<AeroManifest | null> | null = null;
+
 export async function fetchAirPoint(lat: number, lon: number): Promise<AirPointForecast | null> {
   try {
-    const params = new URLSearchParams({
-      latitude: lat.toFixed(3),
-      longitude: lon.toFixed(3),
-      hourly: 'us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,uv_index,grass_pollen,birch_pollen,ragweed_pollen',
-      forecast_days: '3',
-    });
-    const res = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${params}`);
+    cachedAeroManifest ??= fetchAeroManifest();
+    const manifest = await cachedAeroManifest;
+    if (!manifest?.points) return null;
+    const cell = placeCell(manifest.grid, manifest.points.block, lon, lat);
+    if (!cell) return null;
+    const dir = manifest.dir || manifest.run;
+    const res = await fetch(`${AERO_BASE_URL}/forecast/aero/${dir}/${cell.path}`);
     if (!res.ok) return null;
-    const j = await res.json();
-    const h = j?.hourly;
-    if (!h?.time?.length) return null;
-    const maxPol = (arr: unknown): number => {
-      if (!Array.isArray(arr)) return 0;
-      const nums = arr.slice(0, 24).filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
-      return nums.length ? Math.max(...nums) : 0;
-    };
-    const grass = maxPol(h.grass_pollen);
-    const birch = maxPol(h.birch_pollen);
-    const ragweed = maxPol(h.ragweed_pollen);
-    const peakPol = Math.max(grass, birch, ragweed);
-    const pollenSummary = formatPollenSummary(peakPol);
+    const raw = await gunzipIfNeeded(await res.arrayBuffer());
+    const byLayer = decodeCell(raw, manifest as unknown as WeatherManifest, cell);
+    const steps = aeroHours(manifest, 'pm25');
+    if (!steps.length) return null;
+    const at = (id: string, h: number) => byLayer.get(id)?.get(h)?.[0] ?? NaN;
+    const times = steps.map((h) => new Date(validTime(dir, h)).toISOString());
+    const pm25 = steps.map((h) => at('pm25', h));
+    const pm10 = steps.map((h) => at('pm10', h));
+    const usAqi = steps.map((_, i) => usAqiFromPm(pm25[i], pm10[i]));
     return {
-      times: h.time,
-      usAqi: h.us_aqi ?? [],
-      pm25: h.pm2_5 ?? [],
-      pm10: h.pm10 ?? [],
-      ozone: h.ozone ?? [],
-      no2: h.nitrogen_dioxide ?? [],
-      uvIndex: h.uv_index ?? [],
-      peakPollen: peakPol,
-      pollenSummary,
-      cleanestWindow: findCleanestWindow(h.time, h.us_aqi ?? []),
+      times,
+      usAqi,
+      pm25,
+      pm10,
+      ozone: steps.map(() => NaN),
+      no2: steps.map(() => NaN),
+      uvIndex: steps.map(() => NaN),
+      peakPollen: 0,
+      pollenSummary: formatPollenSummary(0),
+      cleanestWindow: findCleanestWindow(times, usAqi),
     };
   } catch {
     return null;
