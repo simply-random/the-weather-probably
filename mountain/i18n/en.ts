@@ -109,6 +109,15 @@ export const messages = {
   sourceGfsName: 'NOAA GFS 0.25°',
   sourceGfsAgency: 'U.S. Government Public Domain',
   sourceGfsScope: 'Global 7-day snow depth, snowfall, wind gusts, temperature, and point-block forecasts',
+  avalancheTitle: 'Avalanche Danger',
+  avalancheOverlay: 'US Avalanche Danger Zones',
+  avalancheBulletin: 'Read official avalanche forecast',
+  sourceTerrariumName: 'AWS Terrain Tiles',
+  sourceTerrariumAgency: 'Public Domain / AWS Open Data',
+  sourceTerrariumScope: 'Global elevation DEM and topographic hillshade tiles',
+  sourceNacName: 'USFS National Avalanche Center',
+  sourceNacAgency: 'U.S. Government Public Domain',
+  sourceNacScope: 'Active US backcountry avalanche danger zones and bulletins',
 } as const;
 
 export type MountainMessageKey = keyof typeof messages;

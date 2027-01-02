@@ -73,7 +73,7 @@ export const messages: HubMessages = {
   'app.trip.name': 'The Trip, Probably',
   'app.trip.horizon': '路线与周末规划',
   'app.trip.tagline': '结合实时气象网格的沿途到达时刻天气与周末最佳目的地推荐。',
-  'app.trip.h1': 'OSRM 路线规划 + 抵达时刻天气',
+  'app.trip.h1': '走廊路线规划 + 抵达时刻天气',
   'app.trip.h2': '横风、雨雪与低能见度预警',
   'app.trip.h3': '为收藏地点评选最佳周末去处',
 

@@ -73,7 +73,7 @@ export const messages: HubMessages = {
   'app.trip.name': 'The Trip, Probably',
   'app.trip.horizon': 'Routen- & Wochenendplaner',
   'app.trip.tagline': 'Zeitversetztes Streckenwetter für Roadtrips und Wochenendziel-Finder mit Live-Rastern.',
-  'app.trip.h1': 'OSRM-Routing + Wetter zur Ankunftszeit',
+  'app.trip.h1': 'Streckenplanung + Wetter zur Ankunftszeit',
   'app.trip.h2': 'Seitenwind-, Regen-, Schnee- & Sichtwarnungen',
   'app.trip.h3': 'Bewertet gespeicherte Orte fürs Wochenende',
 

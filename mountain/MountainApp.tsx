@@ -1,3 +1,4 @@
+import type { FeatureCollection } from 'geojson';
 import * as maplibregl from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -23,9 +24,11 @@ import {
   assessSkiConditions,
   computeElevationBands,
   estimateUvIndex,
+  fetchAvalancheZones,
   fetchGfsField,
   fetchGfsManifest,
   fetchMountainPoint,
+  findAvalancheZoneAt,
   findBestHikeWindowToday,
   freezingOffsetM,
   getMountainSources,
@@ -35,6 +38,7 @@ import {
   normalizeMountainActivity,
   normalizeMountainLayer,
   summarizeFromHourly,
+  TERRARIUM_TILES_URL,
   type GfsManifest,
   type MountainActivity,
   type MountainLayer,
@@ -215,6 +219,8 @@ export function MountainApp() {
   const [manifest, setManifest] = useState<GfsManifest | null>(null);
   const [hourIdx, setHourIdx] = useState(0);
   const [point, setPoint] = useState<MountainPointData | null>(null);
+  const [avalancheFc, setAvalancheFc] = useState<FeatureCollection | null>(null);
+  const [showAvalanche, setShowAvalanche] = useState(true);
   const [showWindowChart, setShowWindowChart] = useState(false);
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null);
 
@@ -224,9 +230,13 @@ export function MountainApp() {
   const pinRef = useRef<maplibregl.Marker | null>(null);
   const userRef = useRef<maplibregl.Marker | null>(null);
   const activeFieldRef = useRef<{ grid: WeatherGrid; values: Float32Array } | null>(null);
+  const avalancheRef = useRef<FeatureCollection | null>(null);
+  const showAvalancheRef = useRef(showAvalanche);
   const layerRef = useRef<MountainLayer>(layer);
   const themeRef = useRef(theme);
   layerRef.current = layer;
+  avalancheRef.current = avalancheFc;
+  showAvalancheRef.current = showAvalanche;
 
   useClickOutside(drawer !== 'none', () => setDrawer('none'));
 
@@ -251,6 +261,7 @@ export function MountainApp() {
         if (hrs.length) setHourIdx(nearestHourIndex(m.dir, hrs, Date.now()));
       }
     });
+    fetchAvalancheZones().then(setAvalancheFc);
   }, []);
 
   useEffect(() => {
@@ -269,10 +280,89 @@ export function MountainApp() {
     fieldRef.current.setOpacity(0.74);
     const attach = () => {
       const firstSymbol = map.getStyle()?.layers?.find((l) => l.type === 'symbol')?.id;
+      if (!map.getSource('tmountain-dem')) {
+        map.addSource('tmountain-dem', {
+          type: 'raster-dem',
+          tiles: [TERRARIUM_TILES_URL],
+          tileSize: 256,
+          encoding: 'terrarium',
+          maxzoom: 14,
+        });
+      }
+      if (!map.getLayer('tmountain-hillshade')) {
+        map.addLayer(
+          {
+            id: 'tmountain-hillshade',
+            type: 'hillshade',
+            source: 'tmountain-dem',
+            paint: {
+              'hillshade-exaggeration': 0.32,
+              'hillshade-shadow-color': '#0f172a',
+              'hillshade-highlight-color': '#f8fafc',
+            },
+          },
+          firstSymbol,
+        );
+      }
       if (!map.getLayer('tmountain-field')) map.addLayer(fieldRef.current, firstSymbol);
       if (activeFieldRef.current) {
         fieldRef.current.setRamp(MOUNTAIN_RAMPS[layerRef.current]);
         fieldRef.current.setField(activeFieldRef.current.grid, [activeFieldRef.current.values]);
+      }
+      if (!map.getSource('tmountain-avalanche')) {
+        map.addSource('tmountain-avalanche', {
+          type: 'geojson',
+          data: avalancheRef.current ?? { type: 'FeatureCollection', features: [] },
+        });
+      }
+      if (!map.getLayer('tmountain-avalanche-fill')) {
+        map.addLayer(
+          {
+            id: 'tmountain-avalanche-fill',
+            type: 'fill',
+            source: 'tmountain-avalanche',
+            layout: { visibility: showAvalancheRef.current ? 'visible' : 'none' },
+            paint: {
+              'fill-color': [
+                'match',
+                ['get', 'danger_level'],
+                1, '#22c55e',
+                2, '#eab308',
+                3, '#f97316',
+                4, '#ef4444',
+                5, '#111827',
+                '#64748b',
+              ],
+              'fill-opacity': 0.22,
+            },
+          },
+          firstSymbol,
+        );
+      }
+      if (!map.getLayer('tmountain-avalanche-line')) {
+        map.addLayer(
+          {
+            id: 'tmountain-avalanche-line',
+            type: 'line',
+            source: 'tmountain-avalanche',
+            layout: { visibility: showAvalancheRef.current ? 'visible' : 'none' },
+            paint: {
+              'line-color': [
+                'match',
+                ['get', 'danger_level'],
+                1, '#16a34a',
+                2, '#ca8a04',
+                3, '#ea580c',
+                4, '#dc2626',
+                5, '#111827',
+                '#64748b',
+              ],
+              'line-width': 1.5,
+              'line-opacity': 0.78,
+            },
+          },
+          firstSymbol,
+        );
       }
     };
     map.on('load', attach);
@@ -293,6 +383,23 @@ export function MountainApp() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!mapInstance) return;
+    const src = mapInstance.getSource('tmountain-avalanche') as maplibregl.GeoJSONSource | undefined;
+    if (src && avalancheFc) src.setData(avalancheFc);
+  }, [mapInstance, avalancheFc]);
+
+  useEffect(() => {
+    if (!mapInstance) return;
+    const vis = showAvalanche ? 'visible' : 'none';
+    if (mapInstance.getLayer('tmountain-avalanche-fill')) {
+      mapInstance.setLayoutProperty('tmountain-avalanche-fill', 'visibility', vis);
+    }
+    if (mapInstance.getLayer('tmountain-avalanche-line')) {
+      mapInstance.setLayoutProperty('tmountain-avalanche-line', 'visibility', vis);
+    }
+  }, [mapInstance, showAvalanche]);
 
   useEffect(() => {
     if (!mapInstance || themeRef.current === theme) return;
@@ -402,6 +509,8 @@ export function MountainApp() {
     if (cm === undefined || !Number.isFinite(cm)) return '—';
     return isImperial ? `${(cm / 2.54).toFixed(1)} ${mnt('unitIn')}` : `${Math.round(cm)} ${mnt('unitCm')}`;
   };
+  const fmtElev = (m: number) =>
+    isImperial ? `${Math.round(m * 3.28084).toLocaleString()} ${mnt('unitFt')}` : `${Math.round(m).toLocaleString()} ${mnt('unitM')}`;
   const fmtOffsetElev = (m: number) => {
     const sign = m > 0 ? '+' : '';
     return isImperial
@@ -441,8 +550,12 @@ export function MountainApp() {
 
   const hourlySummary = useMemo(() => (point ? summarizeFromHourly(point.hourly, targetMs) : null), [point, targetMs]);
   const bands = useMemo(
-    () => (point ? computeElevationBands(curTempC, curWindKmh, curGustKmh) : []),
+    () => (point ? computeElevationBands(curTempC, curWindKmh, curGustKmh, point.elevationM) : []),
     [point, curTempC, curWindKmh, curGustKmh],
+  );
+  const avalancheZone = useMemo(
+    () => (place && avalancheFc ? findAvalancheZoneAt(avalancheFc, place.lat, place.lon) : null),
+    [place, avalancheFc],
   );
 
   const ski = useMemo(
@@ -547,6 +660,7 @@ export function MountainApp() {
               <h2>{place.label}</h2>
               <div className="season-card-sub">
                 {place.subtitle ? `${place.subtitle} · ` : ''}
+                {point?.elevationM !== null && point?.elevationM !== undefined ? `${fmtElev(point.elevationM)} · ` : ''}
                 {formatCoords(place.lat, place.lon)}
               </div>
             </div>
@@ -666,7 +780,12 @@ export function MountainApp() {
                 <strong>{mnt('elevTitle')}</strong>
                 <span>
                   {mnt('elevFreezeLine', {
-                    elev: curFreezeOffset <= 0 ? mnt('elevBase') : fmtOffsetElev(curFreezeOffset),
+                    elev:
+                      point?.elevationM !== null && point?.elevationM !== undefined
+                        ? fmtElev(Math.max(0, point.elevationM + curFreezeOffset))
+                        : curFreezeOffset <= 0
+                          ? mnt('elevBase')
+                          : fmtOffsetElev(curFreezeOffset),
                   })}
                 </span>
               </div>
@@ -675,7 +794,9 @@ export function MountainApp() {
                   <div key={b.id} className="sister-pill-bar">
                     <span>
                       <strong>{mnt(b.id === 'base' ? 'elevBase' : b.id === 'mid' ? 'elevMid' : 'elevSummit')}</strong>{' '}
-                      <small style={{ opacity: 0.72 }}>{fmtOffsetElev(b.offsetM)}</small>
+                      <small style={{ opacity: 0.72 }}>
+                        {b.elevationM !== null ? fmtElev(b.elevationM) : fmtOffsetElev(b.offsetM)}
+                      </small>
                     </span>
                     <span>
                       {fmtTemp(b.tempC)} · {fmtWind(b.gustKmh)} · {phaseLabel(b.phase)}
@@ -683,6 +804,40 @@ export function MountainApp() {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {avalancheZone && (
+            <div className="season-outlook-box">
+              <div className="season-period-meta">
+                <strong>{mnt('avalancheTitle')}</strong>
+                <span
+                  style={{
+                    padding: '2px 8px',
+                    borderRadius: 999,
+                    background: avalancheZone.color,
+                    color: avalancheZone.dangerLevel === 2 ? '#0f172a' : '#ffffff',
+                    fontWeight: 600,
+                    fontSize: 11,
+                  }}
+                >
+                  {avalancheZone.dangerLevel} · {avalancheZone.dangerLabel}
+                </span>
+              </div>
+              <div style={{ fontSize: 12, opacity: 0.85, lineHeight: 1.4 }}>
+                <strong>{avalancheZone.name}</strong> ({avalancheZone.center})
+                {avalancheZone.travelAdvice ? ` — ${avalancheZone.travelAdvice}` : ''}
+              </div>
+              <a
+                className="sister-link"
+                style={{ marginTop: 6 }}
+                href={avalancheZone.link}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span>{mnt('avalancheBulletin')}</span>
+                <Icon name="chevron" size={14} />
+              </a>
             </div>
           )}
 
@@ -801,6 +956,15 @@ export function MountainApp() {
                     </span>
                   </button>
                 ))}
+              </div>
+              <div className="season-card-toggles" style={{ marginTop: 10 }}>
+                <button
+                  type="button"
+                  className={`season-timeline-toggle ${showAvalanche ? 'active' : ''}`}
+                  onClick={() => setShowAvalanche((v) => !v)}
+                >
+                  {mnt('avalancheOverlay')}
+                </button>
               </div>
             </div>
           </aside>

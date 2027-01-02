@@ -97,7 +97,7 @@ export const HUB_APP_META: readonly HubAppMeta[] = [
     url: 'https://the-trip-probably.pages.dev',
     devPort: 5180,
     accent: '#14b8a6',
-    highlights: ['OSRM routing + weather at arrival time', 'Crosswind, rain, snow & visibility alerts', 'Ranks Saved Places for best weekend'],
+    highlights: ['Corridor routing + weather at arrival time', 'Crosswind, rain, snow & visibility alerts', 'Ranks Saved Places for best weekend'],
   },
   {
     id: 'mountain',

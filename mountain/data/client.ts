@@ -1,3 +1,4 @@
+import type { FeatureCollection } from 'geojson';
 import type { SourceCredit } from '../../shared/SisterDrawerParts';
 import { decodeField, sampleField, validTime } from '../../src/weather/fieldData';
 import { decodePlace, placeCell } from '../../src/weather/place';
@@ -38,6 +39,7 @@ export function gfsHours(manifest: GfsManifest | null, layer: MountainLayer): nu
 
 export interface MountainPointData {
   hourly: PointForecastHourly[];
+  elevationM: number | null;
   snowDepthCm: number;
   snow24hCm: number;
   snow72hCm: number;
@@ -46,9 +48,20 @@ export interface MountainPointData {
   sunsetMs: number | null;
 }
 
+export interface AvalancheZoneInfo {
+  name: string;
+  center: string;
+  dangerLevel: number;
+  dangerLabel: string;
+  color: string;
+  travelAdvice: string;
+  link: string;
+}
+
 export interface ElevationBand {
   id: 'base' | 'mid' | 'summit';
   offsetM: number;
+  elevationM: number | null;
   tempC: number;
   windChillC: number;
   gustKmh: number;
@@ -79,6 +92,8 @@ export interface SnowfallSummary {
 }
 
 export const GFS_BASE_URL = 'https://theweatherprobably-gfs.pages.dev';
+export const TERRARIUM_TILES_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+export const NAC_MAP_LAYER_URL = 'https://api.avalanche.org/v2/public/products/map-layer';
 const LAPSE_C_PER_KM = 6.5;
 
 export function getMountainSources(): SourceCredit[] {
@@ -90,7 +105,155 @@ export function getMountainSources(): SourceCredit[] {
       scope: mnt('sourceGfsScope'),
       url: 'https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast',
     },
+    {
+      id: 'aws-terrarium',
+      name: mnt('sourceTerrariumName'),
+      agency: mnt('sourceTerrariumAgency'),
+      scope: mnt('sourceTerrariumScope'),
+      url: 'https://registry.opendata.aws/terrain-tiles/',
+    },
+    {
+      id: 'usfs-nac',
+      name: mnt('sourceNacName'),
+      agency: mnt('sourceNacAgency'),
+      scope: mnt('sourceNacScope'),
+      url: 'https://avalanche.org/',
+    },
   ];
+}
+
+export function decodeTerrariumRgb(r: number, g: number, b: number): number {
+  return r * 256 + g + b / 256 - 32768;
+}
+
+export function terrariumTileCoords(lat: number, lon: number, zoom = 10): { z: number; x: number; y: number; px: number; py: number } {
+  const clampedLat = Math.max(-85.0511, Math.min(85.0511, lat));
+  const n = 1 << zoom;
+  const xFloat = ((lon + 180) / 360) * n;
+  const latRad = (clampedLat * Math.PI) / 180;
+  const yFloat = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+  const x = Math.max(0, Math.min(n - 1, Math.floor(xFloat)));
+  const y = Math.max(0, Math.min(n - 1, Math.floor(yFloat)));
+  const px = Math.max(0, Math.min(255, Math.floor((xFloat - x) * 256)));
+  const py = Math.max(0, Math.min(255, Math.floor((yFloat - y) * 256)));
+  return { z: zoom, x, y, px, py };
+}
+
+const terrariumTileCache = new Map<string, Promise<Uint8ClampedArray | null>>();
+
+async function loadTerrariumTilePixels(z: number, x: number, y: number): Promise<Uint8ClampedArray | null> {
+  if (typeof document === 'undefined' || typeof Image === 'undefined') return null;
+  const key = `${z}/${x}/${y}`;
+  const hit = terrariumTileCache.get(key);
+  if (hit) return hit;
+  const url = TERRARIUM_TILES_URL.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y));
+  const promise = new Promise<Uint8ClampedArray | null>((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(null);
+          return;
+        }
+        ctx.drawImage(img, 0, 0);
+        resolve(ctx.getImageData(0, 0, 256, 256).data);
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+  terrariumTileCache.set(key, promise);
+  if (terrariumTileCache.size > 24) terrariumTileCache.delete(terrariumTileCache.keys().next().value!);
+  return promise;
+}
+
+export async function fetchTerrariumElevationM(lat: number, lon: number): Promise<number | null> {
+  try {
+    const { z, x, y, px, py } = terrariumTileCoords(lat, lon, 10);
+    const pixels = await loadTerrariumTilePixels(z, x, y);
+    if (!pixels) return null;
+    const idx = (py * 256 + px) * 4;
+    const elev = decodeTerrariumRgb(pixels[idx], pixels[idx + 1], pixels[idx + 2]);
+    return Number.isFinite(elev) ? Math.max(0, Math.round(elev)) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function avalancheDangerColor(level: number): string {
+  if (level >= 5) return '#111827';
+  if (level === 4) return '#ef4444';
+  if (level === 3) return '#f97316';
+  if (level === 2) return '#eab308';
+  if (level === 1) return '#22c55e';
+  return '#64748b';
+}
+
+function pointInRing(lon: number, lat: number, ring: ReadonlyArray<ReadonlyArray<number>>): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
+    const xi = ring[i][0];
+    const yi = ring[i][1];
+    const xj = ring[j][0];
+    const yj = ring[j][1];
+    const intersects = yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi || 1e-12) + xi;
+    if (intersects) inside = !inside;
+  }
+  return inside;
+}
+
+function pointInPolygon(lon: number, lat: number, rings: ReadonlyArray<ReadonlyArray<ReadonlyArray<number>>>): boolean {
+  if (!rings.length || !pointInRing(lon, lat, rings[0])) return false;
+  for (let i = 1; i < rings.length; i += 1) {
+    if (pointInRing(lon, lat, rings[i])) return false;
+  }
+  return true;
+}
+
+export function findAvalancheZoneAt(fc: FeatureCollection | null, lat: number, lon: number): AvalancheZoneInfo | null {
+  if (!fc?.features?.length) return null;
+  for (const feat of fc.features) {
+    const geom = feat.geometry;
+    if (!geom) continue;
+    let hit = false;
+    if (geom.type === 'Polygon') {
+      hit = pointInPolygon(lon, lat, geom.coordinates);
+    } else if (geom.type === 'MultiPolygon') {
+      hit = geom.coordinates.some((poly) => pointInPolygon(lon, lat, poly));
+    }
+    if (!hit) continue;
+    const p = (feat.properties ?? {}) as Record<string, unknown>;
+    const level = typeof p.danger_level === 'number' ? p.danger_level : Number(p.danger_level ?? -1);
+    if (!Number.isFinite(level) || level < 1) continue;
+    return {
+      name: String(p.name ?? 'Avalanche Zone'),
+      center: String(p.center ?? 'USFS NAC'),
+      dangerLevel: level,
+      dangerLabel: String(p.danger ?? level),
+      color: typeof p.color === 'string' && p.color.startsWith('#') ? p.color : avalancheDangerColor(level),
+      travelAdvice: String(p.travel_advice ?? ''),
+      link: typeof p.link === 'string' ? p.link : 'https://avalanche.org/',
+    };
+  }
+  return null;
+}
+
+export async function fetchAvalancheZones(): Promise<FeatureCollection> {
+  try {
+    const res = await fetch(NAC_MAP_LAYER_URL);
+    if (!res.ok) return { type: 'FeatureCollection', features: [] };
+    const j = (await res.json()) as FeatureCollection;
+    return j?.type === 'FeatureCollection' && Array.isArray(j.features) ? j : { type: 'FeatureCollection', features: [] };
+  } catch {
+    return { type: 'FeatureCollection', features: [] };
+  }
 }
 
 export function windChillC(tempC: number, windKmh: number): number {
@@ -117,8 +280,10 @@ export function computeElevationBands(
   baseTempC: number,
   baseWindKmh: number,
   baseGustKmh: number,
+  baseElevM: number | null = null,
 ): ElevationBand[] {
   const freezeM = freezingOffsetM(baseTempC);
+  const hasElev = baseElevM !== null && Number.isFinite(baseElevM);
   const offsets: Array<{ id: ElevationBand['id']; offsetM: number; windFactor: number }> = [
     { id: 'base', offsetM: 0, windFactor: 1.0 },
     { id: 'mid', offsetM: 450, windFactor: 1.22 },
@@ -131,6 +296,7 @@ export function computeElevationBands(
     return {
       id,
       offsetM,
+      elevationM: hasElev ? Math.round(baseElevM! + offsetM) : null,
       tempC,
       windChillC: windChillC(tempC, wind),
       gustKmh,
@@ -446,7 +612,8 @@ export async function fetchMountainPoint(
     const step72 = closestStep(totalHours, forecastHour + 72);
     const step168 = closestStep(totalHours, forecastHour + 168);
 
-    const [depthField, totalNowField, total24Field, total72Field, total168Field] = await Promise.all([
+    const [elevationM, depthField, totalNowField, total24Field, total72Field, total168Field] = await Promise.all([
+      fetchTerrariumElevationM(lat, lon),
       depthStep !== null ? fetchGfsField(manifest, 'snowdepth', depthStep) : Promise.resolve(null),
       stepNow !== null ? fetchGfsField(manifest, 'snowtotal', stepNow) : Promise.resolve(null),
       step24 !== null ? fetchGfsField(manifest, 'snowtotal', step24) : Promise.resolve(null),
@@ -469,7 +636,7 @@ export async function fetchMountainPoint(
     const snow7dCm = Number.isFinite(t168) && Number.isFinite(tNow) ? Math.max(0, t168 - tNow) : derived.snow7dCm;
 
     const { sunriseMs, sunsetMs } = computeTodayDaylight(lat, lon, Date.now());
-    return { hourly, snowDepthCm, snow24hCm, snow72hCm, snow7dCm, sunriseMs, sunsetMs };
+    return { hourly, elevationM, snowDepthCm, snow24hCm, snow72hCm, snow7dCm, sunriseMs, sunsetMs };
   } catch {
     return null;
   }

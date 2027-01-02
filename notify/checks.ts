@@ -213,7 +213,27 @@ function ruleMatches(rule: CustomRule, pt: PointForecastHourly): boolean {
       return Number.isFinite(pt.windSpeed) && pt.windSpeed >= rule.value;
     case 'precipAbove':
       return Number.isFinite(pt.precip) && pt.precip >= rule.value;
+    case 'snowAbove':
+      return false;
   }
+}
+
+function snowHit24h(hourly: PointForecastHourly[], nowMs: number, thresholdCm: number): PointForecastHourly | null {
+  const snowWindow = hourly.filter((p) => p.t >= nowMs - 30 * 60e3 && p.t <= nowMs + DAY_MS);
+  if (!snowWindow.length) return null;
+  let totalCm = 0;
+  let firstSnow: PointForecastHourly | null = null;
+  for (let i = 0; i < snowWindow.length; i += 1) {
+    const pt = snowWindow[i];
+    const dtH = i > 0 ? Math.max(1, Math.min(6, (pt.t - snowWindow[i - 1].t) / HOUR_MS)) : 1;
+    const rate = Number.isFinite(pt.precip) ? Math.max(0, pt.precip) : 0;
+    const isSnow = (pt.wx >= 41 && pt.wx <= 53) || (Number.isFinite(pt.temp) && pt.temp <= 1);
+    if (!isSnow || rate <= 0) continue;
+    const slr = Number.isFinite(pt.temp) && pt.temp <= -4 ? 1.4 : 1.0;
+    totalCm += rate * dtH * slr;
+    if (!firstSnow) firstSnow = pt;
+  }
+  return totalCm >= thresholdCm ? firstSnow : null;
 }
 
 function formatRuleValue(rule: CustomRule, who: Subscriber): string {
@@ -225,6 +245,10 @@ function formatRuleValue(rule: CustomRule, who: Subscriber): string {
     const u = who.wind ?? 'kmh';
     const v = convertWind(rule.value, u);
     return `${u === 'ms' ? v.toFixed(1) : Math.round(v)} ${windUnitLabel(u)}`;
+  }
+  if (rule.kind === 'snowAbove') {
+    const p = who.precip ?? 'mm';
+    return p === 'in' ? `${(rule.value / 2.54).toFixed(1)} in` : `${Math.round(rule.value)} cm`;
   }
   const p = who.precip ?? 'mm';
   return p === 'in' ? `${(rule.value / 25.4).toFixed(2)} in/h` : `${rule.value.toFixed(1)} mm/h`;
@@ -249,7 +273,7 @@ export function dueRules(
   for (const rule of rules) {
     const key = `${rule.id}|${pKey}`;
     if ((told.rules?.[key] ?? 0) > nowMs) continue;
-    const hit = windowHours.find((p) => ruleMatches(rule, p));
+    const hit = rule.kind === 'snowAbove' ? snowHit24h(hourly, nowMs, rule.value) : windowHours.find((p) => ruleMatches(rule, p));
     if (!hit) continue;
     const value = formatRuleValue(rule, who);
     const time = clock(hit.t, who, zone, nowMs);

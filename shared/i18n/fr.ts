@@ -73,7 +73,7 @@ export const messages: HubMessages = {
   'app.trip.name': 'The Trip, Probably',
   'app.trip.horizon': 'Planificateur d’itinéraire et week-end',
   'app.trip.tagline': 'Météo décalée le long de votre trajet routier et recherche de destination idéale pour le week-end.',
-  'app.trip.h1': 'Itinéraire OSRM + météo à l’heure d’arrivée',
+  'app.trip.h1': 'Itinéraire + météo à l’heure d’arrivée',
   'app.trip.h2': 'Alertes vent latéral, pluie, neige et visibilité',
   'app.trip.h3': 'Classe vos lieux enregistrés pour le week-end',
 

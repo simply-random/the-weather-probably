@@ -8,13 +8,14 @@
   <img src="air/public/icon.svg" alt="The Air, Probably" width="64" height="64">
   <img src="ground/public/icon.svg" alt="The Ground, Probably" width="64" height="64">
   <img src="trip/public/icon.svg" alt="The Trip, Probably" width="64" height="64">
+  <img src="mountain/public/icon.svg" alt="The Mountain, Probably" width="64" height="64">
 </p>
 
 # Probably — Earth & Weather PWA Suite
 
-A suite of mobile-first Earth and weather PWAs spanning hours to centuries—combining global forecasts, seasonal outlooks, climate projections, aurora & stargazing, ocean surf, air quality, live hazards, and road-trip weather—powered by WebGL2 scalar heatmaps, seamless global meridian wrapping, animated wind-particle streamlines, MapLibre GL, OpenFreeMap vector tiles, and static quantized `.i16.gz` grids + open public scientific APIs.
+A suite of mobile-first Earth and weather PWAs spanning hours to centuries—combining global forecasts, seasonal outlooks, climate projections, aurora & stargazing, ocean surf, air quality, live hazards, road-trip weather, and alpine ski/hiking forecasts—powered by WebGL2 scalar heatmaps, seamless global meridian wrapping, animated wind-particle streamlines, MapLibre GL, OpenFreeMap vector tiles, and static quantized `.i16.gz` grids + public-domain scientific feeds.
 
-Install the unified **[Probably Hub](https://probably-apps.pages.dev)** to your Home Screen for full-screen standalone access to all 8 apps under one origin (with a 1-tap Hub switcher button in every app's top bar and automatic shared Saved Places, Home location, units, theme, and language), or install any app individually.
+Install the unified **[Probably Hub](https://probably-apps.pages.dev)** to your Home Screen for full-screen standalone access to all 9 apps under one origin (with a 1-tap Hub switcher button in every app's top bar and automatic shared Saved Places, Home location, units, theme, and language), or install any app individually.
 
 ---
 
@@ -22,7 +23,7 @@ Install the unified **[Probably Hub](https://probably-apps.pages.dev)** to your 
 
 | App | Horizon / Scope | Hub Subpath | Standalone URL | Local Dev |
 |---|---|---|---|---|
-| **Probably Hub** (`hub/`) | Unified launcher for all 8 apps | `/` | `https://probably-apps.pages.dev` | `npm run dev:hub` (`:5170`) |
+| **Probably Hub** (`hub/`) | Unified launcher for all 9 apps | `/` | `https://probably-apps.pages.dev` | `npm run dev:hub` (`:5170`) |
 | **The Weather, Probably** (`src/`) | Hours – 15 days global NWP, radar, satellite, alerts | `/weather/` | `https://the-weather-probably.pages.dev` | `npm run dev` (`:5173`) |
 | **The Season, Probably** (`season/`) | Weeks 2 – 9 months terciles, ENSO, Polar Vortex, MJO, 30y history | `/season/` | `https://the-season-probably.pages.dev` | `npm run dev:season` (`:5174`) |
 | **The Climate, Probably** (`climate/`) | 1950–2100 CMIP6 projections, climate analog cities, warming stripes | `/climate/` | `https://the-climate-probably.pages.dev` | `npm run dev:climate` (`:5175`) |
@@ -31,6 +32,7 @@ Install the unified **[Probably Hub](https://probably-apps.pages.dev)** to your 
 | **The Air, Probably** (`air/`) | Hours – 5d PM2.5/PM10/dust, full US AQI, O₃/NO₂, pollen, wildfires | `/air/` | `https://the-air-probably.pages.dev` | `npm run dev:air` (`:5178`) |
 | **The Ground, Probably** (`ground/`) | Live USGS quakes, NASA EONET volcanoes/fires/floods, GloFAS rivers | `/ground/` | `https://the-ground-probably.pages.dev` | `npm run dev:ground` (`:5179`) |
 | **The Trip, Probably** (`trip/`) | Time-shifted road-trip corridor weather & 48h departure optimizer | `/trip/` | `https://the-trip-probably.pages.dev` | `npm run dev:trip` (`:5180`) |
+| **The Mountain, Probably** (`mountain/`) | Ski, snowpack, elevation-split forecasts, avalanche danger & hiking windows | `/mountain/` | `https://the-mountain-probably.pages.dev` | `npm run dev:mountain` (`:5181`) |
 
 ---
 
@@ -48,12 +50,13 @@ npm run dev:ocean           # The Ocean, Probably at http://localhost:5177
 npm run dev:air             # The Air, Probably at http://localhost:5178
 npm run dev:ground          # The Ground, Probably at http://localhost:5179
 npm run dev:trip            # The Trip, Probably at http://localhost:5180
+npm run dev:mountain        # The Mountain, Probably at http://localhost:5181
 ```
 
 ### Unified Same-Origin Hub Build vs. Standalone Builds
 
 ```bash
-npm run build:hub:all       # Builds Hub + all 8 apps under dist-hub/<app>/ (same origin)
+npm run build:hub:all       # Builds Hub + all 9 apps under dist-hub/<app>/ (same origin)
 npm run build               # Standalone Weather -> dist/
 npm run build:season        # Standalone Season -> dist-season/
 npm run build:climate       # Standalone Climate -> dist-climate/
@@ -62,10 +65,11 @@ npm run build:ocean         # Standalone Ocean -> dist-ocean/
 npm run build:air           # Standalone Air -> dist-air/
 npm run build:ground        # Standalone Ground -> dist-ground/
 npm run build:trip          # Standalone Trip -> dist-trip/
+npm run build:mountain      # Standalone Mountain -> dist-mountain/
 ```
 
-- Every Vite config supports `VITE_BASE_PATH` and `VITE_OUT_DIR`. When `build:hub:all` runs (`scripts/build_hub_all.mjs`), all 8 apps are built under `/weather/`, `/season/`, `/climate/`, `/sky/`, `/ocean/`, `/air/`, `/ground/`, and `/trip/` inside `dist-hub/`.
-- Because all 8 apps share the `probably-apps.pages.dev` origin and `scope: "/"` in `hub/public/manifest.json`, iOS Safari and Android Chrome keep every app full-screen in standalone mode and automatically share `localStorage` across apps. When running under a Hub subpath (`import.meta.env.BASE_URL !== '/'`), `src/components/TopBar.tsx` displays a 4-square **All Apps** button at the top-left to return to `/`.
+- Every Vite config supports `VITE_BASE_PATH` and `VITE_OUT_DIR`. When `build:hub:all` runs (`scripts/build_hub_all.mjs`), all 9 apps are built under `/weather/`, `/season/`, `/climate/`, `/sky/`, `/ocean/`, `/air/`, `/ground/`, `/trip/`, and `/mountain/` inside `dist-hub/`.
+- Because all 9 apps share the `probably-apps.pages.dev` origin and `scope: "/"` in `hub/public/manifest.json`, iOS Safari and Android Chrome keep every app full-screen in standalone mode and automatically share `localStorage` across apps. When running under a Hub subpath (`import.meta.env.BASE_URL !== '/'`), `src/components/TopBar.tsx` displays a 4-square **All Apps** button at the top-left to return to `/`.
 - Set `VITE_DATA_BASE_URLS`, `VITE_SEASON_DATA_URLS`, or `VITE_CLIMATE_DATA_URL` to use live cloud grids, or set `WEATHER_DATA_DIR` / `SEASON_DATA_DIR` / `CLIMATE_DATA_DIR` (default `./data`) to serve local static `.i16.gz` grids under `/data`.
 
 ### Languages & PWA Icons
@@ -121,28 +125,35 @@ Live space weather, aurora, and stargazing map:
 Global marine, surf, and coastal outlook map:
 
 - **Wave & Swell Grids:** Reads live `theweatherprobably-wave.pages.dev` GFS-Wave 0.25° WebGL2 grids (significant wave height, primary swell height, peak wave period) with an hourly forecast slider.
-- **Point Marine, Tides & Surf Windows:** Fetches Open-Meteo Marine hourly ocean currents, SST, and swell direction, wires live **NOAA CO-OPS 24-hour Tide Curves** (`src/weather/tides.ts`), and scores a 5-day **Surf Window** chart.
+- **Point Marine, Tides & Surf Windows:** Decodes self-hosted `theweatherprobably-wave.pages.dev` point blocks for wave height, swell, period, direction, and SST, wires live **NOAA CO-OPS 24-hour Tide Curves** (`src/weather/tides.ts`), and scores a 5-day **Surf Window** chart.
 
 ### 3.6 The Air, Probably (`air/`)
 
-Global air quality, wildfire smoke, and pollen map:
+Global air quality and wildfire smoke map:
 
 - **Plume Grids & Active Fires:** Reads live `theweatherprobably-aero.pages.dev` GEFS-Aerosols WebGL2 grids (PM2.5, PM10, dust) and overlays clickable **NASA EONET** active wildfire markers.
-- **Full AQI & Pollen:** Fetches Open-Meteo Air Quality hourly US AQI, PM2.5, PM10, **O₃ (ozone), NO₂**, 24-hour **pollen peak** (grass/birch/ragweed), a 48-hour color-coded AQI bar chart, and the **cleanest 3-hour outdoor window** today.
+- **US EPA AQI & Cleanest Window:** Decodes self-hosted GEFS-Aerosols point blocks, computes US EPA AQI from PM2.5/PM10, renders a 48-hour color-coded AQI bar chart, and highlights the **cleanest 3-hour outdoor window** today.
 
 ### 3.7 The Ground, Probably (`ground/`)
 
 Live geophysical and hydrological hazards map:
 
 - **Earthquakes & Natural Events:** Live **USGS** earthquakes with `24h / 7d / 30d` and `M2.5+ / M4.5+` filters, plus live **NASA EONET** volcanoes, wildfires, and floods—all clickable for depth, time, tsunami flags, and official USGS/EONET links.
-- **River Flood Hydrograph:** Queries Open-Meteo **GloFAS** for any tapped location to show flood risk status and a 7-day river discharge bar chart against seasonal normal flow.
+- **7-Day Rainfall Runoff Hydrograph:** Decodes self-hosted NOAA GFS point blocks for any tapped location to show 7-day daily precipitation runoff risk against baseline flow.
 
 ### 3.8 The Trip, Probably (`trip/`)
 
 Time-shifted road-trip corridor weather planner:
 
-- **Route & Arrival-Time Weather:** Uses free **OSRM** driving routing between Start (A) and End (B) and queries **Open-Meteo** at the exact arrival hour of each waypoint along the route.
+- **Corridor & Arrival-Time Weather:** Builds corridor waypoints between Start (A) and End (B) (with optional self-hosted OSRM via `VITE_OSRM_BASE_URL`) and decodes self-hosted **NOAA GFS** point blocks at the exact arrival hour of each waypoint.
 - **Departure-Time Optimizer:** Scans departure offsets (`Now`, `+3h`, `+6h`, `+12h`, `+24h`, `+48h`) to recommend the driest/calmest departure window, alongside a color-coded hazard strip and route map.
+
+### 3.9 The Mountain, Probably (`mountain/`)
+
+Alpine ski, snowpack, and hiking weather map:
+
+- **Snow & Ridge Grids + Terrain Hillshade:** Reads live `theweatherprobably-gfs.pages.dev` WebGL2 grids (`snowdepth`, `snowtotal`, `gust`, `temp2m`) layered with public-domain **AWS Terrain Tiles** hillshade and true elevation decoding.
+- **Ski & Hike Modes:** Elevation-split Base / Mid / Summit temperatures, wind chill, and snow-line phase; 24h / 72h / 7d snowfall, powder quality, and lift-hold wind risk; best 3-hour hiking window, local daylight/sunset math, trail-condition proxies, and **USFS National Avalanche Center** danger zones.
 
 ---
 
@@ -156,7 +167,7 @@ All apps and static forecast grids deploy to **Cloudflare Pages** projects (unli
    - `DISPATCH_TOKEN` (fine-grained GitHub token for this repo with **Actions → Read and write**, used by `timer/` to trigger weather ingests on time)
    - Optional: `CDS_API_KEY` (free Copernicus CDS key for C3S seasonal ensembles and ERA5 history)
 2. Automated GitHub Actions workflows (`.github/workflows/`):
-   - **App deployments:** `deploy-hub.yml` (unified Hub + all 8 subpath apps), `deploy-pages.yml` (Weather + `notify/` Worker), `deploy-season.yml`, `deploy-climate.yml`, `deploy-sky.yml`, `deploy-ocean.yml`, `deploy-air.yml`, `deploy-ground.yml`, `deploy-trip.yml`, and `deploy-timer.yml`.
+   - **App deployments:** `deploy-hub.yml` (unified Hub + all 9 subpath apps), `deploy-pages.yml` (Weather + `notify/` Worker), `deploy-season.yml`, `deploy-climate.yml`, `deploy-sky.yml`, `deploy-ocean.yml`, `deploy-air.yml`, `deploy-ground.yml`, `deploy-trip.yml`, `deploy-mountain.yml`, and `deploy-timer.yml`.
    - **Data ingestion & monitoring:** `ingest-weather.yml`, `ingest-longrange.yml`, `ingest-c3s.yml`, `ingest-signals.yml`, `ingest-history.yml`, `build-model-climate.yml`, `build-climate-fast.yml`, `build-climate-projections.yml`, and `check-data-age.yml`.
 
 ---
@@ -169,14 +180,15 @@ Copyright (c) 2027 simply-random. [All rights reserved](LICENSE): the code is pu
 - **NASA NEX-GDDP-CMIP6, NASA GISTEMP v4, NASA GIBS, and NASA EONET:** U.S. Government Public Domain / NASA Earth Science Data.
 - **USGS Earthquake Hazards Program:** U.S. Government Public Domain.
 - **ECMWF IFS & AIFS Open Data:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (contains modified ECMWF Open Data; ECMWF does not endorse this project).
-- **Copernicus ERA5, C3S Seasonal Multi-System & GloFAS (via Open-Meteo):** Contains modified Copernicus Climate Change Service information ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); neither the European Commission nor ECMWF is responsible for any use of it.
+- **Copernicus ERA5 & C3S Seasonal Multi-System:** Contains modified Copernicus Climate Change Service information ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); neither the European Commission nor ECMWF is responsible for any use of it.
 - **ICON-EU:** Deutscher Wetterdienst (DWD), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified.
 - **HRDPS:** Environment and Climate Change Canada, under its [data servers end-use licence](https://eccc-msc.github.io/open-data/licence/readme_en/), modified.
-- **Open-Meteo (Forecast, Marine, Air Quality & Flood APIs):** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **AWS Terrain Tiles (Mapzen Terrarium DEM):** Public-domain / open elevation data via AWS Open Data.
+- **USFS National Avalanche Center (Avalanche.org):** U.S. Government Public Domain.
 - **EUMETSAT Meteosat Imagery:** Contains modified EUMETSAT Meteosat data 2026 (≥65 min delay per EUMETSAT policy).
 - **NSIDC Sea Ice Index v4.0:** Fetterer, F., K. Knowles, W. N. Meier, M. Savoie, and A. K. Windnagel. 2025. *Sea Ice Index, Version 4*. Boulder, Colorado USA. NSIDC.
 - **US Drought Monitor:** Produced jointly by NDMC, USDA, and NOAA (public data).
-- **Vector Basemaps (OpenFreeMap / OpenStreetMap), Photon Search & OSRM Routing:** © OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/)).
+- **Vector Basemaps (OpenFreeMap / OpenStreetMap):** © OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/)).
 - **Live Global Radar Tiles:** RainViewer & Iowa Environmental Mesonet (IEM NEXRAD fallback).
 - **City Search:** [GeoNames](https://www.geonames.org) places of 5,000+ people ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), rebuilt via `pipeline/build_cities.py`.
 - **Icons:** Mostly [Lucide](https://lucide.dev) (ISC License), in `src/components/Icon.tsx`.

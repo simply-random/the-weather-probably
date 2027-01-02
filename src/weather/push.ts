@@ -11,15 +11,16 @@ export const SUMMARY_HOURS = [5, 6, 7, 8, 9];
 /** At most this many custom threshold rules per device. */
 export const MAX_RULES = 5;
 
-export const RULE_KINDS = ['tempBelow', 'tempAbove', 'windAbove', 'precipAbove'] as const;
+export const RULE_KINDS = ['tempBelow', 'tempAbove', 'windAbove', 'precipAbove', 'snowAbove'] as const;
 export type RuleKind = (typeof RULE_KINDS)[number];
 
-/** Physical bounds in canonical SI units (°C, m/s, mm/h). */
+/** Physical bounds in canonical SI units (°C, m/s, mm/h, cm/24h). */
 export const RULE_BOUNDS: Record<RuleKind, [number, number]> = {
   tempBelow: [-60, 60],
   tempAbove: [-60, 60],
   windAbove: [1, 60],
   precipAbove: [0.2, 200],
+  snowAbove: [2, 200],
 };
 
 export interface CustomRule {

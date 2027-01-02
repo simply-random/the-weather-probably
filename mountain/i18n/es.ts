@@ -111,4 +111,13 @@ export const messages: MountainMessages = {
   sourceGfsName: 'NOAA GFS 0.25°',
   sourceGfsAgency: 'Dominio público EE. UU.',
   sourceGfsScope: 'Mallas globales de 7 días de espesor de nieve, nevada, rachas, temperatura y previsión puntual',
+  avalancheTitle: 'Peligro de avalanchas',
+  avalancheOverlay: 'Zonas de avalanchas (EE. UU.)',
+  avalancheBulletin: 'Leer boletín oficial de avalanchas',
+  sourceTerrariumName: 'AWS Terrain Tiles',
+  sourceTerrariumAgency: 'Dominio público / AWS Open Data',
+  sourceTerrariumScope: 'Modelo global de elevación y relieve sombreado',
+  sourceNacName: 'USFS National Avalanche Center',
+  sourceNacAgency: 'Dominio público EE. UU.',
+  sourceNacScope: 'Zonas activas de peligro de avalanchas y boletines en EE. UU.',
 };

@@ -73,7 +73,7 @@ export const messages: HubMessages = {
   'app.trip.name': 'The Trip, Probably',
   'app.trip.horizon': 'ルート＆週末プランナー',
   'app.trip.tagline': '到着時刻に合わせたドライブ沿線の天気と、ライブ気象データによる週末旅行先検索。',
-  'app.trip.h1': 'OSRMルート検索 + 到着時刻の天気',
+  'app.trip.h1': 'コリドールルート + 到着時刻の天気',
   'app.trip.h2': '横風・雨・雪・視界不良アラート',
   'app.trip.h3': '保存済み地点から最適な週末先をランキング',
 

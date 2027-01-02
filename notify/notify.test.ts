@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { messages as text } from '../src/i18n/en';
 import type { PointForecastHourly } from '../src/weather/pointForecast';
 import { placeFromHash, placeFromMessage } from '../src/weather/push';
-import { dueAlerts, dueRain, dueSummary, forgetOld, nextSummary, parseAlerts, summaryDue, type Told } from './checks';
+import { dueAlerts, dueRain, dueRules, dueSummary, forgetOld, nextSummary, parseAlerts, summaryDue, type Told } from './checks';
 import { parseSubscriber, type Subscriber } from './subscriber';
 import { authorization, createSigningKeys, encrypt, fromBase64Url, toBase64Url } from './webpush';
 
@@ -198,5 +198,31 @@ describe('morning summary', () => {
     // Still useful when only the forecast can be read
     expect(dueSummary(houston, hourly, null, who, text, ZONE, now)!.message.body).toBe('Rain from about 12:00 PM until about 3:00 PM');
     expect(dueSummary(houston, [], null, who, text, ZONE, now)).toBeNull();
+  });
+
+  it('triggers a snowAbove powder alert when 24h snowfall reaches the threshold and ignores warm rain', () => {
+    const now = Date.UTC(2027, 0, 2, 16, 0, 0);
+    const sub: Subscriber = { ...who, rules: [{ id: 'pow', kind: 'snowAbove', value: 15 }] };
+    const snowy = Array.from({ length: 12 }, (_, i) => ({
+      t: now + i * HOUR,
+      temp: -5,
+      feels: -10,
+      dew: -7,
+      precip: 1.5,
+      windSpeed: 5,
+      windDir: 270,
+      gust: 8,
+      pressure: 1005,
+      cloud: 95,
+      solar: 50,
+      wx: 42,
+      radar: NaN,
+    })) as PointForecastHourly[];
+    const hit = dueRules(houston, snowy, sub, nothing(), text, ZONE, now);
+    expect(hit).toHaveLength(1);
+    expect(hit[0].message.title).toContain('15 cm');
+
+    const rainy = snowy.map((p) => ({ ...p, temp: 12, wx: 32 }));
+    expect(dueRules(houston, rainy, sub, nothing(), text, ZONE, now)).toEqual([]);
   });
 });

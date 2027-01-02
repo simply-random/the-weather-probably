@@ -11,6 +11,7 @@ type Units = Pick<UserSettings, 'hour24' | 'temp' | 'wind' | 'precip'>;
 function displayUnit(kind: RuleKind, units: Units): string {
   if (kind === 'tempBelow' || kind === 'tempAbove') return `°${units.temp}`;
   if (kind === 'windAbove') return windUnitLabel(units.wind === 'bft' ? 'kmh' : units.wind);
+  if (kind === 'snowAbove') return units.precip === 'in' ? 'in' : 'cm';
   return units.precip === 'in' ? 'in/h' : 'mm/h';
 }
 
@@ -21,6 +22,7 @@ function defaultDisplayValue(kind: RuleKind, units: Units): string {
     const w = units.wind === 'bft' ? 'kmh' : units.wind;
     return String(Math.round(convertWind(12, w)));
   }
+  if (kind === 'snowAbove') return units.precip === 'in' ? '6' : '15';
   return units.precip === 'in' ? '0.2' : '5';
 }
 
@@ -35,6 +37,7 @@ function toCanonical(kind: RuleKind, shown: number, units: Units): number {
     if (w === 'kt') return shown / 1.943844;
     return shown;
   }
+  if (kind === 'snowAbove') return units.precip === 'in' ? shown * 2.54 : shown;
   return units.precip === 'in' ? shown * 25.4 : shown;
 }
 
@@ -46,6 +49,9 @@ function formatRule(rule: CustomRule, units: Units): string {
     const w = units.wind === 'bft' ? 'kmh' : units.wind;
     const v = convertWind(rule.value, w);
     return `${w === 'ms' ? v.toFixed(1) : Math.round(v)} ${windUnitLabel(w)}`;
+  }
+  if (rule.kind === 'snowAbove') {
+    return units.precip === 'in' ? `${(rule.value / 2.54).toFixed(1)} in` : `${Math.round(rule.value)} cm`;
   }
   return units.precip === 'in' ? `${(rule.value / 25.4).toFixed(2)} in/h` : `${rule.value.toFixed(1)} mm/h`;
 }

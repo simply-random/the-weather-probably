@@ -73,7 +73,7 @@ export const messages: HubMessages = {
   'app.trip.name': 'The Trip, Probably',
   'app.trip.horizon': '경로 및 주말 플래너',
   'app.trip.tagline': '도착 시각에 맞춘 도로 경로 날씨와 실시간 격자 기반 주말 여행지 추천.',
-  'app.trip.h1': 'OSRM 경로 탐색 + 도착 시각 날씨',
+  'app.trip.h1': '구간 경로 + 도착 시각 날씨',
   'app.trip.h2': '측풍, 비, 눈 및 시정 경보',
   'app.trip.h3': '저장된 장소 중 최적의 주말 여행지 순위',
 

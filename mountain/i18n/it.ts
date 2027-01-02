@@ -111,4 +111,13 @@ export const messages: MountainMessages = {
   sourceGfsName: 'NOAA GFS 0.25°',
   sourceGfsAgency: 'Pubblico dominio USA',
   sourceGfsScope: 'Griglie globali 7 giorni di neve, raffiche, temperatura e previsioni puntuali',
+  avalancheTitle: 'Pericolo valanghe',
+  avalancheOverlay: 'Zone valanghe USA',
+  avalancheBulletin: 'Leggi il bollettino valanghe ufficiale',
+  sourceTerrariumName: 'AWS Terrain Tiles',
+  sourceTerrariumAgency: 'Pubblico dominio / AWS Open Data',
+  sourceTerrariumScope: 'Modello altimetrico globale e rilievo ombreggiato',
+  sourceNacName: 'USFS National Avalanche Center',
+  sourceNacAgency: 'Pubblico dominio USA',
+  sourceNacScope: 'Zone attive di pericolo valanghe e bollettini negli Stati Uniti',
 };

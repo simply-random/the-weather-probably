@@ -71,7 +71,7 @@ export const messages = {
   'app.trip.name': 'The Trip, Probably',
   'app.trip.horizon': 'Route & weekend planner',
   'app.trip.tagline': 'Time-shifted road-trip corridor weather and weekend destination finder using live grids.',
-  'app.trip.h1': 'OSRM routing + weather at arrival time',
+  'app.trip.h1': 'Corridor routing + weather at arrival time',
   'app.trip.h2': 'Crosswind, rain, snow & visibility alerts',
   'app.trip.h3': 'Ranks Saved Places for best weekend',
 

@@ -111,4 +111,13 @@ export const messages: MountainMessages = {
   sourceGfsName: 'NOAA GFS 0.25°',
   sourceGfsAgency: 'US-Regierung, gemeinfrei',
   sourceGfsScope: 'Globale 7-Tage-Gitter für Schneehöhe, Neuschnee, Windböen, Temperatur und Ortsprognosen',
+  avalancheTitle: 'Lawinengefahr',
+  avalancheOverlay: 'US-Lawinengefahrenzonen',
+  avalancheBulletin: 'Offiziellen Lawinenbericht lesen',
+  sourceTerrariumName: 'AWS Terrain Tiles',
+  sourceTerrariumAgency: 'Gemeinfrei / AWS Open Data',
+  sourceTerrariumScope: 'Globales Höhenmodell und Geländeschummerung',
+  sourceNacName: 'USFS National Avalanche Center',
+  sourceNacAgency: 'US-Regierung, gemeinfrei',
+  sourceNacScope: 'Aktive US-Lawinenwarnzonen und Berichte',
 };

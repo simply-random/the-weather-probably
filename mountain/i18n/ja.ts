@@ -111,4 +111,13 @@ export const messages: MountainMessages = {
   sourceGfsName: 'NOAA GFS 0.25°',
   sourceGfsAgency: '米国政府パブリックドメイン',
   sourceGfsScope: '世界7日間の積雪深・降雪・突風・気温および地点予報グリッド',
+  avalancheTitle: '雪崩危険度',
+  avalancheOverlay: '米国雪崩危険区域',
+  avalancheBulletin: '公式の雪崩予報を読む',
+  sourceTerrariumName: 'AWS Terrain Tiles',
+  sourceTerrariumAgency: 'パブリックドメイン / AWS Open Data',
+  sourceTerrariumScope: '世界の標高DEMと陰影起伏タイル',
+  sourceNacName: 'USFS 米国雪崩センター',
+  sourceNacAgency: '米国政府パブリックドメイン',
+  sourceNacScope: '米国の雪崩危険区域と公式速報',
 };

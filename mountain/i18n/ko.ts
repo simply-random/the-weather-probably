@@ -111,4 +111,13 @@ export const messages: MountainMessages = {
   sourceGfsName: 'NOAA GFS 0.25°',
   sourceGfsAgency: '미국 정부 퍼블릭 도메인',
   sourceGfsScope: '전 세계 7일 적설 깊이, 강설, 돌풍, 기온 및 지점 예보 격자',
+  avalancheTitle: '눈사태 위험도',
+  avalancheOverlay: '미국 눈사태 위험 구역',
+  avalancheBulletin: '공식 눈사태 예보 보기',
+  sourceTerrariumName: 'AWS Terrain Tiles',
+  sourceTerrariumAgency: '퍼블릭 도메인 / AWS Open Data',
+  sourceTerrariumScope: '전 세계 표고 DEM 및 지형 음영 타일',
+  sourceNacName: 'USFS 국립 눈사태 센터',
+  sourceNacAgency: '미국 정부 퍼블릭 도메인',
+  sourceNacScope: '미국 백컨트리 눈사태 위험 구역 및 공식 특보',
 };

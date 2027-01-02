@@ -73,7 +73,7 @@ export const messages: HubMessages = {
   'app.trip.name': 'The Trip, Probably',
   'app.trip.horizon': 'Planejador de rota e fim de semana',
   'app.trip.tagline': 'Clima sincronizado ao longo da rota rodoviária e buscador de destinos para o fim de semana.',
-  'app.trip.h1': 'Rotas OSRM + clima no horário de chegada',
+  'app.trip.h1': 'Rotas de corredor + clima no horário de chegada',
   'app.trip.h2': 'Alertas de vento lateral, chuva, neve e visibilidade',
   'app.trip.h3': 'Classifica lugares salvos para o fim de semana',
 

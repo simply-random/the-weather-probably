@@ -1,3 +1,4 @@
+import type { FeatureCollection } from 'geojson';
 import { describe, expect, it } from 'vitest';
 import type { PointForecastHourly } from '../../src/weather/pointForecast';
 import {
@@ -5,6 +6,8 @@ import {
   assessSkiConditions,
   computeElevationBands,
   computeTodayDaylight,
+  decodeTerrariumRgb,
+  findAvalancheZoneAt,
   findBestHikeWindowToday,
   freezingOffsetM,
   gfsHours,
@@ -12,6 +15,7 @@ import {
   normalizeMountainLayer,
   precipPhaseAtOffset,
   summarizeFromHourly,
+  terrariumTileCoords,
   windChillC,
   type GfsManifest,
 } from './client';
@@ -151,5 +155,53 @@ describe('The Mountain, Probably alpine helpers (GFS-only)', () => {
     };
     expect(gfsHours(manifest, 'snowdepth')).toEqual([0, 3, 6, 9]);
     expect(gfsHours(manifest, 'gust')).toEqual([3, 6]);
+  });
+
+  it('decodes AWS Terrarium RGB elevation and matches USFS avalanche zone polygons', () => {
+    expect(decodeTerrariumRgb(128, 0, 0)).toBe(0);
+    expect(decodeTerrariumRgb(138, 0, 0)).toBe(2560);
+    const tc = terrariumTileCoords(39.6, -106.5, 10);
+    expect(tc.z).toBe(10);
+    expect(tc.x).toBeGreaterThan(0);
+    expect(tc.y).toBeGreaterThan(0);
+
+    const bandsWithElev = computeElevationBands(0, 10, 20, 2400);
+    expect(bandsWithElev[0].elevationM).toBe(2400);
+    expect(bandsWithElev[2].elevationM).toBe(3300);
+
+    const fc: FeatureCollection = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: {
+            name: 'Vail & Summit County',
+            center: 'CAIC',
+            danger_level: 3,
+            danger: 'considerable',
+            color: '#f97316',
+            travel_advice: 'Dangerous avalanche conditions.',
+            link: 'https://avalanche.state.co.us/',
+          },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-107, 39],
+                [-105.5, 39],
+                [-105.5, 40],
+                [-107, 40],
+                [-107, 39],
+              ],
+            ],
+          },
+        },
+      ],
+    };
+    const hit = findAvalancheZoneAt(fc, 39.6, -106.5);
+    expect(hit).not.toBeNull();
+    expect(hit!.dangerLevel).toBe(3);
+    expect(hit!.center).toBe('CAIC');
+    expect(findAvalancheZoneAt(fc, 45.0, -106.5)).toBeNull();
   });
 });
