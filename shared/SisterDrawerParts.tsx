@@ -121,7 +121,7 @@ export function SisterSettingsDrawer({
             <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={32} height={32} />
             <div>
               <strong>{appName}</strong>
-              <small>{subtitle} · © 2026 {appName}. {t('allRights')}</small>
+              <small>{subtitle} · © 2027 {appName}. {t('allRights')}</small>
             </div>
           </div>
 

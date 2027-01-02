@@ -98,7 +98,7 @@ export function ClimateSettingsDrawer({
             </select>
           </div>
 
-          <ClimateBrand note={`© 2026 The Climate, Probably. ${t('allRights')}`} />
+          <ClimateBrand note={`© 2027 The Climate, Probably. ${t('allRights')}`} />
 
           <div className="setting-block" style={{ marginTop: 12, fontSize: 11, opacity: 0.88, lineHeight: 1.45 }}>
             <label>{t('sources')}</label>

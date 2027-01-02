@@ -163,7 +163,7 @@ All apps and static forecast grids deploy to **Cloudflare Pages** projects (unli
 
 ## 5. Data Sources & Licenses
 
-Copyright (c) 2026 simply-random. [All rights reserved](LICENSE): the code is public to read, but may not be reused without written permission. The data, maps, and icons below keep their own licenses:
+Copyright (c) 2027 simply-random. [All rights reserved](LICENSE): the code is public to read, but may not be reused without written permission. The data, maps, and icons below keep their own licenses:
 
 - **NOAA GFS, HRRR, NBM, GEFS, GFS-Wave, GEFS-Aerosols, CFSv2, CPC NMME & GHCN-CAMS, CPC Indices & Outlooks, NOAA OISST v2.1, NOAA IMS Snow, NOAA PSL ROMI, NHC Hurricane Tracks, WPC Fronts, CO-OPS Tides, NWS Alerts, and SWPC Space Weather (OVATION, Kp, DSCOVR, Scales):** U.S. Government Public Domain.
 - **NASA NEX-GDDP-CMIP6, NASA GISTEMP v4, NASA GIBS, and NASA EONET:** U.S. Government Public Domain / NASA Earth Science Data.
